@@ -1,0 +1,101 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "MAFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVNAPYAAALEHHHHHH",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 129,
+    "struct_length": 114
+  },
+  "C": {
+    "id": "C",
+    "sequence": "XDPALWQCVFAARSCYEE",
+    "sequence_3letter": [
+      "ACE",
+      "ASP",
+      "PRO",
+      "ALA",
+      "LEU",
+      "TRP",
+      "GLN",
+      "CYS",
+      "VAL",
+      "PHE",
+      "ALA",
+      "ALA",
+      "ARG",
+      "SER",
+      "CYS",
+      "TYR",
+      "GLU",
+      "GLU"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1
+    ],
+    "types": [
+      "ACE"
+    ],
+    "length": 18,
+    "struct_length": 20
+  },
+  "job_name": "7uxp_C",
+  "pdb_id": "7uxp",
+  "peptide_chains": "C",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:38",
+    "A:40",
+    "A:41",
+    "A:42",
+    "A:44",
+    "A:45",
+    "A:46",
+    "A:47",
+    "A:48",
+    "A:49",
+    "A:50",
+    "A:59",
+    "A:60",
+    "A:61",
+    "A:62",
+    "A:66",
+    "A:97",
+    "A:99",
+    "A:100",
+    "A:101",
+    "A:105",
+    "A:106",
+    "A:107"
+  ],
+  "must_contact": [
+    1,
+    3,
+    6,
+    7,
+    10,
+    13,
+    14,
+    17
+  ],
+  "af3_must_contact": [
+    1,
+    3,
+    6,
+    7,
+    10,
+    13,
+    14,
+    17
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": ";WHL;[P8-SG|LIG-CH,P15-SG|LIG-CK]",
+  "resolution": 2.62,
+  "pdb_chain_map": {
+    "A": "A",
+    "C": "C"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GAMAEVQLQASGGVFVQSGGSLRLSCAASGATSTFDGMGWFRQAPGKEREFVSAISYEQGSYTYYADSVKGRFTISRDNSKNMVYLQMNSLRAEDTATYYCAPAYEGDLYAFDSYGEQGTQVTVSSAAA",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 129
+  },
+  "B": {
+    "id": "B",
+    "sequence": "PGGGSVQIVYKPKK",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 14
+  },
+  "job_name": "8opi_B",
+  "pdb_id": "8opi",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pdb_date": "2023-04-07",
+  "pocket_residues": [
+    "A:41",
+    "A:49",
+    "A:50",
+    "A:51",
+    "A:64",
+    "A:65",
+    "A:66",
+    "A:106",
+    "A:107",
+    "A:108",
+    "A:109",
+    "A:110",
+    "A:111",
+    "A:112"
+  ]
+}

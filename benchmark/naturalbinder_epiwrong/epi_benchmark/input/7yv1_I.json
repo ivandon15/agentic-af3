@@ -1,0 +1,155 @@
+[
+  {
+    "name": "7yv1_I",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "GSSGGSTEYKLVVVGADGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAGQEEYSAMRDQYMRTGEGFLCVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKCDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEKMSKDG",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/87b774733a20de20b3f033b7250f82d231f3318830397b37381561fd6c90df3c/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/87b774733a20de20b3f033b7250f82d231f3318830397b37381561fd6c90df3c/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "LIAXFGFPXAX",
+          "count": 1,
+          "modifications": [
+            {
+              "ptmType": "CCD_MLE",
+              "ptmPosition": 1
+            },
+            {
+              "ptmType": "CCD_MAA",
+              "ptmPosition": 3
+            },
+            {
+              "ptmType": "CCD_02A",
+              "ptmPosition": 4
+            },
+            {
+              "ptmType": "CCD_7VU",
+              "ptmPosition": 5
+            },
+            {
+              "ptmType": "CCD_SAR",
+              "ptmPosition": 6
+            },
+            {
+              "ptmType": "CCD_7W2",
+              "ptmPosition": 7
+            },
+            {
+              "ptmType": "CCD_AC5",
+              "ptmPosition": 9
+            },
+            {
+              "ptmType": "CCD_7VN",
+              "ptmPosition": 10
+            },
+            {
+              "ptmType": "CCD_7WC",
+              "ptmPosition": 11
+            }
+          ],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/7yv1_I/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/7yv1_I/peptide/unpairedMsa.a3m"
+        }
+      }
+    ],
+    "covalent_bonds": [
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 1,
+        "atom1": "N",
+        "entity2": 2,
+        "copy2": 1,
+        "position2": 11,
+        "atom2": "CG"
+      }
+    ],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 15
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 21
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 64
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 65
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 66
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 68
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 69
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 73
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 74
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 77
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 101
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 104
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 105
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 108
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

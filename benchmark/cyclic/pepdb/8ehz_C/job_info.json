@@ -1,0 +1,95 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GAMGSEKSPSAQELKEQGNRLFVGRKYPEAAACYGRAITRNPLVAVYYTNRALCYLKMQQHEQALADCRRALELDGQSVKAHFFLGQCQLEMESYDEAIANLQRAYSLAKEQRLNFGDDIPSALRIAKKKRWNSIEERR",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 139,
+    "struct_length": 129
+  },
+  "C": {
+    "id": "C",
+    "sequence": "XCWEAWLLCETX",
+    "sequence_3letter": [
+      "ACE",
+      "CYS",
+      "TRP",
+      "GLU",
+      "ALA",
+      "TRP",
+      "LEU",
+      "LEU",
+      "CYS",
+      "GLU",
+      "THR",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      12
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 12,
+    "struct_length": 12
+  },
+  "job_name": "8ehz_C",
+  "pdb_id": "8ehz",
+  "peptide_chains": "C",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:12",
+    "A:15",
+    "A:19",
+    "A:22",
+    "A:23",
+    "A:34",
+    "A:46",
+    "A:50",
+    "A:53",
+    "A:57",
+    "A:75",
+    "A:79",
+    "A:80",
+    "A:83",
+    "A:84",
+    "A:87",
+    "A:114",
+    "A:115",
+    "A:116",
+    "A:119",
+    "A:120"
+  ],
+  "must_contact": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "af3_must_contact": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": ";WHL;[P2-SG|LIG-CH,P9-SG|LIG-CK]",
+  "resolution": 2.06,
+  "pdb_chain_map": {
+    "A": "A",
+    "C": "C"
+  }
+}

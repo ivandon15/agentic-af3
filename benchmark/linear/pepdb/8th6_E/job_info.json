@@ -1,0 +1,94 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "MVMEKPSPLLVGREFVRQYYTLLNQAPDMLHRFYGKNSSYVHGGLDSNGKPADAVYGQKEIHRKVMSQNFTNCHTKIRHVDAHATLNDGVVVQVMGLLSNNNQALRRFMQTFVLAPEGSVANKFYVHNDIFRYQDEVFG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 139
+  },
+  "B": {
+    "id": "B",
+    "sequence": "MVMEKPSPLLVGREFVRQYYTLLNQAPDMLHRFYGKNSSYVHGGLDSNGKPADAVYGQKEIHRKVMSQNFTNCHTKIRHVDAHATLNDGVVVQVMGLLSNNNQALRRFMQTFVLAPEGSVANKFYVHNDIFRYQDEVFG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 139
+  },
+  "C": {
+    "id": "C",
+    "sequence": "MVMEKPSPLLVGREFVRQYYTLLNQAPDMLHRFYGKNSSYVHGGLDSNGKPADAVYGQKEIHRKVMSQNFTNCHTKIRHVDAHATLNDGVVVQVMGLLSNNNQALRRFMQTFVLAPEGSVANKFYVHNDIFRYQDEVFG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 139
+  },
+  "D": {
+    "id": "D",
+    "sequence": "MVMEKPSPLLVGREFVRQYYTLLNQAPDMLHRFYGKNSSYVHGGLDSNGKPADAVYGQKEIHRKVMSQNFTNCHTKIRHVDAHATLNDGVVVQVMGLLSNNNQALRRFMQTFVLAPEGSVANKFYVHNDIFRYQDEVFG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 139
+  },
+  "E": {
+    "id": "E",
+    "sequence": "GALHSPQYIFGDFSPDEFNQFFVT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 24
+  },
+  "F": {
+    "id": "F",
+    "sequence": "GALHSPQYIFGDFSPDEFNQFFVT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 24
+  },
+  "G": {
+    "id": "G",
+    "sequence": "GALHSPQYIFGDFSPDEFNQFFVT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 24
+  },
+  "H": {
+    "id": "H",
+    "sequence": "GALHSPQYIFGDFSPDEFNQFFVT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 24
+  },
+  "job_name": "8th6_E",
+  "pdb_id": "8th6",
+  "peptide_chains": "E",
+  "protein_chains": "D",
+  "pdb_date": "2023-07-14",
+  "pocket_residues": [
+    "D:6",
+    "D:7",
+    "D:10",
+    "D:11",
+    "D:14",
+    "D:15",
+    "D:17",
+    "D:18",
+    "D:21",
+    "D:22",
+    "D:25",
+    "D:26",
+    "D:29",
+    "D:32",
+    "D:33",
+    "D:58",
+    "D:114",
+    "D:122",
+    "D:123",
+    "D:124",
+    "D:125"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "dialect": "alphafold3",
+  "version": 2,
+  "name": "7YV1",
+  "sequences": [
+    {
+      "protein": {
+        "id": "A",
+        "sequence": "LIAXFGFLXA",
+        "modifications": [
+          {
+            "ptmType": "MLE",
+            "ptmPosition": 1
+          },
+          {
+            "ptmType": "MAA",
+            "ptmPosition": 3
+          },
+          {
+            "ptmType": "02A",
+            "ptmPosition": 4
+          },
+          {
+            "ptmType": "7VU",
+            "ptmPosition": 5
+          },
+          {
+            "ptmType": "SAR",
+            "ptmPosition": 6
+          },
+          {
+            "ptmType": "7W2",
+            "ptmPosition": 7
+          },
+          {
+            "ptmType": "AC5",
+            "ptmPosition": 9
+          },
+          {
+            "ptmType": "7VN",
+            "ptmPosition": 10
+          }
+        ],
+        "unpairedMsa": ">query\nLIAXFGFLXA\n",
+        "pairedMsa": ">query\nLIAXFGFLXA\n",
+        "templates": [],
+        "linker_pos": []
+      }
+    },
+    {
+      "ligand": {
+        "id": "B",
+        "ccdCodes": [
+          "7WC"
+        ]
+      }
+    }
+  ],
+  "modelSeeds": [
+    1
+  ],
+  "bondedAtomPairs": [
+    [
+      [
+        "A",
+        1,
+        "N"
+      ],
+      [
+        "B",
+        1,
+        "CG"
+      ]
+    ],
+    [
+      [
+        "A",
+        10,
+        "C"
+      ],
+      [
+        "B",
+        1,
+        "N"
+      ]
+    ]
+  ],
+  "userCCD": null
+}

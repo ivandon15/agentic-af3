@@ -1,0 +1,99 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "MGSSHHHHHHSSGLVPRGSHMKKHTGYVGLKNQGATCYMNSLLQTLFFTNQLRKAVYMMPTEGDDSSKSVPLALQRVFYELQHSDKPVGTKKLTKSFGWETLDSFMQHDVQELCRVLLDNVENKMKGTCVEGTIPKLFRGKMVSYIQCKEVDYRSDRREDYYDIQLSIKGKKNIFESFVDYVAVEQLDGDNKYDAGEHGLQEAEKGVKFLTLPPVLHLQLMRFMYDPQTDQNIKINDRFEFPEQLPLDEFLQKTDPKDPANYILHAVLVHSGDNHGGHYVVYLNPKGDGKWCKFDDDVVSRCTKEEAIEHNYGGHDDDLSVRHCTNAYMLVYIRESKLSEVLQAVTDHDIPQQLVERLQEEKRIEAQK",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 368,
+    "struct_length": 338
+  },
+  "C": {
+    "id": "C",
+    "sequence": "XFRVNAGPPRC",
+    "sequence_3letter": [
+      "ACE",
+      "PHE",
+      "ARG",
+      "VAL",
+      "ASN",
+      "ALA",
+      "GLY",
+      "PRO",
+      "PRO",
+      "ARG",
+      "CYS"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1
+    ],
+    "types": [
+      "ACE"
+    ],
+    "length": 11,
+    "struct_length": 11
+  },
+  "job_name": "9deo_C",
+  "pdb_id": "9deo",
+  "peptide_chains": "C",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:38",
+    "B:105",
+    "B:106",
+    "B:107",
+    "B:108",
+    "B:109",
+    "B:110",
+    "B:111",
+    "B:112",
+    "B:169",
+    "B:219",
+    "B:220",
+    "B:221",
+    "B:222",
+    "B:223",
+    "B:224",
+    "B:225",
+    "B:230",
+    "B:231",
+    "B:232",
+    "B:235",
+    "B:270",
+    "B:279",
+    "B:328"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P11->None;CYS;[P1-CH3|LIG-SG,P10-C|LIG-N]",
+  "resolution": 2.7,
+  "pdb_chain_map": {
+    "B": "B",
+    "C": "C"
+  }
+}

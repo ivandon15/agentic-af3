@@ -1,0 +1,71 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "MHHHHHHHHLEVLFQGPNSKLLSTSAKRIQKELADITLDPPPNSSAGPKGDNIYEWRSTILGPPGSVYEGGVFFLDITFTPEYPFKPPKVTFRTRIYHPNINSQGVICLDILKDNWSPALTISKVLLSISSLLTDPNPADPLVGSIATQYMTNRAEHDRMARQWTKRYAT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 170
+  },
+  "A": {
+    "id": "A",
+    "sequence": "MHHHHHHHHLEVLFQGPNSKLLSTSAKRIQKELADITLDPPPNSSAGPKGDNIYEWRSTILGPPGSVYEGGVFFLDITFTPEYPFKPPKVTFRTRIYHPNINSQGVICLDILKDNWSPALTISKVLLSISSLLTDPNPADPLVGSIATQYMTNRAEHDRMARQWTKRYAT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 170
+  },
+  "C": {
+    "id": "C",
+    "sequence": "MHHHHHHHHLEVLFQGPNSKLLSTSAKRIQKELADITLDPPPNSSAGPKGDNIYEWRSTILGPPGSVYEGGVFFLDITFTPEYPFKPPKVTFRTRIYHPNINSQGVICLDILKDNWSPALTISKVLLSISSLLTDPNPADPLVGSIATQYMTNRAEHDRMARQWTKRYAT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 170
+  },
+  "D": {
+    "id": "D",
+    "sequence": "CEGYES",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 6
+  },
+  "E": {
+    "id": "E",
+    "sequence": "CEGYES",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 6
+  },
+  "F": {
+    "id": "F",
+    "sequence": "CEGYES",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 6
+  },
+  "job_name": "8iya_D",
+  "pdb_id": "8iya",
+  "peptide_chains": "D",
+  "protein_chains": "B",
+  "pdb_date": "2023-04-04",
+  "pocket_residues": [
+    "B:102",
+    "B:103",
+    "B:104",
+    "B:106",
+    "B:107",
+    "B:108",
+    "B:109",
+    "B:113",
+    "B:140",
+    "B:141",
+    "B:142",
+    "B:143",
+    "B:144",
+    "B:145"
+  ]
+}

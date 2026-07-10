@@ -1,0 +1,90 @@
+{
+  "R": {
+    "id": "R",
+    "sequence": "DYKDDDDKMVNSTHRGMHTSLHLWNRSSYRLHSNASESLGKGYSDGGCYEQLFVSPEVFVTLGVISLLENILVIVAIAKNKNLHSPMYFFICSLAVADMLVSVSNGSETIVITLLNSTDTDAQSFTVNIDNVIDSVICSSLLASICSLLSIAVDRYFTIFYALQYHNIMTVKRVGIIISCIWAACTVSGILFIIYSDSSAVIICLITMFFTMLALMASLYVHMFLMARLHIKRIAVLPGTGAIRQGANMKGAITLTILIGVFVVCWAPFFLHLIFYISCPQNPYCVCFMSHFNLYLILIMCNSIIDPLIYALRSQELRKTFKEIICCYPLGGLCDLSSRYLEVLFQ",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 346,
+    "struct_length": 259
+  },
+  "P": {
+    "id": "P",
+    "sequence": "RCAHFRWC",
+    "sequence_3letter": [
+      "ARG",
+      "CYS",
+      "DAL",
+      "HIS",
+      "DPN",
+      "ARG",
+      "TRP",
+      "CYS"
+    ],
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 8,
+    "struct_length": 8
+  },
+  "job_name": "7piu_P",
+  "pdb_id": "7piu",
+  "peptide_chains": "P",
+  "protein_chains": "R",
+  "pocket_residues": [
+    "R:51",
+    "R:54",
+    "R:59",
+    "R:105",
+    "R:108",
+    "R:109",
+    "R:112",
+    "R:130",
+    "R:131",
+    "R:134",
+    "R:137",
+    "R:138",
+    "R:141",
+    "R:192",
+    "R:193",
+    "R:196",
+    "R:197",
+    "R:201",
+    "R:202",
+    "R:205",
+    "R:269",
+    "R:272",
+    "R:273",
+    "R:276",
+    "R:289",
+    "R:292",
+    "R:293",
+    "R:296"
+  ],
+  "must_contact": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "af3_must_contact": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P2->ALA/P8->ALA;S2H;[P2-CB|LIG-S1,P8-CB|LIG-S2]",
+  "resolution": 2.58,
+  "pdb_chain_map": {
+    "R": "R",
+    "P": "P"
+  }
+}

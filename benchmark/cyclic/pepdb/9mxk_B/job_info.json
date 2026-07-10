@@ -1,0 +1,95 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "XWKFVCWIHKRNQLIFKX",
+    "sequence_3letter": [
+      "ACE",
+      "TRP",
+      "LYS",
+      "PHE",
+      "VAL",
+      "CYS",
+      "TRP",
+      "ILE",
+      "HIS",
+      "ALY",
+      "ARG",
+      "ASN",
+      "GLN",
+      "LEU",
+      "ILE",
+      "PHE",
+      "LYS",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      18
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 18,
+    "struct_length": 18
+  },
+  "job_name": "9mxk_B",
+  "pdb_id": "9mxk",
+  "peptide_chains": "B",
+  "protein_chains": "D",
+  "pocket_residues": [
+    "D:6",
+    "D:7",
+    "D:8",
+    "D:9",
+    "D:10",
+    "D:11",
+    "D:60",
+    "D:61",
+    "D:63",
+    "D:64",
+    "D:67"
+  ],
+  "must_contact": [
+    9,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "af3_must_contact": [
+    9,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P6->ALA;H2S;[P1-CH3|LIG-S,P6-CB|LIG-S]",
+  "resolution": 1.73,
+  "pdb_chain_map": {
+    "D": "D",
+    "B": "B"
+  },
+  "D": {
+    "id": "D",
+    "sequence": "QGPLGSSTNPPPPETSNPNKPKRQTNQLQYLLRVVLKTLWKHQFAWPFQQPVDAVKLNLPDYYKIIKTPMDMGTIKKRLENNYYWNAQECIQDFNTMFTNCYIYNKPGDDIVLMAEALEKLFLQKINELPTEE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 133,
+    "struct_length": 119
+  },
+  "source_chain_map": {
+    "A": "D",
+    "B": "B"
+  }
+}

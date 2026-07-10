@@ -1,0 +1,76 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "MGSSHHHHHHSQDPMPGPAAGSRARVYAEVNSLRSREYWDYEAHVPSWGNQDDYQLVRKLGRGKYSEVFEAINITNNERVVVKILKPVKKKKIKREVKILENLRGGTNIIKLIDTVKDPVSKTPALVFEYINNTDFKQLYQILTDFDIRFYMYELLKALDYCHSKGIMHRDVKPHNVMIDHQQKKLRLIDWGLAEFYHPAQEYNVRVASRYFKGPELLVDYQMYDYSLDMWSLGCMLASMIFRREPFFHGQDNYDQLVRIAKVLGTEELYGYLKKYHIDLDPHFNDILGQHSRKRWENFIHSENRHLVSPEALDLLDKLLRYDHQQRLTAKEAMEHPYFYPVVKEQSQPSADNAVLSSGLTAAR",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 364,
+    "struct_length": 327
+  },
+  "E": {
+    "id": "E",
+    "sequence": "AXMVP",
+    "sequence_3letter": [
+      "ALA",
+      "SFE",
+      "MET",
+      "VAL",
+      "A1ICB"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      2
+    ],
+    "types": [
+      "SFE"
+    ],
+    "length": 5,
+    "struct_length": 5
+  },
+  "job_name": "9fbi_E",
+  "pdb_id": "9fbi",
+  "peptide_chains": "E",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:51",
+    "A:52",
+    "A:53",
+    "A:54",
+    "A:55",
+    "A:56",
+    "A:57",
+    "A:58",
+    "A:59",
+    "A:69",
+    "A:70",
+    "A:74",
+    "A:82",
+    "A:84",
+    "A:116",
+    "A:118",
+    "A:125",
+    "A:127"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P5->None;A1ICB;[P1-N|LIG-C,P4-C|LIG-N]",
+  "resolution": 1.161,
+  "pdb_chain_map": {
+    "A": "A",
+    "E": "E"
+  }
+}

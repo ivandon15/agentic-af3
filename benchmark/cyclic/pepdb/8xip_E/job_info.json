@@ -1,0 +1,92 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "MFPNGTASSPSSSPSPSPGSCGEGGGSRGPGAGAADGMEEPGRNASQNGTLSEGQGSAILISFIYSVVCLVGLCGNSMVIYVILRYAKMKTATNIYILNLAIADELLMLSVPFLVTSTLLRHWPFGALLCRLVLSVDAVNMFTSIYCLTVLSVDRYVAVVHPIKAARYRRPTVAKVVNLGVWVLSLLVILPIVVFSRTAANSDGTVACNMLMPEPAQRWLVGFVLYTFLMGFLLPVGAICLCYVLIIAKMRMVALKAGWQQRKRSERKITLMVMMYVMVFVICWMPFYVVQLVNVFAEQDDATVSQLSVILGYANSCANPILYGFLSDNFKRSFQRILCLSWMDNAAEEPVDYYATALKSRAYSVEDFQPENLESGGVFRNGTCTSRITTL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 391,
+    "struct_length": 285
+  },
+  "E": {
+    "id": "E",
+    "sequence": "XWKYFX",
+    "sequence_3letter": [
+      "004",
+      "DTR",
+      "LYS",
+      "TY5",
+      "PHE",
+      "A1D5E"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      6
+    ],
+    "types": [
+      "004",
+      "A1D5E"
+    ],
+    "length": 6,
+    "struct_length": 6
+  },
+  "job_name": "8xip_E",
+  "pdb_id": "8xip",
+  "peptide_chains": "E",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:110",
+    "A:113",
+    "A:114",
+    "A:117",
+    "A:133",
+    "A:134",
+    "A:137",
+    "A:138",
+    "A:141",
+    "A:142",
+    "A:208",
+    "A:209",
+    "A:210",
+    "A:212",
+    "A:220",
+    "A:227",
+    "A:287",
+    "A:288",
+    "A:291",
+    "A:294",
+    "A:300",
+    "A:301",
+    "A:302",
+    "A:303",
+    "A:304",
+    "A:305",
+    "A:306",
+    "A:309",
+    "A:313"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P6->None;A1D5E;[P1-N|LIG-C,P5-C|LIG-N]",
+  "resolution": 3.29,
+  "pdb_chain_map": {
+    "A": "A",
+    "E": "E"
+  }
+}

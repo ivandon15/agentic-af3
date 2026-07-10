@@ -1,0 +1,11 @@
+[project]
+name = "structllm_v2"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.40",
+    "openai>=1.50",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "gemmi>=0.6",
+]

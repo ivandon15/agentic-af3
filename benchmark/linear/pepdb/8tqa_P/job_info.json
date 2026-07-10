@@ -1,0 +1,80 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "PHSMRYFETAVSRPGLEEPRYISVGYVDNKEFVRFDSDAENPRYEPRAPWMEQEGPEYWERETQKAKGQEQWFRVSLRNLLGYYNQSAGGSHTLQQMSGCDLGSDWRLLRGYLQFAYEGRDYIALNEDLKTWTAADMAAQITRRKWEQSGAAEHYKAYLEGECVEWLHRYLKNGNATLLRTDSPKAHVTHHPRSKGEVTLRCWALGFYPADITLTWQLNGEELTQDMELVETRPAGDGTFQKWASVVVPLGKEQNYTCRVYHEGLPEPLTLRW",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 273
+  },
+  "B": {
+    "id": "B",
+    "sequence": "IQKTPQIQVYSRHPPENGKPNILNCYVTQFHPPHIEIQMLKNGKKIPKVEMSDMSFSKDWSFYILAHTEFTPTETDTYACRVKHASMAEPKTVYWDRDM",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 99
+  },
+  "H": {
+    "id": "H",
+    "sequence": "SVQLQQSGAELAKPGASVKMSCKASGYNFTTYWMHWVRQRPGQGLEWIGYINPSSGYTEFNQKFKGKATLTADKSSNTAYIQLTSLTSDDSAIYYCARSFYYFDYWGQGTTLTVSSAKTTAPSVYPLAPVCGDTTGSSVTLGCLVKGYFPEPVTLTWNSGSLSSGVHTFPAVLQSDLYTLSSSVTVTSSTWPSQSITCNVAHPASSTKVDKKIEPVG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 217
+  },
+  "L": {
+    "id": "L",
+    "sequence": "LISMTQTPSSLSASLGDRVTISCRASQDISNYLNWYQQKPDGPVKLLIYYTSRLHSGVPSRFSGSGSGTDYSLTISNLEQEDIATYFCQQGNTFPWTFGGGTKLEIKRADAAPTVSIFPPSSEQLTSGGASVVCFLNNFYPKDINVKWKIDGSERQNGVLNSWTDQDSKDSTYSMSSTLTLTKDEYERHNSYTCEATHKTSTSPIVKSFNRNEC",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 214
+  },
+  "P": {
+    "id": "P",
+    "sequence": "ASNENMETM",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 9
+  },
+  "job_name": "8tqa_P",
+  "pdb_id": "8tqa",
+  "peptide_chains": "P",
+  "protein_chains": "A:B",
+  "pdb_date": "2023-08-06",
+  "pocket_residues": [
+    "A:4",
+    "A:6",
+    "A:32",
+    "A:44",
+    "A:58",
+    "A:62",
+    "A:64",
+    "A:65",
+    "A:68",
+    "A:69",
+    "A:72",
+    "A:73",
+    "A:75",
+    "A:76",
+    "A:79",
+    "A:80",
+    "A:83",
+    "A:94",
+    "A:115",
+    "A:122",
+    "A:123",
+    "A:142",
+    "A:145",
+    "A:146",
+    "A:149",
+    "A:154",
+    "A:155",
+    "A:158",
+    "A:162",
+    "A:166",
+    "A:170"
+  ]
+}

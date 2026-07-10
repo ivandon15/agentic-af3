@@ -1,0 +1,39 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GQLNPESADLRALAKHLYDSYIKSFPLTKAKARAILTGKTTDKSPFVIYDMNSLMMGEDKIKFKHITPLQEQSKEVAIRIFQGCQFRSVEAVQEITEYAKSIPGFVNLDLNDQVTLLKYGVHEIIYTMLASLMNKDGVLISEGQGFMTREFLKSLRKPFGDFMEPKFEFAVKFNALELDDSDLAIFIAVIILSGDRPGLLNVKPIEDIQDNLLQALELQLKLNHPESSQLFAKLLQKMTDLRQIVTEHVQLLQVIKKTETDMSLHPLLQEIYKDLY",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 276
+  },
+  "B": {
+    "id": "B",
+    "sequence": "PLGSAMLRPNPILARLLRAHGAP",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 23
+  },
+  "job_name": "9ck0_B",
+  "pdb_id": "9ck0",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pdb_date": "2024-07-08",
+  "pocket_residues": [
+    "A:92",
+    "A:93",
+    "A:96",
+    "A:100",
+    "A:105",
+    "A:110",
+    "A:113",
+    "A:114",
+    "A:117",
+    "A:118",
+    "A:266",
+    "A:267",
+    "A:270",
+    "A:271"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GSGFTSKDTYLSHFNPRDYLEKYYKFGSRHSAESQILKHLLKNLFKIFCLDGVKGDLLIDIGSGPTIYQLLSACESFKEIVVTDYSDQNLQELEKWLKKEPAAFDWSPVVTYVCDLEGNRVKGPEKEEKLRQAVKQVLKCDVTQSQPLGAVPLPPADCVLSTLCLDAACPDLPTYCRALRNLGSLLKPGGFLVIMDALKSSYYMIGEQKFSSLPLGREAVEAAVKEAGYTIEWFEVISQSYSSTMANNEGLFSLVARKL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 259,
+    "struct_length": 228
+  },
+  "C": {
+    "id": "C",
+    "sequence": "GFFRGXWPCG",
+    "sequence_3letter": [
+      "GLY",
+      "PHE",
+      "XA6",
+      "ARG",
+      "GLY",
+      "2IQ",
+      "TRP",
+      "PRO",
+      "CYS",
+      "GLY"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      6
+    ],
+    "types": [
+      "2IQ"
+    ],
+    "length": 10,
+    "struct_length": 9
+  },
+  "job_name": "7wmc",
+  "pdb_id": "7wmc",
+  "peptide_chains": "C",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:11",
+    "A:20",
+    "A:25",
+    "A:63",
+    "A:64",
+    "A:65",
+    "A:67",
+    "A:69",
+    "A:85",
+    "A:86",
+    "A:87",
+    "A:90",
+    "A:141",
+    "A:142",
+    "A:143",
+    "A:163",
+    "A:164",
+    "A:165",
+    "A:169"
+  ],
+  "must_contact": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "af3_must_contact": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "is_cyclic": false,
+  "is_monocyclic": "",
+  "linker_af": "",
+  "resolution": 2.55,
+  "pdb_chain_map": {
+    "A": "A",
+    "C": "C"
+  },
+  "source_structure_path": "/data/kelsey/code/agent/claudata/outputs/structures/7wmc_C.cif",
+  "source_kind": "original_benchmark_case"
+}

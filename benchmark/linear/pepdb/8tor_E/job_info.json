@@ -1,0 +1,68 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "QSTIEEQAKTFLDKFNHEAEDLFYQSSLASWNYNTNITEENVQNMNNAGDKWSAFLKEQSTLAQMYPLQEIQNLTVKLQLQALQQNGSSVLSEDKSKRLNTILNTMSTIYSTGKVCNPDNPQECLLLEPGLNEIMANSLDYNERLWAWESWRSEVGKQLRPLYEEYVVLKNEMARANHYEDYGDYWRGDYEVNGVDGYDYSRGQLIEDVEHTFEEIKPLYEHLHAYVRAKLMNAYPSYISPIGCLPAHLLGDMWGRFWTNLYSLTVPFGQKPNIDVTDAMVDQAWDAQRIFKEAEKFFVSVGLPNMTQGFWENSMLTDPGNVQKAVCHPTAWDLGKGDFRILMCTKVTMDDFLTAHHEMGHIQYDMAYAAQPFLLRNGANEGFHEAVGEIMSLSAATPKHLKSIGLLSPDFQEDNETEINFLLKQALTIVGTLPFTYMLEKWRWMVFKGEIPKDQWMKKWWEMKREIVGVVEPVPHDETYCDPASLFHVSNDYSFIRYYTRTLYQFQFQEALCQAAKHEGPLHKCDISNSTEAGQKLFNMLRLGKSEPWTLALENVVGAKNMNVRPLLNYFEPLFTWLKDQNKNSFVGWSTDWSPYAGSHHHHHHHHHHSGLNDIFEAQKIEWHE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 625
+  },
+  "E": {
+    "id": "E",
+    "sequence": "?YFQRSVRLPYLRC?",
+    "has_ncaa": true,
+    "positions": [
+      1,
+      15
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 15
+  },
+  "job_name": "8tor_E",
+  "pdb_id": "8tor",
+  "peptide_chains": "E",
+  "protein_chains": "A",
+  "pdb_date": "2023-08-03",
+  "pocket_residues": [
+    "A:23",
+    "A:26",
+    "A:27",
+    "A:29",
+    "A:30",
+    "A:33",
+    "A:34",
+    "A:45",
+    "A:48",
+    "A:49",
+    "A:52",
+    "A:53",
+    "A:56",
+    "A:82",
+    "A:83",
+    "A:85",
+    "A:104",
+    "A:107",
+    "A:179",
+    "A:185",
+    "A:186",
+    "A:188",
+    "A:189",
+    "A:326",
+    "A:328",
+    "A:330",
+    "A:332",
+    "A:333",
+    "A:334",
+    "A:335",
+    "A:368",
+    "A:373",
+    "A:374",
+    "A:376",
+    "A:377",
+    "A:491",
+    "A:493"
+  ]
+}

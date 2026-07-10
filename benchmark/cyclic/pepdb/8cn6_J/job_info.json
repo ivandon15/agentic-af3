@@ -1,0 +1,100 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "MLQCYNCPNPTADCKTAVNCSSDFDACLITKAGLQVYNKCWKFEHCNFNDVTTRLRENELTYYCCKKDLCNFNEQLE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 77,
+    "struct_length": 76
+  },
+  "J": {
+    "id": "J",
+    "sequence": "XYSWTWGNRSSVRGCX",
+    "sequence_3letter": [
+      "ACE",
+      "TYR",
+      "SER",
+      "TRP",
+      "THR",
+      "TRP",
+      "GLY",
+      "ASN",
+      "DAR",
+      "DSN",
+      "DSN",
+      "VAL",
+      "DAR",
+      "GLY",
+      "DCY",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      16
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 16,
+    "struct_length": 16
+  },
+  "job_name": "8cn6_J",
+  "pdb_id": "8cn6",
+  "peptide_chains": "J",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:43",
+    "B:46",
+    "B:48",
+    "B:59",
+    "B:60",
+    "B:61",
+    "B:62",
+    "B:63",
+    "B:64",
+    "B:65",
+    "B:66",
+    "B:67",
+    "B:75",
+    "B:76"
+  ],
+  "must_contact": [
+    1,
+    2,
+    5,
+    6,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    5,
+    6,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P15->DAL;H2S;[P1-CH3|LIG-S,P15-CB|LIG-S]",
+  "resolution": 2.43,
+  "pdb_chain_map": {
+    "B": "B",
+    "J": "J"
+  }
+}

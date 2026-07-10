@@ -1,0 +1,122 @@
+{
+  "case_id": "3m17",
+  "description": "FcRn（新生儿 Fc 受体）抑制剂，靶向 FcRn-IgG 界面（晶体结构 3M17）。\n低 UAA 含量（23%），以标准氨基酸为主，AF3 置信度信号可靠。\n受体包含 FcRn（chain A）和 β2-微球蛋白（chain B，用于 clash 检测）。\n\nActivity: IC50: 40 µM (FcRn-IgG PPI 抑制实验)  Kd: 5.1 µM (直接结合 FcRn，pH 6)",
+  "pep_asym_id": 3,
+  "epi_asym_id": 1,
+  "rec_chains": [
+    1,
+    2
+  ],
+  "epitope_residues": [
+    88,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135
+  ],
+  "sar_weights": {
+    "1": 1.0,
+    "2": 0.3,
+    "3": 1.7,
+    "4": 1.0,
+    "5": 0.3,
+    "6": 3.0,
+    "7": 3.0,
+    "8": 3.0,
+    "9": 1.7,
+    "10": 3.0,
+    "11": 1.7,
+    "12": 3.0,
+    "13": 0.9,
+    "14": 1.0,
+    "15": 1.0
+  },
+  "scoring": {
+    "clash_cutoff_aa": 2.5,
+    "max_clash_frac": 0.3,
+    "clash_atoms_per_res": 3
+  },
+  "af3_json": "af3_complex.json",
+  "af3_json_monomer": "af3_monomer.json",
+  "af3_path": "/data/kelsey/code/alphafold3-epitope/run_alphafold.py",
+  "af3_env": "localaf3",
+  "param_space": {
+    "AF3_EPITOPE_ETA": {
+      "default": 20.0,
+      "min": 10.0,
+      "max": 40.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_D_APPROACH": {
+      "default": 10.0,
+      "min": 5.0,
+      "max": 20.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_WHS": {
+      "default": 10.0,
+      "min": 2.0,
+      "max": 20.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_MARGIN": {
+      "default": 0.0,
+      "min": -10.0,
+      "max": 0.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_RCLASH": {
+      "default": 2.5,
+      "min": 2.0,
+      "max": 3.5,
+      "type": "float"
+    },
+    "AF3_EPITOPE_WCLASH": {
+      "default": 50.0,
+      "min": 20.0,
+      "max": 100.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_CLASH_TMIN": {
+      "default": 20.0,
+      "min": 5.0,
+      "max": 50.0,
+      "type": "float"
+    },
+    "num_diffusion_steps": {
+      "default": 200,
+      "min": 100,
+      "max": 500,
+      "type": "int"
+    }
+  },
+  "baseline": {
+    "rank_score": 0.0,
+    "params": {
+      "AF3_EPITOPE_ETA": 20.0,
+      "AF3_EPITOPE_D_APPROACH": 10.0,
+      "AF3_EPITOPE_WHS": 10.0,
+      "AF3_EPITOPE_MARGIN": 0.0,
+      "AF3_EPITOPE_RCLASH": 2.5,
+      "AF3_EPITOPE_WCLASH": 50.0,
+      "AF3_EPITOPE_CLASH_TMIN": 20.0,
+      "num_diffusion_steps": 200
+    }
+  },
+  "n_seeds_per_round": 20,
+  "n_samples_per_seed": 5,
+  "uaa_fraction": 0.231,
+  "gt_cif": "gt.cif",
+  "gt_protein_chain": "A",
+  "gt_peptide_chain": "I",
+  "rg": 7.3338
+}

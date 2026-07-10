@@ -1,0 +1,68 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "KMSQPCPCGSADEYSLCCGRIVSGERVAPDPSHLMRSRYCAFVMKDADYLIKSWHPTCNAAAFRDDIIAGFANTRWLGLTIFEHTWSEAENTGYVSFIARFSEQGKNGAIIERSRFIKENGQWYYIDGTRP",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 131,
+    "struct_length": 131
+  },
+  "B": {
+    "id": "B",
+    "sequence": "GRNDPCPCGSGKKFKK",
+    "sequence_3letter": [
+      "GLY",
+      "ARG",
+      "ASN",
+      "ASP",
+      "PRO",
+      "CYS",
+      "PRO",
+      "CYS",
+      "GLY",
+      "SER",
+      "GLY",
+      "LYS",
+      "LYS",
+      "PHE",
+      "LYS",
+      "LYS"
+    ],
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 16,
+    "struct_length": 16
+  },
+  "job_name": "9vxg_B",
+  "pdb_id": "9vxg",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:80",
+    "A:82",
+    "A:98",
+    "A:100",
+    "A:109",
+    "A:111"
+  ],
+  "must_contact": [
+    7,
+    8,
+    14
+  ],
+  "af3_must_contact": [
+    7,
+    8,
+    14
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P6->ALA/P8->ALA;S2H;[P6-CB|LIG-S1,P8-CB|LIG-S2]",
+  "resolution": 2.302,
+  "pdb_chain_map": {
+    "A": "A",
+    "B": "B"
+  }
+}

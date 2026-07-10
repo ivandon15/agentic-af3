@@ -1,0 +1,92 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "MGIVCHTTATSPISAVTCPPGENLCYRKMWCDVFCSSRGKVVELGCAATCPSKKPYEEVTCCSTDKCNPHPKQRPG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 76
+  },
+  "A": {
+    "id": "A",
+    "sequence": "MGIVCHTTATSPISAVTCPPGENLCYRKMWCDVFCSSRGKVVELGCAATCPSKKPYEEVTCCSTDKCNPHPKQRPG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 76
+  },
+  "E": {
+    "id": "E",
+    "sequence": "MGIVCHTTATSPISAVTCPPGENLCYRKMWCDVFCSSRGKVVELGCAATCPSKKPYEEVTCCSTDKCNPHPKQRPG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 76
+  },
+  "G": {
+    "id": "G",
+    "sequence": "MGIVCHTTATSPISAVTCPPGENLCYRKMWCDVFCSSRGKVVELGCAATCPSKKPYEEVTCCSTDKCNPHPKQRPG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 76
+  },
+  "D": {
+    "id": "D",
+    "sequence": "WRYYESSLLPYPD",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 13
+  },
+  "C": {
+    "id": "C",
+    "sequence": "WRYYESSLLPYPD",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 13
+  },
+  "F": {
+    "id": "F",
+    "sequence": "WRYYESSLLPYPD",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 13
+  },
+  "H": {
+    "id": "H",
+    "sequence": "WRYYESSLLPYPD",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 13
+  },
+  "job_name": "8vy8_C",
+  "pdb_id": "8vy8",
+  "peptide_chains": "C",
+  "protein_chains": "A",
+  "pdb_date": "2024-02-07",
+  "pocket_residues": [
+    "A:8",
+    "A:9",
+    "A:10",
+    "A:11",
+    "A:12",
+    "A:13",
+    "A:29",
+    "A:32",
+    "A:34",
+    "A:37",
+    "A:38",
+    "A:39",
+    "A:40",
+    "A:41",
+    "A:42",
+    "A:70",
+    "A:71",
+    "A:72",
+    "A:73"
+  ]
+}

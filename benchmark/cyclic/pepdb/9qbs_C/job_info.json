@@ -1,0 +1,80 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "SAPKVGRLIYTAGGYFRQSLSYLEAYNPSDGTWLRLADLQVPRSGLAGCVVGGLLYAVGGRNNSPDGNTDSSALDCYNPMTNQWSPCAPMSVPRNRIGVGVIDGHIYAVGGSHGCIHHNSVERYEPERDEWHLVAPMLTRRIGVGVAVLNRLLYAVGGFDGTNRLNSAECYYPERNEWRMITAMNTIRSGAGVCVLHNCIYAAGGYDGQDQLNSVERYDVATATWTFVAPMKHRRSALGITVHQGRIYVLGGYDGHTFLDSVECYDPDTDTWSEVTRMTSGRSGVGVAVT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 290,
+    "struct_length": 284
+  },
+  "C": {
+    "id": "C",
+    "sequence": "XANAX",
+    "sequence_3letter": [
+      "BAL",
+      "A1JAL",
+      "ASN",
+      "ABA",
+      "A1JAM"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      5
+    ],
+    "types": [
+      "BAL",
+      "A1JAM"
+    ],
+    "length": 5,
+    "struct_length": 5
+  },
+  "job_name": "9qbs_C",
+  "pdb_id": "9qbs",
+  "peptide_chains": "C",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:15",
+    "B:44",
+    "B:45",
+    "B:63",
+    "B:95",
+    "B:96",
+    "B:142",
+    "B:143",
+    "B:159",
+    "B:164",
+    "B:189",
+    "B:190",
+    "B:206",
+    "B:211",
+    "B:236",
+    "B:237",
+    "B:253",
+    "B:258",
+    "B:283",
+    "B:284"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P5->None;A1JAM;[P1-N|LIG-C,P4-C|LIG-N]",
+  "resolution": 1.95,
+  "pdb_chain_map": {
+    "B": "B",
+    "C": "C"
+  }
+}

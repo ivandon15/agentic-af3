@@ -1,0 +1,56 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "MREFTIDFSTQQSYVSSLNSIRTEISTPLEHISQGTTSVSVINHTPPGSYFAVDIRGLDVYQARFDHLRLIIEQNNLAVAGFVNTATNTFYRFSDFTHISVPGVTTVSMTTDSSYTTLQRVAALERSGMQISRHSLVSSYLALMEFSGNTMTRDASRAVLRFVTVTAEALRFRQIQREFRQALSETAPVYTMTPGDVDLTLNWGRISNVLPEYRGEDGVRVGRISFNNISAILGTVAVILNCHHQGARSVR",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 251
+  },
+  "B": {
+    "id": "B",
+    "sequence": "MREFTIDFSTQQSYVSSLNSIRTEISTPLEHISQGTTSVSVINHTPPGSYFAVDIRGLDVYQARFDHLRLIIEQNNLAVAGFVNTATNTFYRFSDFTHISVPGVTTVSMTTDSSYTTLQRVAALERSGMQISRHSLVSSYLALMEFSGNTMTRDASRAVLRFVTVTAEALRFRQIQREFRQALSETAPVYTMTPGDVDLTLNWGRISNVLPEYRGEDGVRVGRISFNNISAILGTVAVILNCHHQGARSVR",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 251
+  },
+  "P": {
+    "id": "P",
+    "sequence": "GFGLFD",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 6
+  },
+  "Q": {
+    "id": "Q",
+    "sequence": "GFGLFD",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 6
+  },
+  "job_name": "8sz2_P",
+  "pdb_id": "8sz2",
+  "peptide_chains": "P",
+  "protein_chains": "A",
+  "pdb_date": "2023-05-26",
+  "pocket_residues": [
+    "A:12",
+    "A:15",
+    "A:16",
+    "A:19",
+    "A:22",
+    "A:34",
+    "A:36",
+    "A:37",
+    "A:173",
+    "A:176",
+    "A:177",
+    "A:180",
+    "A:230",
+    "A:233",
+    "A:234"
+  ]
+}

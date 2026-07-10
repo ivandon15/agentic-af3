@@ -1,0 +1,2 @@
+case,pdb_id,peptide_chain,protein_chains,n_pocket_residues,n_must_contact
+8rtz_A,8rtz,A,AAA,31,10

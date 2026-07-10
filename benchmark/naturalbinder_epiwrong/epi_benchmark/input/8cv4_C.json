@@ -1,0 +1,71 @@
+[
+  {
+    "name": "8cv4_C",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "GPLGSSKVSEQLKCCSGILKEMFAKKHAAYAWPFYKPVDVEALGLHDYCDIIKHPMDMSTIKSKLEAREYRDAQEFGADVRLMFSNCYKYNPPDHEVVAMARKLQDVFEMRFAKMPDEPEEP",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/fde2d3cbed844102def50ace8589f5f8a320682c0c9becc90b80033882193f0c/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/fde2d3cbed844102def50ace8589f5f8a320682c0c9becc90b80033882193f0c/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "WKYWRKYVLKIC",
+          "count": 1,
+          "modifications": [
+            {
+              "ptmType": "CCD_ALY",
+              "ptmPosition": 2
+            },
+            {
+              "ptmType": "CCD_ALY",
+              "ptmPosition": 6
+            }
+          ],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/8cv4_C/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/8cv4_C/peptide/unpairedMsa.a3m"
+        }
+      }
+    ],
+    "covalent_bonds": [],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 32
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 43
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 90
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 91
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 93
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

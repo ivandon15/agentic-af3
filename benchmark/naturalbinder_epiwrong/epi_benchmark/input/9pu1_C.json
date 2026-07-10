@@ -1,0 +1,159 @@
+[
+  {
+    "name": "9pu1_C",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "GAMTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAGQEEYSAMRDQYMRTGEGFLCVFAINNTKSFEDIHQYREQIKRVKDSDDVPMVLVGNKCDLAARTVESRQAQDLARSYGIPYIETSAKTRQGVEDAFYTLVREIRQH",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/82defee5366fc86254e88ae0e045a908b790e6024a4b0cb8bb49fbb3522533e2/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/82defee5366fc86254e88ae0e045a908b790e6024a4b0cb8bb49fbb3522533e2/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "IYWXWKWKPR",
+          "count": 1,
+          "modifications": [
+            {
+              "ptmType": "CCD_IIL",
+              "ptmPosition": 1
+            },
+            {
+              "ptmType": "CCD_A1CK7",
+              "ptmPosition": 4
+            },
+            {
+              "ptmType": "CCD_DTR",
+              "ptmPosition": 5
+            },
+            {
+              "ptmType": "CCD_DPR",
+              "ptmPosition": 9
+            },
+            {
+              "ptmType": "CCD_ORQ",
+              "ptmPosition": 10
+            }
+          ],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/9pu1_C/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/9pu1_C/peptide/unpairedMsa.a3m"
+        }
+      }
+    ],
+    "covalent_bonds": [
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 1,
+        "atom1": "N",
+        "entity2": 2,
+        "copy2": 1,
+        "position2": 10,
+        "atom2": "C"
+      }
+    ],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 120
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 121
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 129
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 133
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 136
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 137
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 140
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 141
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 142
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 143
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 144
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 145
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 146
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 152
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 153
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 156
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 160
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 164
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

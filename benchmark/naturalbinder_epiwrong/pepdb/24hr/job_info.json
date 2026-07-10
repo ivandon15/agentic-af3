@@ -1,0 +1,104 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GSSGGSTEYKLVVVGADGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAGQEEYSAMRDQYMRTGEGFLCVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKCDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEKMSKDG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 179,
+    "struct_length": 175
+  },
+  "I": {
+    "id": "I",
+    "sequence": "LIGGFGXPXLXX",
+    "sequence_3letter": [
+      "MLE",
+      "ILE",
+      "SAR",
+      "SAR",
+      "7T2",
+      "SAR",
+      "A1MFG",
+      "PRO",
+      "AC5",
+      "MLE",
+      "SOQ",
+      "PIP"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      7,
+      9,
+      11,
+      12
+    ],
+    "types": [
+      "A1MFG",
+      "AC5",
+      "SOQ",
+      "PIP"
+    ],
+    "length": 12,
+    "struct_length": 13
+  },
+  "job_name": "24hr_I",
+  "pdb_id": "24hr",
+  "peptide_chains": "I",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:12",
+    "A:14",
+    "A:61",
+    "A:63",
+    "A:65",
+    "A:66",
+    "A:67",
+    "A:68",
+    "A:69",
+    "A:73",
+    "A:74",
+    "A:76",
+    "A:77",
+    "A:83",
+    "A:97",
+    "A:100",
+    "A:101",
+    "A:103",
+    "A:104",
+    "A:105",
+    "A:107",
+    "A:108"
+  ],
+  "must_contact": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "af3_must_contact": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P11->None\\P12->None;SOQ,PIP;[P1-N|LIG1-CG,P10-C|LIG1-N,LIG1-C|LIG2-N1]",
+  "resolution": 2.07,
+  "pdb_chain_map": {
+    "A": "A",
+    "I": "I"
+  }
+}

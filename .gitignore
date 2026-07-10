@@ -1,0 +1,38 @@
+# Secrets
+.env
+
+# AF3 prediction outputs (large binary data)
+runs/
+output/
+outputs/
+
+# Local tool configs
+.claude/
+.agents/
+.codex/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Large MSA / structure data
+*.a3m
+*.sto
+**/prot_msa/
+**/msa/
+
+# AF3 prediction outputs in benchmark
+**/pure_af3_epi/
+
+# Misc
+test.txt
+*.log
+.DS_Store

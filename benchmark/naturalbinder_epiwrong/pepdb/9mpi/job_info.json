@@ -1,0 +1,109 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "XWRYLQYRHKNQWTLIYCX",
+    "sequence_3letter": [
+      "ACE",
+      "TRP",
+      "ARG",
+      "TYR",
+      "LEU",
+      "GLN",
+      "TYR",
+      "ARG",
+      "HIS",
+      "ALY",
+      "ASN",
+      "GLN",
+      "TRP",
+      "THR",
+      "LEU",
+      "ILE",
+      "TYR",
+      "CYS",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      19
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 19,
+    "struct_length": 19
+  },
+  "job_name": "9mpi_B",
+  "pdb_id": "9mpi",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:26",
+    "A:87",
+    "A:90",
+    "A:91",
+    "A:93",
+    "A:94",
+    "A:97",
+    "A:98",
+    "A:101",
+    "A:102",
+    "A:106",
+    "A:115",
+    "A:118",
+    "A:119",
+    "A:121",
+    "A:122",
+    "A:125",
+    "A:126",
+    "A:128",
+    "A:130"
+  ],
+  "must_contact": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    18,
+    19
+  ],
+  "af3_must_contact": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    18,
+    19
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P18->ALA;H2S;[P1-CH3|LIG-S,P18-CB|LIG-S]",
+  "resolution": 2.87,
+  "pdb_chain_map": {
+    "A": "A",
+    "B": "B"
+  },
+  "A": {
+    "id": "A",
+    "sequence": "QPLGSSTNPPPPETSNPNKPKRQTNQLQYLLRVVLKTLWKHQFAWPFQQPVDAVKLNLPDYYKIIKTPMDMGTIKKRLENNYYWNAQECIQDFNTMFTNCYIYNKPGDDIVLMAEALEKLFLQKINELPTEE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 132,
+    "struct_length": 125
+  },
+  "source_chain_map": {
+    "A-2": "A",
+    "B": "B"
+  }
+}

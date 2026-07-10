@@ -1,0 +1,100 @@
+{
+  "E": {
+    "id": "E",
+    "sequence": "DTICIGYHANNSTDTVDTVLEKNVTVTHSVNLLEDSHNGKLCRLKGIAPLQLGKCNIAGWLLGNPECDPLLPVRSWSYIVETPNSENGICYPGDFIDYEELREQLSSVSSFERFEIFPKESSWPNHNTNGVTAACSHEGKSSFYRNLLWLTEKEGSYPKLKNSYVNKKGKEVLVLWGIHHPPNSKEQQNLYQNENAYVSVVTSNYNRRFTPEIAERPKVRDQAGRMNYYWTLLKPGDTIIFEANGNLIAPMYAFALSRGFGSGIITSNASMHECNTKCQTPLGAINSSLPYQNIHPVTIGECPKYVRSAKLRMVTGLRNIPSIQSR",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 326,
+    "struct_length": 322
+  },
+  "B": {
+    "id": "B",
+    "sequence": "GLFGAIAGFIEGGWTGMIDGWYGYHHQNEQGSGYAADQKSTQNAINGITNKVNTVIEKMNIQFTAVGKEFNKLEKRMENLNKKVDDGFLDIWTYNAELLVLLENERTLDFHDSNVKNLYEKVKSQLKNNAKEIGNGCFEFYHKCDNECMESVRNGTYDYPKYSEESKLNREKVDGV",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 176,
+    "struct_length": 171
+  },
+  "N": {
+    "id": "N",
+    "sequence": "XRCLCYFEWLSCX",
+    "sequence_3letter": [
+      "ACE",
+      "ARG",
+      "CYS",
+      "LEU",
+      "CYS",
+      "TYR",
+      "PHE",
+      "GLU",
+      "TRP",
+      "LEU",
+      "SER",
+      "CYS",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      13
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 13,
+    "struct_length": 16
+  },
+  "job_name": "9pib_N",
+  "pdb_id": "9pib",
+  "peptide_chains": "N",
+  "protein_chains": "E:B",
+  "pocket_residues": [
+    "B:18",
+    "B:19",
+    "B:20",
+    "B:21",
+    "B:36",
+    "B:37",
+    "B:38",
+    "B:41",
+    "B:42",
+    "B:45",
+    "B:48",
+    "B:49",
+    "B:52",
+    "B:53",
+    "B:56"
+  ],
+  "must_contact": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    9,
+    10,
+    11
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    9,
+    10,
+    11
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "0",
+  "linker_af": ";SEZ;[P3-SG|LIG-C1,P5-SG|LIG-C2,P12-SG|LIG-CD]",
+  "resolution": 2.35,
+  "pdb_chain_map": {
+    "E": "E",
+    "B": "B",
+    "N": "N"
+  }
+}

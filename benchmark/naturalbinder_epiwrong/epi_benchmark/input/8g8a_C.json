@@ -1,0 +1,151 @@
+[
+  {
+    "name": "8g8a_C",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "QVQLVQSGSELKKPGASVKVSCEASGYTFTDYAITWVRQAPGQGLEWMAWINTNTGNPTSAQGFTGRFVFSLGTSVNTTYLQIRSLRAEDTAVYYCARLRRGGYNNYYMDVWGTGSMVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSC",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/linear/prot_msa/msa_path/ab39c1bb6431824c82a09f1040405f93838dd864845c9b9493e15cb442770247/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/linear/prot_msa/msa_path/ab39c1bb6431824c82a09f1040405f93838dd864845c9b9493e15cb442770247/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "DIQMTQSPSSVSASVGDRVTITCRASQGISNWLAWYQQKPGKAPSLLIYGTSTLHRGVPSRFSGSGSGTDFTLTISSLHPEDVATYYCQQTNSFPPKWPFGQGTKVEIKRTVAAPSVFIFPPSDEQLKSGTASVVCLLNNFYPREAKVQWKVDNALQSGNSQESVTEQDSKDSTYSLSSTLTLSKADYEKHKVYACEVTHQGLSSPVTKSFNRGEC",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/linear/prot_msa/msa_path/faeb54ee5283c82ed5facfdc505d7a5a6b02e538d17e0a75e154453f19293b06/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/linear/prot_msa/msa_path/faeb54ee5283c82ed5facfdc505d7a5a6b02e538d17e0a75e154453f19293b06/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "QQEKNEQELLELDKWASLWN",
+          "count": 1,
+          "modifications": [],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/8g8a_C/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/8g8a_C/peptide/unpairedMsa.a3m"
+        }
+      }
+    ],
+    "covalent_bonds": [],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 3,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 30
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 31
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 32
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 33
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 50
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 51
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 52
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 53
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 54
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 57
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 59
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 99
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 100
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 101
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 102
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 103
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 104
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 105
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 107
+          },
+          {
+            "entity": 2,
+            "copy": 1,
+            "position": 93
+          },
+          {
+            "entity": 2,
+            "copy": 1,
+            "position": 94
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

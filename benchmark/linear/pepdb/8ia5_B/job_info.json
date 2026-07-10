@@ -1,0 +1,34 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "SQINQVRPKLPLLKILHAAGAQGEMFTVKEVMHYLGQYIMVKQLYDQQEQHMVYCGGDLLGELLGRQSFSVKDPSPLYDMLRKNLVTLAT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 90
+  },
+  "B": {
+    "id": "B",
+    "sequence": "DLENLYFQG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 9
+  },
+  "job_name": "8ia5_B",
+  "pdb_id": "8ia5",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pdb_date": "2023-02-07",
+  "pocket_residues": [
+    "A:28",
+    "A:29",
+    "A:32",
+    "A:33",
+    "A:36",
+    "A:74",
+    "A:77",
+    "A:78",
+    "A:81"
+  ]
+}

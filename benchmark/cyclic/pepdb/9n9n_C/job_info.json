@@ -1,0 +1,108 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GAMTEYKLVVVGACGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETCLLDILDTAGQEEYSAMRDQYMRTGEGFLCVFAINNTKSFEDIHHYREQIKRVKDSEDVPMVLVGNKCDLPSRTVDTKQAQDLARSYGIPFIETSAKTRQGVDDAFYTLVREIRKHKEK",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 171,
+    "struct_length": 167
+  },
+  "C": {
+    "id": "C",
+    "sequence": "XYPYKSILDYYCX",
+    "sequence_3letter": [
+      "R3W",
+      "TYR",
+      "PRO",
+      "TYR",
+      "LYS",
+      "SER",
+      "ILE",
+      "LEU",
+      "ASP",
+      "TYR",
+      "TYR",
+      "CYS",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      13
+    ],
+    "types": [
+      "R3W",
+      "NH2"
+    ],
+    "length": 13,
+    "struct_length": 13
+  },
+  "job_name": "9n9n_C",
+  "pdb_id": "9n9n",
+  "peptide_chains": "C",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:10",
+    "A:11",
+    "A:12",
+    "A:18",
+    "A:39",
+    "A:60",
+    "A:61",
+    "A:62",
+    "A:63",
+    "A:64",
+    "A:65",
+    "A:66",
+    "A:67",
+    "A:70",
+    "A:71",
+    "A:72",
+    "A:74",
+    "A:75",
+    "A:94",
+    "A:97",
+    "A:98",
+    "A:100",
+    "A:101",
+    "A:104",
+    "A:105"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P12->ALA;H2S;[P1-C2|LIG-S,P12-CB|LIG-S]",
+  "resolution": 1.24,
+  "pdb_chain_map": {
+    "A": "A",
+    "C": "C"
+  }
+}

@@ -1,0 +1,15 @@
+case,pdb_id,peptide_chain,protein_chains,found_pdbid,found_pdb_protein_chain,found_pdb_binder_chain,n_epitope_residues,n_must_contact,n_sar_important,is_cyclic
+24hr_I,24hr,I,A,7O70,D,D,16,1,5,True
+7bag_C,7bag,C,A,3OHX,A,D,26,0,0,False
+7tzk_C,7tzk,C,A,2ROL,A,B,10,2,3,False
+7wmc_C,7wmc,C,A,9GWA,B,B,19,3,4,True
+7xwo_D,7xwo,D,B,9W2H,R,C,13,3,3,False
+7y66_E,7y66,E,D,9YDP,R,P,17,1,2,False
+7yuz_I,7yuz,I,A,6B0V,A,A,16,1,5,True
+7yv1_I,7yv1,I,A,6B0V,A,A,16,1,5,True
+7z4s_C,7z4s,C,B,9HAJ,B,B,19,1,1,True
+8jjs_I,8jjs,I,A,7O70,D,D,16,1,5,True
+9dhk_C,9dhk,C,A:B,4DAY,A,C,12,0,5,True
+9jwv_C,9jwv,C,A,6D9X,A,A,10,1,1,False
+9kd4_C,9kd4,C,A,6D9X,A,A,10,1,1,False
+9s2p_P,9s2p,P,A,7AZ2,A,P,10,0,1,False

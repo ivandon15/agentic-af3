@@ -1,0 +1,104 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "LGSISPAIPVIITAVYSVVFVVGLVGNSLVMFVIIRYTKMKTATNIYIFNLALADALVTTTMPFQSTVYLMNSWPFGDVLCKIVLSIDYYNMFTSIFTLTMMSVDRYIAVCHPVKALDFRTPLKAKIINICIWLLSSSVGISAIVLGGTKVREDVDVIECSLQFPDDDYSWWDLFMKICVFIFAFVIPVLIIIVCYTLMILRLKSVRLLSGSREKDRNLRRITRLVLVVVAVFVVCWTPIHIFILVEALGSTSHSTAALSSYYFCIALGYTNSCLNPILYAFLDENFKRCFRDFCFPLKMRMERQSTS",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 308,
+    "struct_length": 278
+  },
+  "A": {
+    "id": "A",
+    "sequence": "XYAYTTCTFX",
+    "sequence_3letter": [
+      "ACE",
+      "TYR",
+      "ALA",
+      "DTY",
+      "THR",
+      "THR",
+      "CYS",
+      "THR",
+      "DPN",
+      "XT9"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      10
+    ],
+    "types": [
+      "ACE",
+      "XT9"
+    ],
+    "length": 10,
+    "struct_length": 10
+  },
+  "job_name": "8feg_A",
+  "pdb_id": "8feg",
+  "peptide_chains": "A",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:58",
+    "B:65",
+    "B:68",
+    "B:69",
+    "B:73",
+    "B:74",
+    "B:84",
+    "B:85",
+    "B:88",
+    "B:89",
+    "B:92",
+    "B:158",
+    "B:159",
+    "B:160",
+    "B:161",
+    "B:177",
+    "B:180",
+    "B:237",
+    "B:240",
+    "B:243",
+    "B:244",
+    "B:247",
+    "B:252",
+    "B:253",
+    "B:254",
+    "B:255",
+    "B:258",
+    "B:259",
+    "B:262",
+    "B:266",
+    "B:269",
+    "B:270"
+  ],
+  "must_contact": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P7->ALA;H2S;[P1-CH3|LIG-S,P7-CB|LIG-S]",
+  "resolution": 2.54,
+  "pdb_chain_map": {
+    "B": "B",
+    "A": "A"
+  }
+}

@@ -1,0 +1,172 @@
+[
+  {
+    "name": "8u1z_B",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "MEAVLNELVSVEDLLKFEKKFQSEKAAGSVSKSTQFEYAWCLVRSKYNDDIRKGIVLLEELLPKGSKEEQRDYVFYLAVGNYRLKEYEKALKYVRGLLQTEPQNNQAKELERLIDKAMKKDGLVG",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/linear/prot_msa/msa_path/9920857aa8dd52151784c6285cc6bd2b1a0a1516bb5e69088995390dbb814df2/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/linear/prot_msa/msa_path/9920857aa8dd52151784c6285cc6bd2b1a0a1516bb5e69088995390dbb814df2/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "SHKHDPLPYPHFLL",
+          "count": 1,
+          "modifications": [],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/8u1z_B/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/8u1z_B/peptide/unpairedMsa.a3m"
+        }
+      }
+    ],
+    "covalent_bonds": [],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 4
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 5
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 8
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 9
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 11
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 12
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 13
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 16
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 17
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 20
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 33
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 36
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 37
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 40
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 44
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 68
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 69
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 72
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 75
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 76
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 79
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 82
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 83
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 104
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 106
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 110
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 113
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

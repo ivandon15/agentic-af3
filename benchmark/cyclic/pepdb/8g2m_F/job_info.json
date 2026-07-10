@@ -1,0 +1,90 @@
+{
+  "H": {
+    "id": "H",
+    "sequence": "QVQLVQSGAEVKKPGSSVKVSCKASGYTFTNYFMNWVRQAPGQGLEWMGRVDPEQGRADYAEKFKKRVTITADKSTSTAYMELSSLRSEDTAVYYCARRAMDNYGFAYWGQGTLVTVSSASTKGPSVFPLAPSSKSAGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKA",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 220,
+    "struct_length": 220
+  },
+  "L": {
+    "id": "L",
+    "sequence": "PDFQSVTPKEKVTITCSANGYMYWYQQKPDQSPKLWVHGTSNLASGVPSRFSGSGSGTDFTLTINSLEAEDAATYYCHHWSNTQWTFGGGTKVEIKRTVAAPSVFIFPPSDEQLKSGTASVVCLLNNFYPREAKVQWKVDNALQSGNSQESVTEQDSKDSTYSLSSTLTLSKADYEKHKVYACEVTHQGLSSPVTKSFNRGE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 202,
+    "struct_length": 202
+  },
+  "F": {
+    "id": "F",
+    "sequence": "CPFPALELC",
+    "sequence_3letter": [
+      "CYS",
+      "PRO",
+      "PHE",
+      "PRO",
+      "ALA",
+      "LEU",
+      "GLU",
+      "LEU",
+      "CYS"
+    ],
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 9,
+    "struct_length": 9
+  },
+  "job_name": "8g2m_F",
+  "pdb_id": "8g2m",
+  "peptide_chains": "F",
+  "protein_chains": "H:L",
+  "pocket_residues": [
+    "H:30",
+    "H:31",
+    "H:32",
+    "H:33",
+    "H:50",
+    "H:52",
+    "H:53",
+    "H:59",
+    "H:99",
+    "H:104",
+    "L:80",
+    "L:82",
+    "L:83",
+    "L:85"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P9->None;CYS;[P1-SG|LIG-SG,P8-C|LIG-N]",
+  "resolution": 1.8,
+  "pdb_chain_map": {
+    "H": "H",
+    "L": "L",
+    "F": "F"
+  }
+}

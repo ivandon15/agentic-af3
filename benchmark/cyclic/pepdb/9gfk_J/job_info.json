@@ -1,0 +1,96 @@
+{
+  "C": {
+    "id": "C",
+    "sequence": "MSQIPASEQETLVRPKPLLLKLLKSVGAQKDTYTMKEVLFYLGQYIMTKRLYDEKQQHIVYCSNDLLGDLFGVPSFSVKEHRKIYTMIYRNLVVVN",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 96,
+    "struct_length": 94
+  },
+  "J": {
+    "id": "J",
+    "sequence": "TSFCEYWAXXPX",
+    "sequence_3letter": [
+      "THR",
+      "SER",
+      "PHE",
+      "CYS",
+      "GLU",
+      "TYR",
+      "TRP",
+      "ALA",
+      "URL",
+      "URL",
+      "A1IL6",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      9,
+      10,
+      12
+    ],
+    "types": [
+      "URL",
+      "URL",
+      "NH2"
+    ],
+    "length": 12,
+    "struct_length": 12
+  },
+  "job_name": "9gfk_J",
+  "pdb_id": "9gfk",
+  "peptide_chains": "J",
+  "protein_chains": "C",
+  "pocket_residues": [
+    "C:9",
+    "C:36",
+    "C:39",
+    "C:40",
+    "C:42",
+    "C:43",
+    "C:46",
+    "C:47",
+    "C:52",
+    "C:57",
+    "C:58",
+    "C:60",
+    "C:76",
+    "C:78",
+    "C:79",
+    "C:81",
+    "C:84",
+    "C:85"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P4->ALA;H2S;[P4-CB|LIG-S,P11-C17|LIG-S]",
+  "resolution": 1.841,
+  "pdb_chain_map": {
+    "C": "C",
+    "J": "J"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "QQKVQQSPESLIVPEGGMASLNCTSSDRNVDYFWWYRQHSGKSPKMLMSIFSNGEKEEGRFTVHLNKASLHTSLHIRDSQPSDSALYLCAARSSGSWQLIFGSGTQLTVMPDIQNPEPAVYQLKDPRSQDSTLCLFTDFDSQINVPKTMESGTFITDKCVLDMKAMDSKSNGAIAWSNQTSFTCQDIFKETNATYPSS",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 198
+  },
+  "C": {
+    "id": "C",
+    "sequence": "QQKVQQSPESLIVPEGGMASLNCTSSDRNVDYFWWYRQHSGKSPKMLMSIFSNGEKEEGRFTVHLNKASLHTSLHIRDSQPSDSALYLCAARSSGSWQLIFGSGTQLTVMPDIQNPEPAVYQLKDPRSQDSTLCLFTDFDSQINVPKTMESGTFITDKCVLDMKAMDSKSNGAIAWSNQTSFTCQDIFKETNATYPSS",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 198
+  },
+  "B": {
+    "id": "B",
+    "sequence": "KIIQKPKYLVAVTGSEKILICEQYLGHNAMYWYRQSAKKPLEFMFSYSYQKLMDNQTASSRFQPQSSKKNHLDLQITALKPDDSATYFCASSQDRGDSAETLYFGSGTRLTVLEDLRNVTPPKVSLFEPSKAEIANKQKATLVCLARGFFPDHVELSWWVNGKEVHSGVCTDPQAYKESNYSYCLSSRLRVSATFWHNPRNHFRCQVQFHGLSEEDKWPEGSPKPVTQNISAEAWGRAD",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 239
+  },
+  "D": {
+    "id": "D",
+    "sequence": "KIIQKPKYLVAVTGSEKILICEQYLGHNAMYWYRQSAKKPLEFMFSYSYQKLMDNQTASSRFQPQSSKKNHLDLQITALKPDDSATYFCASSQDRGDSAETLYFGSGTRLTVLEDLRNVTPPKVSLFEPSKAEIANKQKATLVCLARGFFPDHVELSWWVNGKEVHSGVCTDPQAYKESNYSYCLSSRLRVSATFWHNPRNHFRCQVQFHGLSEEDKWPEGSPKPVTQNISAEAWGRAD",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 239
+  },
+  "H": {
+    "id": "H",
+    "sequence": "GSHSMRYFYTSVSRPGRGEPRFIAVGYVDDTQFVRFDSDAASQRMEPRAPWIEQEGPEYWDQETRNVKAQSQTDRVDLGTLRGYYNQSEDGSHTIQIMYGCDVGPDGRFLRGYRQDAYDGKDYIALNEDLRSWTAADMAAQITKRKWEAAHAAEQQRAYLEGRCVEWLRRYLENGKETLQRTDPPKTHMTHHPISDHEATLRCWALGFYPAEITLTWQRDGEDQTQDTELVETRPAGDGTFQKWAAVVVPSGEEQRYTCHVQHEGLPKPLTLRWE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 275
+  },
+  "E": {
+    "id": "E",
+    "sequence": "GSHSMRYFYTSVSRPGRGEPRFIAVGYVDDTQFVRFDSDAASQRMEPRAPWIEQEGPEYWDQETRNVKAQSQTDRVDLGTLRGYYNQSEDGSHTIQIMYGCDVGPDGRFLRGYRQDAYDGKDYIALNEDLRSWTAADMAAQITKRKWEAAHAAEQQRAYLEGRCVEWLRRYLENGKETLQRTDPPKTHMTHHPISDHEATLRCWALGFYPAEITLTWQRDGEDQTQDTELVETRPAGDGTFQKWAAVVVPSGEEQRYTCHVQHEGLPKPLTLRWE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 275
+  },
+  "I": {
+    "id": "I",
+    "sequence": "IQRTPKIQVYSRHPAENGKSNFLNCYVSGFHPSDIEVDLLKNGERIEKVEHSDLSFSKDWSFYLLYYTEFTPTEKDEYACRVNHVTLSQPKIVKWDRDM",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 99
+  },
+  "F": {
+    "id": "F",
+    "sequence": "IQRTPKIQVYSRHPAENGKSNFLNCYVSGFHPSDIEVDLLKNGERIEKVEHSDLSFSKDWSFYLLYYTEFTPTEKDEYACRVNHVTLSQPKIVKWDRDM",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 99
+  },
+  "J": {
+    "id": "J",
+    "sequence": "VVGAVGVGK",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 9
+  },
+  "G": {
+    "id": "G",
+    "sequence": "VVGAVGVGK",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 9
+  },
+  "job_name": "8wte_J",
+  "pdb_id": "8wte",
+  "peptide_chains": "J",
+  "protein_chains": "A:B:H:I",
+  "pdb_date": "2023-10-18",
+  "pocket_residues": [
+    "B:49",
+    "B:94",
+    "B:95",
+    "B:97",
+    "B:98",
+    "H:5",
+    "H:7",
+    "H:9",
+    "H:45",
+    "H:59",
+    "H:63",
+    "H:66",
+    "H:67",
+    "H:70",
+    "H:73",
+    "H:77",
+    "H:80",
+    "H:81",
+    "H:84",
+    "H:95",
+    "H:97",
+    "H:99",
+    "H:114",
+    "H:116",
+    "H:123",
+    "H:133",
+    "H:142",
+    "H:143",
+    "H:146",
+    "H:147",
+    "H:150",
+    "H:152",
+    "H:155",
+    "H:156",
+    "H:159",
+    "H:163",
+    "H:167",
+    "H:171"
+  ]
+}

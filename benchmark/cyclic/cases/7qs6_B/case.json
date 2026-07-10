@@ -1,0 +1,330 @@
+{
+  "case_id": "7qs6_B",
+  "description": "Cyclic peptide benchmark case 7qs6_B",
+  "pep_asym_id": 2,
+  "epi_asym_ids": [
+    1
+  ],
+  "rec_chains": [
+    1
+  ],
+  "epitope_residues": [
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      1,
+      9
+    ],
+    [
+      1,
+      10
+    ],
+    [
+      1,
+      11
+    ],
+    [
+      1,
+      12
+    ],
+    [
+      1,
+      13
+    ],
+    [
+      1,
+      14
+    ],
+    [
+      1,
+      15
+    ],
+    [
+      1,
+      16
+    ],
+    [
+      1,
+      18
+    ],
+    [
+      1,
+      23
+    ],
+    [
+      1,
+      24
+    ],
+    [
+      1,
+      25
+    ],
+    [
+      1,
+      27
+    ],
+    [
+      1,
+      35
+    ],
+    [
+      1,
+      47
+    ],
+    [
+      1,
+      48
+    ],
+    [
+      1,
+      49
+    ],
+    [
+      1,
+      57
+    ],
+    [
+      1,
+      59
+    ],
+    [
+      1,
+      87
+    ],
+    [
+      1,
+      89
+    ],
+    [
+      1,
+      90
+    ]
+  ],
+  "sar_weights": {
+    "1": 2.5,
+    "2": 2.5,
+    "3": 2.5,
+    "4": 2.5,
+    "5": 2.5,
+    "6": 2.5,
+    "7": 2.5,
+    "8": 2.5,
+    "9": 2.5,
+    "14": 2.5,
+    "16": 2.5
+  },
+  "sar_table": [],
+  "sar_notes": "must_contact residues derived from ground-truth cyclic complex contacts",
+  "parent_ic50": "",
+  "scoring": {
+    "clash_cutoff_aa": 2.5,
+    "max_clash_frac": 0.3,
+    "clash_atoms_per_res": 3,
+    "com_filter_factor": 1.2,
+    "crit_lambda": 0.5,
+    "ca_filter_dist": 5.0,
+    "contact_cutoff": 4.0,
+    "min_rec_atoms": 3,
+    "must_contact": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      14,
+      16
+    ],
+    "must_not_contact": []
+  },
+  "af3_json": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/pure_af3_epi/input/7qs6_B.json",
+  "af3_path": "/data/kelsey/code/alphafold3-epitope/run_alphafold.py",
+  "af3_env": "localaf3",
+  "param_space": {
+    "eta": {
+      "default": 20.0,
+      "min": 0.0,
+      "max": 60.0,
+      "type": "float"
+    },
+    "d_approach": {
+      "default": 10.0,
+      "min": 0.0,
+      "max": 25.0,
+      "type": "float"
+    },
+    "d0": {
+      "default": 5.0,
+      "min": 2.0,
+      "max": 15.0,
+      "type": "float"
+    },
+    "tmin": {
+      "default": 20.0,
+      "min": 1.0,
+      "max": 40.0,
+      "type": "float"
+    },
+    "whs": {
+      "default": 10.0,
+      "min": 0.0,
+      "max": 30.0,
+      "type": "float"
+    },
+    "margin": {
+      "default": 0.0,
+      "min": -10.0,
+      "max": 5.0,
+      "type": "float"
+    },
+    "rclash": {
+      "default": 2.5,
+      "min": 2.0,
+      "max": 3.5,
+      "type": "float"
+    },
+    "wclash": {
+      "default": 80.0,
+      "min": 20.0,
+      "max": 200.0,
+      "type": "float"
+    },
+    "clash_tmin": {
+      "default": 40.0,
+      "min": 5.0,
+      "max": 80.0,
+      "type": "float"
+    },
+    "num_diffusion_steps": {
+      "default": 200,
+      "min": 100,
+      "max": 500,
+      "type": "int"
+    }
+  },
+  "baseline": {
+    "rank_score": 0.0,
+    "params": {
+      "eta": 20.0,
+      "d_approach": 10.0,
+      "d0": 5.0,
+      "tmin": 20.0,
+      "whs": 10.0,
+      "margin": 0.0,
+      "rclash": 2.5,
+      "wclash": 80.0,
+      "clash_tmin": 40.0,
+      "num_diffusion_steps": 200
+    }
+  },
+  "n_seeds_per_round": 20,
+  "n_samples_per_seed": 5,
+  "uaa_fraction": 0.125,
+  "gt_cif": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/pepdb/7qs6_B/7qs6.cif",
+  "gt_protein_chain": "A",
+  "gt_peptide_chain": "B",
+  "cyclic": {
+    "is_cyclic": true,
+    "is_monocyclic": "1",
+    "linker_af": "P6->VAL/P13->ALA;S2H;[P6-CB|LIG-S1,P13-CB|LIG-S2]",
+    "peptide_seq_3letter": [
+      "EU0",
+      "HYP",
+      "ILE",
+      "THR",
+      "TYR",
+      "LE1",
+      "ASN",
+      "ARG",
+      "DAB",
+      "THR",
+      "4FO",
+      "LYS",
+      "CYS",
+      "DAB",
+      "ARG",
+      "TYR"
+    ],
+    "af3_peptide_seq_3letter": [
+      "EU0",
+      "HYP",
+      "ILE",
+      "THR",
+      "TYR",
+      "VAL",
+      "ASN",
+      "ARG",
+      "DAB",
+      "THR",
+      "4FO",
+      "LYS",
+      "ALA",
+      "DAB",
+      "ARG",
+      "TYR"
+    ],
+    "peptide_position_map": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5,
+      "6": 6,
+      "7": 7,
+      "8": 8,
+      "9": 9,
+      "10": 10,
+      "11": 11,
+      "12": 12,
+      "13": 13,
+      "14": 14,
+      "15": 15,
+      "16": 16
+    },
+    "must_contact_original": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      14,
+      16
+    ],
+    "must_contact_af3": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      14,
+      16
+    ]
+  },
+  "rg": 8.6964,
+  "epi_sasa": 59.15
+}

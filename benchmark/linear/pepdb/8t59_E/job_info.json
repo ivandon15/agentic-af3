@@ -1,0 +1,85 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "EVQLVESGGGLVQPGGSLKLSCATSGFPFSNVWLHWVRQASGKGPEWVAHIKAKSDNYATYYAESVKGRFTISRDDSKNTVYLQMNSLKTEDTAVYYCTDILEYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSCDKTHTPK",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 225
+  },
+  "C": {
+    "id": "C",
+    "sequence": "EVQLVESGGGLVQPGGSLKLSCATSGFPFSNVWLHWVRQASGKGPEWVAHIKAKSDNYATYYAESVKGRFTISRDDSKNTVYLQMNSLKTEDTAVYYCTDILEYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSCDKTHTPK",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 225
+  },
+  "B": {
+    "id": "B",
+    "sequence": "DVVMTQSPLSLPVTPGEPASISCRSSRSLLTSKGITSLYWYLQKPGQSPQLLIYRMSNLASGIPDRFSGSGSGTDFTLKISRVEAEDVGVYYCAQFLVYPYTFGPGTKVEIKRTVAAPSVFIFPPSDEQLKSGTASVVCLLNNFYPREAKVQWKVDNALQSGNSQESVTEQDSKDSTYSLSSTLTLSKADYEKHKVYACEVTHQGLSSPVTKSFNRGEC",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 219
+  },
+  "D": {
+    "id": "D",
+    "sequence": "DVVMTQSPLSLPVTPGEPASISCRSSRSLLTSKGITSLYWYLQKPGQSPQLLIYRMSNLASGIPDRFSGSGSGTDFTLKISRVEAEDVGVYYCAQFLVYPYTFGPGTKVEIKRTVAAPSVFIFPPSDEQLKSGTASVVCLLNNFYPREAKVQWKVDNALQSGNSQESVTEQDSKDSTYSLSSTLTLSKADYEKHKVYACEVTHQGLSSPVTKSFNRGEC",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 219
+  },
+  "E": {
+    "id": "E",
+    "sequence": "ESFEDAHVEHSISRSLLEG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 19
+  },
+  "F": {
+    "id": "F",
+    "sequence": "ESFEDAHVEHSISRSLLEG",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 19
+  },
+  "job_name": "8t59_E",
+  "pdb_id": "8t59",
+  "peptide_chains": "E",
+  "protein_chains": "A:B",
+  "pdb_date": "2023-06-12",
+  "pocket_residues": [
+    "A:2",
+    "A:4",
+    "A:26",
+    "A:27",
+    "A:28",
+    "A:31",
+    "A:32",
+    "A:33",
+    "A:34",
+    "A:35",
+    "A:50",
+    "A:56",
+    "A:100",
+    "A:101",
+    "A:102",
+    "A:103",
+    "A:104",
+    "B:31",
+    "B:32",
+    "B:33",
+    "B:35",
+    "B:37",
+    "B:39",
+    "B:54",
+    "B:55",
+    "B:96",
+    "B:97",
+    "B:101"
+  ]
+}

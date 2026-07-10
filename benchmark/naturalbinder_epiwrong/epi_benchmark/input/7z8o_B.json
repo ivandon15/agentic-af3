@@ -1,0 +1,120 @@
+[
+  {
+    "name": "7z8o_B",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "GSGTNLCPFGEVFNATRFASVYAWNRKRISNCVADYSVLYNSASFSTFKCYGVSPTKLNDLCFTNVYADSFVIRGDEVRQIAPGQTGKIADYNYKLPDDFTGCVIAWNSNNLDSKVGGNYNYLYRLFRKSNLKPFERDISTEIYQAGSTPCNGVEGFNCYFPLQSYGFQPTNGVGYQPYRVVVLSFELLHAPATVCGP",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/6c13f99ca4e9af08223663ff531a7061e5679ee1ec3ec405b20b52452c267ae9/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/6c13f99ca4e9af08223663ff531a7061e5679ee1ec3ec405b20b52452c267ae9/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "XCPYVAGXATCLXC",
+          "count": 1,
+          "modifications": [
+            {
+              "ptmType": "CCD_ACE",
+              "ptmPosition": 1
+            },
+            {
+              "ptmType": "CCD_4J5",
+              "ptmPosition": 8
+            },
+            {
+              "ptmType": "CCD_DAL",
+              "ptmPosition": 9
+            },
+            {
+              "ptmType": "CCD_0JY",
+              "ptmPosition": 13
+            },
+            {
+              "ptmType": "CCD_CY3",
+              "ptmPosition": 14
+            }
+          ],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/7z8o_B/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/7z8o_B/peptide/unpairedMsa.a3m"
+        }
+      },
+      {
+        "ligand": {
+          "ligand": "CCD_KZ0",
+          "count": 1
+        }
+      }
+    ],
+    "covalent_bonds": [
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 2,
+        "atom1": "SG",
+        "entity2": 3,
+        "copy2": 1,
+        "position2": 1,
+        "atom2": "C5"
+      },
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 11,
+        "atom1": "SG",
+        "entity2": 3,
+        "copy2": 1,
+        "position2": 1,
+        "atom2": "C"
+      },
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 14,
+        "atom1": "SG",
+        "entity2": 3,
+        "copy2": 1,
+        "position2": 1,
+        "atom2": "C4"
+      }
+    ],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 127
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 160
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 163
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 164
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 165
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

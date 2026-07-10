@@ -1,0 +1,100 @@
+{
+  "C": {
+    "id": "C",
+    "sequence": "QPLGSEVSNPKKPGRVTNQLQYLHKVVMKALWKHQFAWPFRQPVDAVKLGLPDYHKIIKQPMDMGTIKRRLENNYYWAASECMQDFNTMFTNCYIYNKPTDDIVLMAQTLEKIFLQKVASMPQEEQELVVTIPKN",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 135,
+    "struct_length": 114
+  },
+  "E": {
+    "id": "E",
+    "sequence": "XWKYLKIGKGNPWKSQCX",
+    "sequence_3letter": [
+      "ACE",
+      "TRP",
+      "LYS",
+      "TYR",
+      "LEU",
+      "ALY",
+      "ILE",
+      "GLY",
+      "ALY",
+      "GLY",
+      "ASN",
+      "PRO",
+      "TRP",
+      "LYS",
+      "SER",
+      "GLN",
+      "CYS",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      18
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 18,
+    "struct_length": 18
+  },
+  "job_name": "9mpg_E",
+  "pdb_id": "9mpg",
+  "peptide_chains": "E",
+  "protein_chains": "C",
+  "pocket_residues": [
+    "C:38",
+    "C:39",
+    "C:40",
+    "C:42",
+    "C:44",
+    "C:47",
+    "C:48",
+    "C:49",
+    "C:50",
+    "C:51",
+    "C:52",
+    "C:54",
+    "C:93",
+    "C:97",
+    "C:101",
+    "C:102",
+    "C:103",
+    "C:106"
+  ],
+  "must_contact": [
+    3,
+    4,
+    7,
+    9,
+    10,
+    11,
+    14,
+    15,
+    16
+  ],
+  "af3_must_contact": [
+    3,
+    4,
+    7,
+    9,
+    10,
+    11,
+    14,
+    15,
+    16
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P17->ALA;H2S;[P1-CH3|LIG-S,P17-CB|LIG-S]",
+  "resolution": 1.8,
+  "pdb_chain_map": {
+    "C": "C",
+    "E": "E"
+  }
+}

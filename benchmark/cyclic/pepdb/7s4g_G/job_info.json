@@ -1,0 +1,91 @@
+{
+  "C": {
+    "id": "C",
+    "sequence": "AEVQLVQSGAEVKKPGASVKVSCKASGYTFTTYVMHWVRQAPGQGLEWMGYINPYNDGTKYNEKFKGRVTMTRDTSISTAYMELSRLRSDDTAVYYCGRRNFDYWGQGTLVTVSSASTKGPSVFPLAPSSKSTSGGTAALGCLVKDYFPEPVTVSWNSGALTSGVHTFPAVLQSSGLYSLSSVVTVPSSSLGTQTYICNVNHKPSNTKVDKKVEPKSCDKTHT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 223,
+    "struct_length": 210
+  },
+  "D": {
+    "id": "D",
+    "sequence": "DIVMTQSPDSLAVSLGERATINCKSSQSLLLSGNQENYLAWHQQKPGQPPKTLITWASTRISGVPDRFSGSGSGTDFTLTISSLQAEDVAVYYCQQSYSAPYTFGGGTKVEIKRTVAAPSVFIFPPSDEQLKSGTASVVCLLNNFYPREAKVQWKVDNALQSGNSQESVTEQDSKDSTYSLSSTLTLSKADYEKHKVYACEVTHQGLSSPVTKSFNRGEC",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 220,
+    "struct_length": 218
+  },
+  "G": {
+    "id": "G",
+    "sequence": "DCYLGDLCN",
+    "sequence_3letter": [
+      "ASP",
+      "CYS",
+      "TYR",
+      "LEU",
+      "GLY",
+      "ASP",
+      "LEU",
+      "CYS",
+      "ASN"
+    ],
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 9,
+    "struct_length": 9
+  },
+  "job_name": "7s4g_G",
+  "pdb_id": "7s4g",
+  "peptide_chains": "G",
+  "protein_chains": "C:D",
+  "pocket_residues": [
+    "C:32",
+    "C:33",
+    "C:34",
+    "C:36",
+    "C:51",
+    "C:60",
+    "C:100",
+    "C:101",
+    "C:102",
+    "D:31",
+    "D:34",
+    "D:38",
+    "D:56",
+    "D:97",
+    "D:98",
+    "D:99",
+    "D:100",
+    "D:102"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P2->ALA/P8->ALA;S2H;[P2-CB|LIG-S1,P8-CB|LIG-S2]",
+  "resolution": 2.2,
+  "pdb_chain_map": {
+    "C": "C",
+    "D": "D",
+    "G": "G"
+  }
+}

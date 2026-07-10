@@ -1,0 +1,176 @@
+[
+  {
+    "name": "9glw_B",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "GPMTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGETSLLDILDTAGREEYSAMRDQYMRTGEGFLLVFAINNSKSFADINLYREQIKRVKDSDDVPMVLVGNKSDLPTRTVDTKQAHELAKSYGIPFIETSAKTRQGVEDAFYTLVREIRQYRMK",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/78937ef73d5289f63947d1e68eff5bc5a5a3c3fbbc837d7594f2d438e11eb7ba/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/78937ef73d5289f63947d1e68eff5bc5a5a3c3fbbc837d7594f2d438e11eb7ba/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "XFYRRYGWRYWVSVCGX",
+          "count": 1,
+          "modifications": [
+            {
+              "ptmType": "CCD_ACE",
+              "ptmPosition": 1
+            },
+            {
+              "ptmType": "CCD_CCS",
+              "ptmPosition": 15
+            },
+            {
+              "ptmType": "CCD_NH2",
+              "ptmPosition": 17
+            }
+          ],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/9glw_B/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/9glw_B/peptide/unpairedMsa.a3m"
+        }
+      }
+    ],
+    "covalent_bonds": [
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 1,
+        "atom1": "CH3",
+        "entity2": 2,
+        "copy2": 1,
+        "position2": 15,
+        "atom2": "SG"
+      }
+    ],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 23
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 25
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 26
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 27
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 28
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 33
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 35
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 38
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 39
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 40
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 41
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 42
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 43
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 44
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 45
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 46
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 47
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 48
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 49
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 50
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 52
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 151
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 159
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

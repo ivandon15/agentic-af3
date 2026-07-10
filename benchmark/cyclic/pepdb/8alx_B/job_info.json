@@ -1,0 +1,108 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "AFTVTVPKDLYVVEYGSNMTIECKFPVEKQLDLAALIVYWEMEDKNIIQFVHGEEDLKVQHSSYRQRARLLKDQLSLGNAALQITDVKLQDAGVYRCMISYGGADYKRITVKVNAPYAAALEHHHHHH",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 128,
+    "struct_length": 115
+  },
+  "B": {
+    "id": "B",
+    "sequence": "YANPALPWAWXXLCGX",
+    "sequence_3letter": [
+      "TYR",
+      "MAA",
+      "ASN",
+      "PRO",
+      "DPP",
+      "LEU",
+      "HYP",
+      "TRP",
+      "DAB",
+      "V6W",
+      "9KK",
+      "9KK",
+      "LEU",
+      "CCS",
+      "GLY",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      11,
+      12,
+      16
+    ],
+    "types": [
+      "9KK",
+      "9KK",
+      "NH2"
+    ],
+    "length": 16,
+    "struct_length": 15
+  },
+  "job_name": "8alx_B",
+  "pdb_id": "8alx",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:37",
+    "A:38",
+    "A:39",
+    "A:41",
+    "A:44",
+    "A:46",
+    "A:48",
+    "A:49",
+    "A:50",
+    "A:51",
+    "A:54",
+    "A:55",
+    "A:56",
+    "A:58",
+    "A:59",
+    "A:96",
+    "A:97",
+    "A:98",
+    "A:100",
+    "A:104",
+    "A:106",
+    "A:108"
+  ],
+  "must_contact": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P14->CYS;ACE;[P14-SG|LIG-CH3,P1-N|LIG-C]",
+  "resolution": 1.1,
+  "pdb_chain_map": {
+    "A": "A",
+    "B": "B"
+  }
+}

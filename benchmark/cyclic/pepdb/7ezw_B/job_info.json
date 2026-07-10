@@ -1,0 +1,90 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "MATVEPETTPTPNPPTTEEEKTESNQEVANPEHYIKHPLQNRWALWFFKNDKSKTWQANLRLISKFDTVEDFWALYNHIQLSSNLMPGCDYSLFKDGIEPMWEDEKNKRGGRWLITLNKQQRRSDLDRFWLETLLCLIGESFDDYSDDVCGAVVNVRAKGDKIAIWTTECENREAVTHIGRVYKERLGLPPKIVIGYQSHADTATKSGSTTKNRFVV",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 217,
+    "struct_length": 175
+  },
+  "B": {
+    "id": "B",
+    "sequence": "ACEMGFFQDCGX",
+    "sequence_3letter": [
+      "ALA",
+      "CYS",
+      "GLU",
+      "MET",
+      "GLY",
+      "PHE",
+      "PHE",
+      "GLN",
+      "ASP",
+      "CYS",
+      "GLY",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      12
+    ],
+    "types": [
+      "NH2"
+    ],
+    "length": 12,
+    "struct_length": 12
+  },
+  "job_name": "7ezw_B",
+  "pdb_id": "7ezw",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:46",
+    "A:47",
+    "A:48",
+    "A:56",
+    "A:60",
+    "A:90",
+    "A:91",
+    "A:92",
+    "A:100",
+    "A:101",
+    "A:102",
+    "A:103",
+    "A:112",
+    "A:153",
+    "A:155",
+    "A:157",
+    "A:166",
+    "A:200",
+    "A:203",
+    "A:204"
+  ],
+  "must_contact": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "af3_must_contact": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P2->ALA/P10->ALA;S2H;[P2-CB|LIG-S1,P10-CB|LIG-S2]",
+  "resolution": 2.35,
+  "pdb_chain_map": {
+    "A": "A",
+    "B": "B"
+  }
+}

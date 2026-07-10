@@ -1,0 +1,58 @@
+[
+  {
+    "name": "9bt3_f",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "DGTSQLAELVDAAAERLEVADPVAAFKWRAQLPIEDSGRVEQQLAKLGEDARSQHIDPDYVTRVFDDQIRATEAIEYSRFSDWKLNPASAPPEPPDLSASRSAIDSLNNRMLSQIWSHWSLLSAPSCAAQLDRAKRDIVRSRHLDSLYQRALTTATQSYCQALPPAGLNDIFEAQKIEWHESSGLVPRGSAAGHHHHHHHHHHEL",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/717309535ce8fae1180d79bdc965a3a40734857d1889cc4499f1dad8b32000cc/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/717309535ce8fae1180d79bdc965a3a40734857d1889cc4499f1dad8b32000cc/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "XYLWTYYELIFKPC",
+          "count": 1,
+          "modifications": [
+            {
+              "ptmType": "CCD_ACE",
+              "ptmPosition": 1
+            }
+          ],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/9bt3_f/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/9bt3_f/peptide/unpairedMsa.a3m"
+        }
+      }
+    ],
+    "covalent_bonds": [
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 1,
+        "atom1": "CH3",
+        "entity2": 2,
+        "copy2": 1,
+        "position2": 14,
+        "atom2": "SG"
+      }
+    ],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 101
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

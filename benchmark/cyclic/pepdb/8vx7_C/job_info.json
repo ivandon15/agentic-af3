@@ -1,0 +1,71 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "SMLEEIERLVLSGLLTGDKELLKKASELLKEEMEKLLEEGDLDALKKALQLAVNVADHNGDKELLAHAAEVIKRALDLALEAKDLQSAKYLASLALWIAKRAGDKELYAYLEEKIKKIIELAEEAGDRESLKILILLGIFIARDAGSEEVKAFVAEQLERLL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 162,
+    "struct_length": 160
+  },
+  "C": {
+    "id": "C",
+    "sequence": "PLFAPLFA",
+    "sequence_3letter": [
+      "DPR",
+      "MLE",
+      "MEA",
+      "DAL",
+      "DPR",
+      "MLE",
+      "MEA",
+      "DAL"
+    ],
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 8,
+    "struct_length": 8
+  },
+  "job_name": "8vx7_C",
+  "pdb_id": "8vx7",
+  "peptide_chains": "C",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:50",
+    "B:53",
+    "B:54",
+    "B:89",
+    "B:90",
+    "B:93",
+    "B:94",
+    "B:96",
+    "B:97",
+    "B:133",
+    "B:136",
+    "B:137",
+    "B:140"
+  ],
+  "must_contact": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "af3_must_contact": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P8->None;DAL;[P1-N|LIG-C,P7-C|LIG-N]",
+  "resolution": 2.75,
+  "pdb_chain_map": {
+    "B": "B",
+    "C": "C"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "RAVPGGSSPAWTQCQQLSQKLCTLAWSAHPLVGHMDLREEGDEETTNDVPHIQCGDGCDPQGLRDNSQFCLQRIHQGLIFYEKLLGSDIFTGEPSLLPDSPVGQLHASLLGLSQLLQPEGHHWETQQIPSLSPSQPWQRLLLRFKILRSLQAFVAVAARVFAHGAATLSPHHHHHH",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 176,
+    "struct_length": 125
+  },
+  "D": {
+    "id": "D",
+    "sequence": "GLRERCVRNYGHEFCQNWYW",
+    "sequence_3letter": [
+      "GLY",
+      "LEU",
+      "ARG",
+      "GLU",
+      "ARG",
+      "CYS",
+      "VAL",
+      "ARG",
+      "ASN",
+      "TYR",
+      "GLY",
+      "HIS",
+      "GLU",
+      "PHE",
+      "CYS",
+      "GLN",
+      "ASN",
+      "TRP",
+      "TYR",
+      "TRP"
+    ],
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 20,
+    "struct_length": 18
+  },
+  "job_name": "8uui_D",
+  "pdb_id": "8uui",
+  "peptide_chains": "D",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:27",
+    "B:90",
+    "B:94",
+    "B:95",
+    "B:96",
+    "B:97",
+    "B:100",
+    "B:101",
+    "B:102",
+    "B:138",
+    "B:140",
+    "B:141",
+    "B:143",
+    "B:144",
+    "B:147",
+    "B:148"
+  ],
+  "must_contact": [
+    6,
+    10,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "af3_must_contact": [
+    6,
+    10,
+    14,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P6->ALA/P15->ALA;S2H;[P6-CB|LIG-S1,P15-CB|LIG-S2]",
+  "resolution": 2.43,
+  "pdb_chain_map": {
+    "B": "B",
+    "D": "D"
+  }
+}

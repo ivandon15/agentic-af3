@@ -1,0 +1,202 @@
+{
+  "case_id": "8IN0",
+  "pep_asym_id": 2,
+  "epi_asym_ids": [
+    1
+  ],
+  "rec_chains": [
+    1
+  ],
+  "epitope_residues": [
+    [
+      1,
+      44
+    ],
+    [
+      1,
+      46
+    ],
+    [
+      1,
+      48
+    ],
+    [
+      1,
+      73
+    ],
+    [
+      1,
+      74
+    ],
+    [
+      1,
+      90
+    ],
+    [
+      1,
+      92
+    ],
+    [
+      1,
+      124
+    ],
+    [
+      1,
+      125
+    ],
+    [
+      1,
+      191
+    ],
+    [
+      1,
+      193
+    ],
+    [
+      1,
+      218
+    ],
+    [
+      1,
+      235
+    ],
+    [
+      1,
+      236
+    ],
+    [
+      1,
+      237
+    ],
+    [
+      1,
+      238
+    ],
+    [
+      1,
+      239
+    ],
+    [
+      1,
+      240
+    ],
+    [
+      1,
+      265
+    ],
+    [
+      1,
+      266
+    ],
+    [
+      1,
+      282
+    ],
+    [
+      1,
+      283
+    ],
+    [
+      1,
+      284
+    ],
+    [
+      1,
+      287
+    ],
+    [
+      1,
+      312
+    ],
+    [
+      1,
+      313
+    ]
+  ],
+  "scoring": {
+    "clash_cutoff_aa": 2.5,
+    "max_clash_frac": 0.3,
+    "clash_atoms_per_res": 3,
+    "com_filter_factor": 1.2,
+    "crit_lambda": 0.5,
+    "must_contact": [
+      3,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "af3_json": "/data/kelsey/code/agent/structllm_v2/benchmark/linear/pure_af3_epi/input/8in0_B.json",
+  "af3_path": "/data/kelsey/code/alphafold3-epitope/run_alphafold.py",
+  "af3_env": "localaf3",
+  "param_space": {
+    "AF3_EPITOPE_ETA": {
+      "default": 20.0,
+      "min": 10.0,
+      "max": 40.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_D_APPROACH": {
+      "default": 10.0,
+      "min": 5.0,
+      "max": 20.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_WHS": {
+      "default": 10.0,
+      "min": 2.0,
+      "max": 20.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_MARGIN": {
+      "default": 0.0,
+      "min": -10.0,
+      "max": 0.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_RCLASH": {
+      "default": 2.5,
+      "min": 2.0,
+      "max": 3.5,
+      "type": "float"
+    },
+    "AF3_EPITOPE_WCLASH": {
+      "default": 50.0,
+      "min": 20.0,
+      "max": 100.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_CLASH_TMIN": {
+      "default": 20.0,
+      "min": 5.0,
+      "max": 50.0,
+      "type": "float"
+    },
+    "num_diffusion_steps": {
+      "default": 200,
+      "min": 100,
+      "max": 500,
+      "type": "int"
+    }
+  },
+  "baseline": {
+    "rank_score": 0.0,
+    "params": {
+      "AF3_EPITOPE_ETA": 20.0,
+      "AF3_EPITOPE_D_APPROACH": 0.0,
+      "AF3_EPITOPE_WHS": 0.0,
+      "AF3_EPITOPE_MARGIN": -5.0,
+      "AF3_EPITOPE_RCLASH": 2.5,
+      "AF3_EPITOPE_WCLASH": 50.0,
+      "AF3_EPITOPE_CLASH_TMIN": 20.0,
+      "num_diffusion_steps": 200
+    }
+  },
+  "n_seeds_per_round": 20,
+  "n_samples_per_seed": 5,
+  "uaa_fraction": 0.0,
+  "gt_cif": "/data/kelsey/code/agent/structllm_v2/benchmark/linear/pepdb/8in0_B/8in0.cif",
+  "gt_protein_chain": "A",
+  "gt_peptide_chain": "B"
+}

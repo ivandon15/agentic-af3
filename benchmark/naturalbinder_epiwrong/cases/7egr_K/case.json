@@ -1,0 +1,306 @@
+{
+  "case_id": "7EGR",
+  "description": "Natural-binder epiwrong benchmark case 7egr_K",
+  "pep_asym_id": 3,
+  "epi_asym_ids": [
+    1,
+    2
+  ],
+  "rec_chains": [
+    1,
+    2
+  ],
+  "epitope_residues": [
+    [
+      1,
+      24
+    ],
+    [
+      1,
+      92
+    ],
+    [
+      1,
+      144
+    ],
+    [
+      1,
+      145
+    ],
+    [
+      1,
+      146
+    ],
+    [
+      1,
+      147
+    ],
+    [
+      1,
+      148
+    ],
+    [
+      1,
+      149
+    ],
+    [
+      1,
+      152
+    ],
+    [
+      1,
+      185
+    ],
+    [
+      1,
+      187
+    ],
+    [
+      1,
+      189
+    ],
+    [
+      1,
+      190
+    ],
+    [
+      1,
+      191
+    ],
+    [
+      1,
+      192
+    ],
+    [
+      1,
+      194
+    ],
+    [
+      1,
+      195
+    ],
+    [
+      1,
+      196
+    ],
+    [
+      2,
+      30
+    ],
+    [
+      2,
+      34
+    ],
+    [
+      2,
+      53
+    ],
+    [
+      2,
+      55
+    ],
+    [
+      2,
+      57
+    ],
+    [
+      2,
+      75
+    ],
+    [
+      2,
+      77
+    ],
+    [
+      2,
+      106
+    ],
+    [
+      2,
+      108
+    ],
+    [
+      2,
+      114
+    ],
+    [
+      2,
+      116
+    ],
+    [
+      2,
+      157
+    ],
+    [
+      2,
+      162
+    ],
+    [
+      2,
+      164
+    ]
+  ],
+  "sar_weights": {},
+  "sar_table": [],
+  "sar_notes": "",
+  "parent_ic50": "",
+  "scoring": {
+    "clash_cutoff_aa": 2.5,
+    "max_clash_frac": 0.3,
+    "clash_atoms_per_res": 3,
+    "com_filter_factor": 1.2,
+    "crit_lambda": 0.5,
+    "must_contact": []
+  },
+  "af3_json": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/pure_af3_epi/input/7egr_K.json",
+  "af3_path": "/data/kelsey/code/alphafold3-epitope/run_alphafold.py",
+  "af3_env": "localaf3",
+  "param_space": {
+    "AF3_EPITOPE_ETA": {
+      "default": 20.0,
+      "min": 10.0,
+      "max": 40.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_D_APPROACH": {
+      "default": 10.0,
+      "min": 5.0,
+      "max": 20.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_WHS": {
+      "default": 10.0,
+      "min": 2.0,
+      "max": 20.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_MARGIN": {
+      "default": 0.0,
+      "min": -10.0,
+      "max": 0.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_RCLASH": {
+      "default": 2.5,
+      "min": 2.0,
+      "max": 3.5,
+      "type": "float"
+    },
+    "AF3_EPITOPE_WCLASH": {
+      "default": 50.0,
+      "min": 20.0,
+      "max": 100.0,
+      "type": "float"
+    },
+    "AF3_EPITOPE_CLASH_TMIN": {
+      "default": 20.0,
+      "min": 5.0,
+      "max": 50.0,
+      "type": "float"
+    },
+    "num_diffusion_steps": {
+      "default": 200,
+      "min": 100,
+      "max": 500,
+      "type": "int"
+    }
+  },
+  "baseline": {
+    "rank_score": 0.0,
+    "params": {
+      "AF3_EPITOPE_ETA": 20.0,
+      "AF3_EPITOPE_D_APPROACH": 0.0,
+      "AF3_EPITOPE_WHS": 0.0,
+      "AF3_EPITOPE_MARGIN": -5.0,
+      "AF3_EPITOPE_RCLASH": 2.5,
+      "AF3_EPITOPE_WCLASH": 50.0,
+      "AF3_EPITOPE_CLASH_TMIN": 20.0,
+      "num_diffusion_steps": 200
+    }
+  },
+  "n_seeds_per_round": 20,
+  "n_samples_per_seed": 5,
+  "uaa_fraction": 0.0,
+  "gt_cif": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/pepdb/7egr/7egr.cif",
+  "gt_protein_chain": "A:B",
+  "gt_peptide_chain": "K",
+  "experiment_info": {
+    "source_set": "cyclic_vanilla_failed",
+    "found_pdbid": "2C9T",
+    "found_pdb_protein_chain": "I",
+    "found_pdb_binder_chain": "S",
+    "alignment_status": "no_binder_contacts_used_query_pocket",
+    "query_pocket_residues": [
+      "A:24",
+      "A:92",
+      "A:144",
+      "A:145",
+      "A:146",
+      "A:147",
+      "A:148",
+      "A:149",
+      "A:152",
+      "A:185",
+      "A:187",
+      "A:189",
+      "A:190",
+      "A:191",
+      "A:192",
+      "A:194",
+      "A:195",
+      "A:196",
+      "B:30",
+      "B:34",
+      "B:53",
+      "B:55",
+      "B:57",
+      "B:75",
+      "B:77",
+      "B:106",
+      "B:108",
+      "B:114",
+      "B:116",
+      "B:157",
+      "B:162",
+      "B:164"
+    ],
+    "epitope_residues_used": [
+      "A:24",
+      "A:92",
+      "A:144",
+      "A:145",
+      "A:146",
+      "A:147",
+      "A:148",
+      "A:149",
+      "A:152",
+      "A:185",
+      "A:187",
+      "A:189",
+      "A:190",
+      "A:191",
+      "A:192",
+      "A:194",
+      "A:195",
+      "A:196",
+      "B:30",
+      "B:34",
+      "B:53",
+      "B:55",
+      "B:57",
+      "B:75",
+      "B:77",
+      "B:106",
+      "B:108",
+      "B:114",
+      "B:116",
+      "B:157",
+      "B:162",
+      "B:164"
+    ],
+    "epitope_residues_skipped_not_query_protein_chain": [],
+    "epitope_source": "query_pocket_residues",
+    "must_contact_policy": "cleared",
+    "sar_weight_policy": "cleared"
+  }
+}

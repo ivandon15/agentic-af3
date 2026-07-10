@@ -1,0 +1,81 @@
+{
+  "C": {
+    "id": "C",
+    "sequence": "GSTKKSAAEASKKPRQKRTATKAYNVTQAFGRRGPEQTQGNFGDQELIRQGTDYKHWPQIAQFAPSASAFFGMSRIGMEVTPSGTWLTYTGAIKLDDKDPNFKDQVILLNKHIDAYKTFPGSSGLNDIFEAQKIEWHEA",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 139,
+    "struct_length": 116
+  },
+  "A": {
+    "id": "A",
+    "sequence": "ACRVNPCILTGINIPCAX",
+    "sequence_3letter": [
+      "ALA",
+      "CYS",
+      "ARG",
+      "VAL",
+      "ASN",
+      "PRO",
+      "CYS",
+      "ILE",
+      "LEU",
+      "THR",
+      "GLY",
+      "ILE",
+      "ASN",
+      "ILE",
+      "PRO",
+      "CYS",
+      "ALA",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      18
+    ],
+    "types": [
+      "NH2"
+    ],
+    "length": 18,
+    "struct_length": 19
+  },
+  "job_name": "9rxl_A",
+  "pdb_id": "9rxl",
+  "peptide_chains": "A",
+  "protein_chains": "C",
+  "pocket_residues": [
+    "C:97",
+    "C:98",
+    "C:102",
+    "C:103",
+    "C:106",
+    "C:107",
+    "C:110"
+  ],
+  "must_contact": [
+    3,
+    4,
+    9,
+    10,
+    12,
+    14
+  ],
+  "af3_must_contact": [
+    3,
+    4,
+    9,
+    10,
+    12,
+    14
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "0",
+  "linker_af": ";LFI;[P2-SG|LIG-C11,P7-SG|LIG-C12,P16-SG|LIG-C10]",
+  "resolution": 1.46,
+  "pdb_chain_map": {
+    "C": "C",
+    "A": "A"
+  }
+}

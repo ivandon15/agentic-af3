@@ -1,0 +1,110 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GSMKFVYKEEHPFEKRRSEGEKIRKKYPDRVPVIVEKAPKARIGDLDKKKYLVPSDLTVGQFYFLIRKRIHLRAEDALFFFVNNVIPPTSATMGQLYQEHHEEDFFLYIAYSDESVYGL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 119
+  },
+  "C": {
+    "id": "C",
+    "sequence": "GSMKFVYKEEHPFEKRRSEGEKIRKKYPDRVPVIVEKAPKARIGDLDKKKYLVPSDLTVGQFYFLIRKRIHLRAEDALFFFVNNVIPPTSATMGQLYQEHHEEDFFLYIAYSDESVYGL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 119
+  },
+  "E": {
+    "id": "E",
+    "sequence": "GSMKFVYKEEHPFEKRRSEGEKIRKKYPDRVPVIVEKAPKARIGDLDKKKYLVPSDLTVGQFYFLIRKRIHLRAEDALFFFVNNVIPPTSATMGQLYQEHHEEDFFLYIAYSDESVYGL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 119
+  },
+  "G": {
+    "id": "G",
+    "sequence": "GSMKFVYKEEHPFEKRRSEGEKIRKKYPDRVPVIVEKAPKARIGDLDKKKYLVPSDLTVGQFYFLIRKRIHLRAEDALFFFVNNVIPPTSATMGQLYQEHHEEDFFLYIAYSDESVYGL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 119
+  },
+  "I": {
+    "id": "I",
+    "sequence": "GSMKFVYKEEHPFEKRRSEGEKIRKKYPDRVPVIVEKAPKARIGDLDKKKYLVPSDLTVGQFYFLIRKRIHLRAEDALFFFVNNVIPPTSATMGQLYQEHHEEDFFLYIAYSDESVYGL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 119
+  },
+  "B": {
+    "id": "B",
+    "sequence": "GSEVDGWLIIDLPDS",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 15
+  },
+  "D": {
+    "id": "D",
+    "sequence": "GSEVDGWLIIDLPDS",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 15
+  },
+  "F": {
+    "id": "F",
+    "sequence": "GSEVDGWLIIDLPDS",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 15
+  },
+  "H": {
+    "id": "H",
+    "sequence": "GSEVDGWLIIDLPDS",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 15
+  },
+  "J": {
+    "id": "J",
+    "sequence": "GSEVDGWLIIDLPDS",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 15
+  },
+  "job_name": "8t31_B",
+  "pdb_id": "8t31",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pdb_date": "2023-06-07",
+  "pocket_residues": [
+    "A:7",
+    "A:19",
+    "A:23",
+    "A:27",
+    "A:30",
+    "A:32",
+    "A:33",
+    "A:34",
+    "A:48",
+    "A:50",
+    "A:51",
+    "A:52",
+    "A:53",
+    "A:54",
+    "A:56",
+    "A:57",
+    "A:61",
+    "A:62",
+    "A:65",
+    "A:69",
+    "A:106"
+  ]
+}

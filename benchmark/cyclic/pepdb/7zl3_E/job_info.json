@@ -1,0 +1,86 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "MGIKFLEVIKPFCVILPEIQKPERKIQFKEKVLWTAITLFIFLVCCQIPLFGIMSSDSADPYWMRVILASNRGTLMALGISPIVTSGLIMQLLAGAKIIEVGDTPKDRALFNGAQKLFGMTITIGQSIVYVMTGMYGDPSEMGAGVCLLITIQLFVAGLIVLLLDELLQKGYGLGSGISLFIATNICETIVWKAFSPTTVNTGRGMEFEGAIIALFHLLATRTDKVRALREAFYRQNLPNLMNLIATIFVFAVVIYFQGFRVDLPIKSARYRGQYNTYPIKLFYTSNIPIILQSALVSNLYVISQMLSARFSGNLLVSLLGTWSDTSSGGPARAYPVGGLCHYLSPPESFGSVLEDPVHAVVYIVFMLGSCAFFSKTWIEVSGSSAKDVAKQLKEQQMVMRGHRETSMVHELNRYIPTAAAFGGLCIGALSVLADFLGAIGSGTGILLAVTIIYQYFEIFVKEQSEVGSMGALLF",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 475,
+    "struct_length": 388
+  },
+  "E": {
+    "id": "E",
+    "sequence": "XXLXXL",
+    "sequence_3letter": [
+      "JMO",
+      "3EG",
+      "MLE",
+      "3EG",
+      "JMX",
+      "LEU"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      2,
+      4,
+      5
+    ],
+    "types": [
+      "JMO",
+      "3EG",
+      "3EG",
+      "JMX"
+    ],
+    "length": 6,
+    "struct_length": 6
+  },
+  "job_name": "7zl3_E",
+  "pdb_id": "7zl3",
+  "peptide_chains": "E",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:64",
+    "A:67",
+    "A:68",
+    "A:79",
+    "A:80",
+    "A:81",
+    "A:85",
+    "A:122",
+    "A:126",
+    "A:129",
+    "A:181",
+    "A:291",
+    "A:292",
+    "A:294",
+    "A:295",
+    "A:298",
+    "A:299",
+    "A:302",
+    "A:303",
+    "A:306"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P6->None;LEU;[P1-N|LIG-C,P5-C|LIG-N]",
+  "resolution": 3.2,
+  "pdb_chain_map": {
+    "A": "A",
+    "E": "E"
+  }
+}

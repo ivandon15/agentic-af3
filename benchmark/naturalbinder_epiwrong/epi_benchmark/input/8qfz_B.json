@@ -1,0 +1,159 @@
+[
+  {
+    "name": "8qfz_B",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "MYDFTNCDFEKIKAAYLSTISKDLITYMSGTKSTEFNNTVSCSNRPHCLTEIQSLTFNPTAGCASLAKEMFAMKTKAALAIWCPGYSETQINATQAMKKRRKRKVTTNKCLEQVSQLQGLWRRFNRPL",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/205ccc7819d1a568231a90f9d79570984c7ae1afe3e5c64c398b1798a15b7aa6/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/205ccc7819d1a568231a90f9d79570984c7ae1afe3e5c64c398b1798a15b7aa6/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "CHWLENCWRGFC",
+          "count": 1,
+          "modifications": [],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/8qfz_B/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/8qfz_B/peptide/unpairedMsa.a3m"
+        }
+      },
+      {
+        "ligand": {
+          "ligand": "CCD_LFI",
+          "count": 1
+        }
+      }
+    ],
+    "covalent_bonds": [
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 1,
+        "atom1": "SG",
+        "entity2": 3,
+        "copy2": 1,
+        "position2": 1,
+        "atom2": "C12"
+      },
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 7,
+        "atom1": "SG",
+        "entity2": 3,
+        "copy2": 1,
+        "position2": 1,
+        "atom2": "C10"
+      },
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 12,
+        "atom1": "SG",
+        "entity2": 3,
+        "copy2": 1,
+        "position2": 1,
+        "atom2": "C11"
+      }
+    ],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 13
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 14
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 15
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 17
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 18
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 19
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 20
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 22
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 23
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 26
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 70
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 73
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 74
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 77
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 78
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 81
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 82
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

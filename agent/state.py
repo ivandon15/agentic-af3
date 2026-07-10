@@ -1,0 +1,232 @@
+"""
+agent/state.py — GEPA-inspired Pareto state for structllm_v2 optimization.
+
+Tracks all evaluated ForceParams candidates across rounds, maintains a
+4-objective Pareto frontier, and supports JSON checkpointing.
+
+Four optimization objectives (all higher = better):
+  - rank_best:           best 0.5*iptm + 0.5*pae_score among valid structures
+  - n_valid:             number of structures passing all hard filters (0–100)
+  - crit_score_best:     best SAR critical-residue coverage score (0–1)
+  - pocket_coverage_best: best fraction of predicted interface in input pocket (0–1)
+"""
+from __future__ import annotations
+
+import json
+import random
+from dataclasses import dataclass, asdict
+from pathlib import Path
+from typing import Any
+
+
+@dataclass
+class CandidateRecord:
+    """One evaluated set of ForceParams and its results."""
+    tag: str                        # short human-readable label, e.g. "eta25_d12"
+    params: dict[str, float]        # ForceParams fields as plain dict
+    summary: dict[str, Any]         # output of scoring.eval.summarize()
+    round_num: int                  # optimization round that generated this
+    output_dir: str                 # path to AF3 output + eval.csv
+
+    # Convenience accessors into summary
+    @property
+    def rank_best(self) -> float:
+        return float(self.summary.get("rank_best") or 0.0)
+
+    @property
+    def n_valid(self) -> int:
+        return int(self.summary.get("n_valid") or 0)
+
+    @property
+    def crit_score_best(self) -> float:
+        return float(self.summary.get("crit_score_best") or 0.0)
+
+    @property
+    def n_total(self) -> int:
+        return int(self.summary.get("n_total") or 100)
+
+    @property
+    def pocket_coverage_best(self) -> float:
+        return float(self.summary.get("pocket_coverage_best") or 0.0)
+
+    def dominates(self, other: "CandidateRecord") -> bool:
+        """True if self Pareto-dominates other on all 4 objectives."""
+        s = (self.rank_best,  self.n_valid,  self.crit_score_best,  self.pocket_coverage_best)
+        o = (other.rank_best, other.n_valid, other.crit_score_best, other.pocket_coverage_best)
+        return all(a >= b for a, b in zip(s, o)) and any(a > b for a, b in zip(s, o))
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "CandidateRecord":
+        return cls(**d)
+
+    @classmethod
+    def from_result(cls, result: dict, round_num: int) -> "CandidateRecord":
+        """Build from the dict returned by sub_agent.run_task()."""
+        return cls(
+            tag=result["tag"],
+            params=result["params"],
+            summary=result["summary"],
+            round_num=round_num,
+            output_dir=result["output_dir"],
+        )
+
+
+class OptState:
+    """
+    Full optimization state: all candidates, Pareto frontier, accumulated experience.
+
+    Pareto frontier is maintained over 4 metrics:
+      rank_best, n_valid, crit_score_best, pocket_coverage_best  (all higher = better)
+    """
+
+    def __init__(self, case_id: str):
+        self.case_id = case_id
+        self.candidates: list[CandidateRecord] = []
+        self.pareto_front: set[int] = set()   # indices into self.candidates
+        self.experience: str = ""             # cumulative LLM findings (markdown)
+        self.best_idx: int = -1              # index of best by composite_score
+
+    # ------------------------------------------------------------------
+    # Core update
+    # ------------------------------------------------------------------
+
+    def update(self, record: CandidateRecord) -> int:
+        """Add a new candidate, recompute Pareto front, return its index."""
+        idx = len(self.candidates)
+        self.candidates.append(record)
+        self._recompute_pareto()
+        self._recompute_best()
+        return idx
+
+    def _recompute_pareto(self) -> None:
+        # Only agent candidates (round_num > 0) participate in the Pareto front.
+        # Baseline (round_num == 0) is stored for reference only.
+        indices = [i for i, c in enumerate(self.candidates) if c.round_num > 0]
+        front: set[int] = set()
+        for i in indices:
+            dominated = False
+            for j in indices:
+                if i == j:
+                    continue
+                if self.candidates[j].dominates(self.candidates[i]):
+                    dominated = True
+                    break
+            if not dominated:
+                front.add(i)
+        self.pareto_front = front
+
+    def _recompute_best(self) -> None:
+        if not self.candidates:
+            self.best_idx = -1
+            return
+        self.best_idx = max(range(len(self.candidates)),
+                            key=lambda i: self.composite_score(self.candidates[i]))
+
+    # ------------------------------------------------------------------
+    # Scoring & selection
+    # ------------------------------------------------------------------
+
+    def composite_score(self, record: CandidateRecord) -> float:
+        """Scalar tiebreaker: weighted sum of normalized objectives."""
+        n_total = max(record.n_total, 1)
+        return (
+            0.2 * record.rank_best
+            + 0.2 * (record.n_valid / n_total)
+            + 0.2 * record.crit_score_best
+            + 0.4 * record.pocket_coverage_best
+        )
+
+    def pareto_candidates(self) -> list[CandidateRecord]:
+        """Return candidates on the current Pareto front, sorted by composite_score desc."""
+        front = [self.candidates[i] for i in self.pareto_front]
+        front.sort(key=self.composite_score, reverse=True)
+        return front
+
+    def best_candidate(self) -> CandidateRecord | None:
+        if self.best_idx < 0:
+            return None
+        return self.candidates[self.best_idx]
+
+    def select_parent(self, rng: random.Random | None = None) -> CandidateRecord | None:
+        """
+        Select a parent candidate from the Pareto front for mutation.
+        Weighted by composite_score so better candidates are selected more often,
+        but all front members get a chance (GEPA ParetoCandidateSelector pattern).
+        """
+        front = self.pareto_candidates()
+        if not front:
+            return None
+        if rng is None:
+            rng = random.Random()
+        scores = [max(self.composite_score(c), 1e-9) for c in front]
+        total = sum(scores)
+        weights = [s / total for s in scores]
+        return rng.choices(front, weights=weights, k=1)[0]
+
+    # ------------------------------------------------------------------
+    # Persistence
+    # ------------------------------------------------------------------
+
+    def save(self, path: str | Path) -> None:
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = {
+            "case_id": self.case_id,
+            "candidates": [c.to_dict() for c in self.candidates],
+            "pareto_front": sorted(self.pareto_front),
+            "experience": self.experience,
+            "best_idx": self.best_idx,
+        }
+        path.write_text(json.dumps(data, indent=2, default=str))
+
+    @classmethod
+    def load(cls, path: str | Path) -> "OptState":
+        data = json.loads(Path(path).read_text())
+        state = cls(case_id=data["case_id"])
+        state.candidates = [CandidateRecord.from_dict(d) for d in data["candidates"]]
+        state.pareto_front = set(data["pareto_front"])
+        state.experience = data.get("experience", "")
+        state.best_idx = data.get("best_idx", -1)
+        return state
+
+    # ------------------------------------------------------------------
+    # Display
+    # ------------------------------------------------------------------
+
+    def summary_str(self) -> str:
+        """One-line summary of current state."""
+        best = self.best_candidate()
+        if best is None:
+            return f"[OptState] case={self.case_id} candidates=0"
+        return (
+            f"[OptState] case={self.case_id}  "
+            f"candidates={len(self.candidates)}  "
+            f"pareto_size={len(self.pareto_front)}  "
+            f"best={best.tag}  "
+            f"rank_best={best.rank_best:.4f}  "
+            f"n_valid={best.n_valid}  "
+            f"crit={best.crit_score_best:.3f}  "
+            f"pocket_cov={best.pocket_coverage_best:.3f}"
+        )
+
+    def round_table(self) -> str:
+        """Markdown table of all candidates sorted by round then composite_score."""
+        if not self.candidates:
+            return "No candidates yet."
+        lines = [
+            "| round | tag | rank_best | n_valid | crit_best | pocket_cov | composite | pareto |",
+            "|-------|-----|-----------|---------|-----------|------------|-----------|--------|",
+        ]
+        for i, c in enumerate(self.candidates):
+            on_front = "✓" if i in self.pareto_front else ""
+            lines.append(
+                f"| {c.round_num} | {c.tag} "
+                f"| {c.rank_best:.4f} | {c.n_valid} "
+                f"| {c.crit_score_best:.3f} "
+                f"| {c.pocket_coverage_best:.3f} "
+                f"| {self.composite_score(c):.4f} | {on_front} |"
+            )
+        return "\n".join(lines)

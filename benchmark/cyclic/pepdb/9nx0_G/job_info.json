@@ -1,0 +1,89 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "EFQRKLYKELVKNYNPLERPVANDSQPLTVYFSLNLLQIMDVDEKNQVLTTNIWLQMSWTDHYLQWNVSEYPGVKTVRFPDGQIWKPDILLYNSADERFDATFHTNVLVNPSGHCQYLPPGIFKSSCYIDVRWFPFDVQHCKLKFGSWSYGGWSLDLQMQEADISGYIPNGEWDLVGIPGKRSERFYECCKEPYPDVTFTVTMRRRTLYYGLNLLIPCVLISALALLVFLLPADSGEKISLGITVLLSLTVFMLLVAEIMPATSDSVPLIAQYFASTMIIVGLSVVVTVIVLQYHHHDPDGGKMPKWTRVILLNWCAWFLRMKRPGEDKVRPACQHKQRRCSLASVEMSAVAPPPASNGNLLYIGFRGLDGVHCVPTPDSGVVCGRMACSPTHDEHLLHGGQPPEGDPDLAKILEEVRYIANRFRCQDESEAVCSEWKFAACVVDRLCLMAFSVFTIICTIGILMSAPNFVEAVSKDF",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 478,
+    "struct_length": 392
+  },
+  "G": {
+    "id": "G",
+    "sequence": "GCCSDPRCAWRCX",
+    "sequence_3letter": [
+      "GLY",
+      "CYS",
+      "CYS",
+      "SER",
+      "ASP",
+      "PRO",
+      "ARG",
+      "CYS",
+      "ALA",
+      "TRP",
+      "ARG",
+      "CYS",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      13
+    ],
+    "types": [
+      "NH2"
+    ],
+    "length": 13,
+    "struct_length": 13
+  },
+  "job_name": "9nx0_G",
+  "pdb_id": "9nx0",
+  "peptide_chains": "G",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:92",
+    "B:144",
+    "B:146",
+    "B:147",
+    "B:148",
+    "B:149",
+    "B:150",
+    "B:151",
+    "B:185",
+    "B:187",
+    "B:188",
+    "B:189",
+    "B:190",
+    "B:191",
+    "B:192",
+    "B:194",
+    "B:195",
+    "B:196"
+  ],
+  "must_contact": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    8,
+    11
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    8,
+    11
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "0",
+  "linker_af": "P2->ALA\\P8->ALA\\P3->ALA\\P12->ALA;S2H,S2H;[P2-CB|LIG1-S1,P8-CB|LIG1-S2,P3-CB|LIG2-S1,P12-CB|LIG2-S2]",
+  "resolution": 3.06,
+  "pdb_chain_map": {
+    "B": "B",
+    "G": "G"
+  }
+}

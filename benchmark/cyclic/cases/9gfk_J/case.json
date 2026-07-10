@@ -1,0 +1,278 @@
+{
+  "case_id": "9gfk_J",
+  "description": "Cyclic peptide benchmark case 9gfk_J",
+  "pep_asym_id": 2,
+  "epi_asym_ids": [
+    1
+  ],
+  "rec_chains": [
+    1
+  ],
+  "epitope_residues": [
+    [
+      1,
+      9
+    ],
+    [
+      1,
+      36
+    ],
+    [
+      1,
+      39
+    ],
+    [
+      1,
+      40
+    ],
+    [
+      1,
+      42
+    ],
+    [
+      1,
+      43
+    ],
+    [
+      1,
+      46
+    ],
+    [
+      1,
+      47
+    ],
+    [
+      1,
+      52
+    ],
+    [
+      1,
+      57
+    ],
+    [
+      1,
+      58
+    ],
+    [
+      1,
+      60
+    ],
+    [
+      1,
+      76
+    ],
+    [
+      1,
+      78
+    ],
+    [
+      1,
+      79
+    ],
+    [
+      1,
+      81
+    ],
+    [
+      1,
+      84
+    ],
+    [
+      1,
+      85
+    ]
+  ],
+  "sar_weights": {
+    "1": 2.5,
+    "2": 2.5,
+    "3": 2.5,
+    "6": 2.5,
+    "7": 2.5,
+    "9": 2.5,
+    "10": 2.5,
+    "11": 2.5,
+    "12": 2.5
+  },
+  "sar_table": [],
+  "sar_notes": "must_contact residues derived from ground-truth cyclic complex contacts",
+  "parent_ic50": "",
+  "scoring": {
+    "clash_cutoff_aa": 2.5,
+    "max_clash_frac": 0.3,
+    "clash_atoms_per_res": 3,
+    "com_filter_factor": 1.2,
+    "crit_lambda": 0.5,
+    "ca_filter_dist": 5.0,
+    "contact_cutoff": 4.0,
+    "min_rec_atoms": 3,
+    "must_contact": [
+      1,
+      2,
+      3,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12
+    ],
+    "must_not_contact": []
+  },
+  "af3_json": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/pure_af3_epi/input/9gfk_J.json",
+  "af3_path": "/data/kelsey/code/alphafold3-epitope/run_alphafold.py",
+  "af3_env": "localaf3",
+  "param_space": {
+    "eta": {
+      "default": 20.0,
+      "min": 0.0,
+      "max": 60.0,
+      "type": "float"
+    },
+    "d_approach": {
+      "default": 10.0,
+      "min": 0.0,
+      "max": 25.0,
+      "type": "float"
+    },
+    "d0": {
+      "default": 5.0,
+      "min": 2.0,
+      "max": 15.0,
+      "type": "float"
+    },
+    "tmin": {
+      "default": 20.0,
+      "min": 1.0,
+      "max": 40.0,
+      "type": "float"
+    },
+    "whs": {
+      "default": 10.0,
+      "min": 0.0,
+      "max": 30.0,
+      "type": "float"
+    },
+    "margin": {
+      "default": 0.0,
+      "min": -10.0,
+      "max": 5.0,
+      "type": "float"
+    },
+    "rclash": {
+      "default": 2.5,
+      "min": 2.0,
+      "max": 3.5,
+      "type": "float"
+    },
+    "wclash": {
+      "default": 80.0,
+      "min": 20.0,
+      "max": 200.0,
+      "type": "float"
+    },
+    "clash_tmin": {
+      "default": 40.0,
+      "min": 5.0,
+      "max": 80.0,
+      "type": "float"
+    },
+    "num_diffusion_steps": {
+      "default": 200,
+      "min": 100,
+      "max": 500,
+      "type": "int"
+    }
+  },
+  "baseline": {
+    "rank_score": 0.0,
+    "params": {
+      "eta": 20.0,
+      "d_approach": 10.0,
+      "d0": 5.0,
+      "tmin": 20.0,
+      "whs": 10.0,
+      "margin": 0.0,
+      "rclash": 2.5,
+      "wclash": 80.0,
+      "clash_tmin": 40.0,
+      "num_diffusion_steps": 200
+    }
+  },
+  "n_seeds_per_round": 20,
+  "n_samples_per_seed": 5,
+  "uaa_fraction": 0.25,
+  "gt_cif": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/pepdb/9gfk_J/9gfk.cif",
+  "gt_protein_chain": "C",
+  "gt_peptide_chain": "J",
+  "cyclic": {
+    "is_cyclic": true,
+    "is_monocyclic": "1",
+    "linker_af": "P4->ALA;H2S;[P4-CB|LIG-S,P11-C17|LIG-S]",
+    "peptide_seq_3letter": [
+      "THR",
+      "SER",
+      "PHE",
+      "CYS",
+      "GLU",
+      "TYR",
+      "TRP",
+      "ALA",
+      "URL",
+      "URL",
+      "A1IL6",
+      "NH2"
+    ],
+    "af3_peptide_seq_3letter": [
+      "THR",
+      "SER",
+      "PHE",
+      "ALA",
+      "GLU",
+      "TYR",
+      "TRP",
+      "ALA",
+      "URL",
+      "URL",
+      "A1IL6",
+      "NH2"
+    ],
+    "peptide_position_map": {
+      "1": 1,
+      "2": 2,
+      "3": 3,
+      "4": 4,
+      "5": 5,
+      "6": 6,
+      "7": 7,
+      "8": 8,
+      "9": 9,
+      "10": 10,
+      "11": 11,
+      "12": 12
+    },
+    "must_contact_original": [
+      1,
+      2,
+      3,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12
+    ],
+    "must_contact_af3": [
+      1,
+      2,
+      3,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  "rg": 6.1421,
+  "epi_sasa": 57.4
+}

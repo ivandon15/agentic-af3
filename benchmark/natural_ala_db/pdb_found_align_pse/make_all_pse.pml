@@ -1,0 +1,14 @@
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/24hr_vs_7o70.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/7bag_vs_3ohx.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/7tzk_vs_2rol.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/7wmc_vs_9gwa.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/7xwo_vs_9w2h.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/7y66_vs_9ydp.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/7yuz_vs_6b0v.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/7yv1_vs_6b0v.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/7z4s_vs_9haj.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/8jjs_vs_7o70.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/9dhk_vs_4day.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/9jwv_vs_6d9x.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/9kd4_vs_6d9x.pml
+run /data/kelsey/code/agent/structllm_v2/benchmark/natural_ala_db/nb_ala/pdb_found_align_pse/pml/9s2p_vs_7az2.pml

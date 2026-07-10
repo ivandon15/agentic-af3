@@ -1,0 +1,98 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GPDRSFRWKYHQFRFLCHSNALPSHVKISVSRQTLFEDSFQQIMNMKPYDLRRRLYIIMRGEEGLDYGGIAREWFFLLSHEVLNPMYCLFEYAGKNNYCLQINPASSINPDHLTYFRFIGRFIAMALYHGKFIDTGFTLPFYKRMLNKRPTLKDLESIDPEFYNSIVWIKENNLEECGLELYFIQDMEILGKVTTHELKEGGESIRVTEENKEEYIMLLTDWRFTRGVEEQTKAFLDGFNEVAPLEWLRYFDEKELELMLCGMQEIDMSDWQKSTIYRHYTKNSKQIQWFWQVVKEMDNEKRIRLLQFVTGTCRLPVGGFAELIGSNGPQKFCIDKVGKETWLPRSHTCFNRLDLPPYKSYEQLREKLLYAIEETE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 376,
+    "struct_length": 367
+  },
+  "C": {
+    "id": "C",
+    "sequence": "XDPATIMCRAAADTCTFFX",
+    "sequence_3letter": [
+      "ACE",
+      "ASP",
+      "PRO",
+      "ALA",
+      "THR",
+      "ILE",
+      "MET",
+      "CYS",
+      "ARG",
+      "ALA",
+      "ALA",
+      "ALA",
+      "ASP",
+      "THR",
+      "CYS",
+      "THR",
+      "PHE",
+      "PHE",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      19
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 19,
+    "struct_length": 17
+  },
+  "job_name": "8ei6_C",
+  "pdb_id": "8ei6",
+  "peptide_chains": "C",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:6",
+    "A:7",
+    "A:10",
+    "A:11",
+    "A:14",
+    "A:15",
+    "A:18",
+    "A:19",
+    "A:130",
+    "A:131",
+    "A:132",
+    "A:258",
+    "A:259",
+    "A:262",
+    "A:263"
+  ],
+  "must_contact": [
+    6,
+    7,
+    9,
+    10,
+    11,
+    13,
+    14,
+    17,
+    18
+  ],
+  "af3_must_contact": [
+    6,
+    7,
+    9,
+    10,
+    11,
+    13,
+    14,
+    17,
+    18
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": ";WHL;[P8-SG|LIG-CK,P15-SG|LIG-CH]",
+  "resolution": 3.62,
+  "pdb_chain_map": {
+    "A": "A",
+    "C": "C"
+  }
+}

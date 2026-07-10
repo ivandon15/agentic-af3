@@ -1,0 +1,77 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "GSGALWDVPAPKEVKKGETTDGVYRVMTRRLLGSTQVGVGVMQEGVFHTMWHVTKGAALRSGEGRLDPYWGDVKQDLVSYCGPWKLDAAWDGLSEVQLLAVPPGERAKNIQTLPGIFKTKDGDIGAVALDYPAGTSGSPILDKCGRVIGLYGNGVVIKNGSYVSAITQGKREEETPVE",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 178,
+    "struct_length": 154
+  },
+  "C": {
+    "id": "C",
+    "sequence": "XKKXA",
+    "sequence_3letter": [
+      "V7T",
+      "LYS",
+      "LYS",
+      "V8N",
+      "ZAL"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      4
+    ],
+    "types": [
+      "V7T",
+      "V8N"
+    ],
+    "length": 5,
+    "struct_length": 5
+  },
+  "job_name": "7pfz_C",
+  "pdb_id": "7pfz",
+  "peptide_chains": "C",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:52",
+    "B:76",
+    "B:130",
+    "B:131",
+    "B:132",
+    "B:133",
+    "B:135",
+    "B:136",
+    "B:151",
+    "B:152",
+    "B:153",
+    "B:154",
+    "B:155",
+    "B:156",
+    "B:160",
+    "B:161",
+    "B:162"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": "P5->None;ZAL;[P1-C|LIG-N,P4-N|LIG-C]",
+  "resolution": 1.45,
+  "pdb_chain_map": {
+    "B": "B",
+    "C": "C"
+  }
+}

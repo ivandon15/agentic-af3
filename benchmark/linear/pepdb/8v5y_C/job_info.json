@@ -1,0 +1,54 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "MHHHHHHSSGVDLGTENLYFQSGSGSWQSYVDNQICQHVDCRLAVIAGLQDGAVWAKFEKDLPKQITQQELKTIADAIRSNPNSFLEGGIHLGGEKYICIQADNSLVRGRKGSSALCIVATNTCLLAAATVDGFPPGQLNNVVEKLGDYLKANNY",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 155
+  },
+  "A": {
+    "id": "A",
+    "sequence": "MHHHHHHSSGVDLGTENLYFQSGSGSWQSYVDNQICQHVDCRLAVIAGLQDGAVWAKFEKDLPKQITQQELKTIADAIRSNPNSFLEGGIHLGGEKYICIQADNSLVRGRKGSSALCIVATNTCLLAAATVDGFPPGQLNNVVEKLGDYLKANNY",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 155
+  },
+  "C": {
+    "id": "C",
+    "sequence": "PPPPPP",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 6
+  },
+  "job_name": "8v5y_C",
+  "pdb_id": "8v5y",
+  "peptide_chains": "C",
+  "protein_chains": "A:B",
+  "pdb_date": "2023-12-01",
+  "pocket_residues": [
+    "A:23",
+    "A:24",
+    "A:25",
+    "A:26",
+    "A:27",
+    "A:30",
+    "A:55",
+    "A:149",
+    "A:150",
+    "A:153",
+    "A:155",
+    "B:26",
+    "B:27",
+    "B:30",
+    "B:34",
+    "B:55",
+    "B:123",
+    "B:146",
+    "B:149",
+    "B:150",
+    "B:155"
+  ]
+}

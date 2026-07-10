@@ -1,0 +1,65 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GAMGSMERASLIQKAKLAEQAERYEDMAAFMKGAVEKGEELSCEERNLLSVAYKNVVGGQRAAWRVLSSIEQKSNEEGSEEKGPEVREYREKVETELQGVCDTVLGLLDSHLIKEAGDAESRVFYLKMKGDYYRYLAEVATGDDKKRIIDSARSAYQEAMDISKKEMPPTNPIRLGLALNFSVFHYEIANSPEEAISLAKTTFDEAMADLHTLSEDSYKDSTLIMQLLRDNLTLWT",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 236,
+    "struct_length": 236
+  },
+  "P": {
+    "id": "P",
+    "sequence": "QRSTSTPNAHM",
+    "sequence_3letter": [
+      "GLN",
+      "ARG",
+      "SER",
+      "THR",
+      "SEP",
+      "THR",
+      "PRO",
+      "ASN",
+      "ALA",
+      "HIS",
+      "MET"
+    ],
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 11,
+    "struct_length": 9
+  },
+  "job_name": "9s2p",
+  "pdb_id": "9s2p",
+  "peptide_chains": "P",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:46",
+    "A:174",
+    "A:175",
+    "A:178",
+    "A:182",
+    "A:219",
+    "A:222",
+    "A:226",
+    "A:229",
+    "A:230"
+  ],
+  "must_contact": [
+    6
+  ],
+  "af3_must_contact": [
+    6
+  ],
+  "is_cyclic": false,
+  "is_monocyclic": "",
+  "linker_af": "",
+  "resolution": 1.5,
+  "pdb_chain_map": {
+    "A": "A",
+    "P": "P"
+  },
+  "source_structure_path": "/data/kelsey/code/agent/claudata/outputs/structures/9s2p_P.cif",
+  "source_kind": "original_benchmark_case"
+}

@@ -1,0 +1,388 @@
+# By using this file you agree to the legally binding terms of use found at
+# https://github.com/google-deepmind/alphafold3/blob/main/OUTPUT_TERMS_OF_USE.md.
+# To request access to the AlphaFold 3 model parameters, follow the process set
+# out at https://github.com/google-deepmind/alphafold3. You may only use these if
+# received directly from Google. Use is subject to terms of use available at
+# https://github.com/google-deepmind/alphafold3/blob/main/WEIGHTS_TERMS_OF_USE.md.
+data_7yv1
+#
+_entry.id 7yv1
+#
+loop_
+_atom_type.symbol
+C 
+F 
+N 
+O 
+#
+loop_
+_audit_author.name
+_audit_author.pdbx_ordinal
+"Google DeepMind" 1 
+"Isomorphic Labs" 2 
+#
+_audit_conform.dict_location https://raw.githubusercontent.com/ihmwg/ModelCIF/master/dist/mmcif_ma.dic
+_audit_conform.dict_name     mmcif_ma.dic
+_audit_conform.dict_version  1.4.5
+#
+loop_
+_chem_comp.formula
+_chem_comp.formula_weight
+_chem_comp.id
+_chem_comp.mon_nstd_flag
+_chem_comp.name
+_chem_comp.pdbx_smiles
+_chem_comp.pdbx_synonyms
+_chem_comp.type
+"C4 H7 N O2"      101.104 02A y "(2S)-azetidine-2-carboxylic acid"                                            C1CN[C@@H]1C(=O)O                         ?             "L-PEPTIDE LINKING"                
+"C8 H15 N O2"     157.210 7VN n "(2S)-2-cyclopentyl-2-(methylamino)ethanoic acid"                             CN[C@@H](C1CCCC1)C(=O)O                   ?             "L-peptide linking"                
+"C12 H17 N O2"    207.269 7VU n "(2S)-2-(ethylamino)-3-(4-methylphenyl)propanoic acid"                        CCN[C@@H](Cc1ccc(cc1)C)C(=O)O             ?             "L-peptide linking"                
+"C11 H10 F5 N O2" 283.195 7W2 n "(2S)-2-azanyl-4-[3,5-bis(fluoranyl)-4-(trifluoromethyl)phenyl]butanoic acid" c1c(cc(c(c1F)C(F)(F)F)F)CC[C@@H](C(=O)O)N ?             "L-peptide linking"                
+"C7 H14 N2 O3"    174.198 7WC y "(3S)-4-(dimethylamino)-3-(methylamino)-4-oxidanylidene-butanoic acid"        CN[C@@H](CC(=O)O)C(=O)N(C)C               ?             "L-gamma-peptide, C-delta linking" 
+"C6 H11 N O2"     129.157 AC5 y "1-AMINOCYCLOPENTANECARBOXYLIC ACID"                                          C1CCC(C1)(C(=O)O)N                        CYCLO-LEUCINE "PEPTIDE LINKING"                  
+"C6 H13 N O2"     131.173 ILE y ISOLEUCINE                                                                    CC[C@H](C)[C@@H](C(=O)O)N                 ?             "L-PEPTIDE LINKING"                
+"C6 H13 N O2"     131.173 LEU y LEUCINE                                                                       CC(C)C[C@@H](C(=O)O)N                     ?             "L-PEPTIDE LINKING"                
+"C4 H9 N O2"      103.120 MAA n N-methyl-L-alanine                                                            C[C@@H](C(=O)O)NC                         ?             "L-peptide linking"                
+"C7 H15 N O2"     145.199 MLE n N-METHYLLEUCINE                                                               CC(C)C[C@@H](C(=O)O)NC                    ?             "L-PEPTIDE LINKING"                
+"C3 H7 N O2"      89.093  SAR n SARCOSINE                                                                     CNCC(=O)O                                 ?             "PEPTIDE LINKING"                  
+#
+_citation.book_publisher          ?
+_citation.country                 UK
+_citation.id                      primary
+_citation.journal_full            Nature
+_citation.journal_id_ASTM         NATUAS
+_citation.journal_id_CSD          0006
+_citation.journal_id_ISSN         0028-0836
+_citation.journal_volume          630
+_citation.page_first              493
+_citation.page_last               500
+_citation.pdbx_database_id_DOI    10.1038/s41586-024-07487-w
+_citation.pdbx_database_id_PubMed 38718835
+_citation.title                   "Accurate structure prediction of biomolecular interactions with AlphaFold 3"
+_citation.year                    2024
+#
+loop_
+_citation_author.citation_id
+_citation_author.name
+_citation_author.ordinal
+primary "Google DeepMind" 1 
+primary "Isomorphic Labs" 2 
+#
+loop_
+_entity.id
+_entity.pdbx_description
+_entity.type
+1 . polymer     
+2 . non-polymer 
+#
+_entity_poly.entity_id      1
+_entity_poly.pdbx_strand_id A
+_entity_poly.type           polypeptide(L)
+#
+loop_
+_entity_poly_seq.entity_id
+_entity_poly_seq.hetero
+_entity_poly_seq.mon_id
+_entity_poly_seq.num
+1 n MLE 1  
+1 n ILE 2  
+1 n MAA 3  
+1 n 02A 4  
+1 n 7VU 5  
+1 n SAR 6  
+1 n 7W2 7  
+1 n LEU 8  
+1 n AC5 9  
+1 n 7VN 10 
+#
+_ma_data.content_type "model coordinates"
+_ma_data.id           1
+_ma_data.name         Model
+#
+_ma_model_list.data_id          1
+_ma_model_list.model_group_id   1
+_ma_model_list.model_group_name "AlphaFold-beta-20231127 (3.0.1 @ 2026-06-23 09:47:44)"
+_ma_model_list.model_id         1
+_ma_model_list.model_name       "Top ranked model"
+_ma_model_list.model_type       "Ab initio model"
+_ma_model_list.ordinal_id       1
+#
+loop_
+_ma_protocol_step.method_type
+_ma_protocol_step.ordinal_id
+_ma_protocol_step.protocol_id
+_ma_protocol_step.step_id
+"coevolution MSA" 1 1 1 
+"template search" 2 1 2 
+modeling          3 1 3 
+#
+loop_
+_ma_qa_metric.id
+_ma_qa_metric.mode
+_ma_qa_metric.name
+_ma_qa_metric.software_group_id
+_ma_qa_metric.type
+1 global pLDDT 1 pLDDT 
+2 local  pLDDT 1 pLDDT 
+#
+_ma_qa_metric_global.metric_id    1
+_ma_qa_metric_global.metric_value 80.05
+_ma_qa_metric_global.model_id     1
+_ma_qa_metric_global.ordinal_id   1
+#
+loop_
+_ma_qa_metric_local.label_asym_id
+_ma_qa_metric_local.label_comp_id
+_ma_qa_metric_local.label_seq_id
+_ma_qa_metric_local.metric_id
+_ma_qa_metric_local.metric_value
+_ma_qa_metric_local.model_id
+_ma_qa_metric_local.ordinal_id
+A MLE 1  2 79.54 1 1  
+A ILE 2  2 83.05 1 2  
+A MAA 3  2 79.54 1 3  
+A 02A 4  2 80.77 1 4  
+A 7VU 5  2 79.84 1 5  
+A SAR 6  2 81.19 1 6  
+A 7W2 7  2 77.77 1 7  
+A LEU 8  2 78.81 1 8  
+A AC5 9  2 81.15 1 9  
+A 7VN 10 2 81.15 1 10 
+B 7WC .  2 80.59 1 11 
+#
+_ma_software_group.group_id    1
+_ma_software_group.ordinal_id  1
+_ma_software_group.software_id 1
+#
+loop_
+_ma_target_entity.data_id
+_ma_target_entity.entity_id
+_ma_target_entity.origin
+1 1 . 
+1 2 . 
+#
+loop_
+_ma_target_entity_instance.asym_id
+_ma_target_entity_instance.details
+_ma_target_entity_instance.entity_id
+A . 1 
+B . 2 
+#
+loop_
+_pdbx_data_usage.details
+_pdbx_data_usage.id
+_pdbx_data_usage.type
+_pdbx_data_usage.url
+;Non-commercial use only, by using this file you agree to the terms of use found
+at https://github.com/google-deepmind/alphafold3/blob/main/OUTPUT_TERMS_OF_USE.md.
+To request access to the AlphaFold 3 model parameters, follow the process set
+out at https://github.com/google-deepmind/alphafold3. You may only use these if
+received directly from Google. Use is subject to terms of use available at
+https://github.com/google-deepmind/alphafold3/blob/main/WEIGHTS_TERMS_OF_USE.md.
+;
+1 license    https://github.com/google-deepmind/alphafold3/blob/main/OUTPUT_TERMS_OF_USE.md 
+;AlphaFold 3 and its output are not intended for, have not been validated for,
+and are not approved for clinical use. They are provided "as-is" without any
+warranty of any kind, whether expressed or implied. No warranty is given that
+use shall not infringe the rights of any third party.
+;
+2 disclaimer ?                                                                              
+#
+_pdbx_nonpoly_scheme.asym_id       B
+_pdbx_nonpoly_scheme.auth_seq_num  1
+_pdbx_nonpoly_scheme.entity_id     2
+_pdbx_nonpoly_scheme.mon_id        7WC
+_pdbx_nonpoly_scheme.pdb_ins_code  .
+_pdbx_nonpoly_scheme.pdb_seq_num   1
+_pdbx_nonpoly_scheme.pdb_strand_id B
+#
+loop_
+_pdbx_poly_seq_scheme.asym_id
+_pdbx_poly_seq_scheme.auth_seq_num
+_pdbx_poly_seq_scheme.entity_id
+_pdbx_poly_seq_scheme.hetero
+_pdbx_poly_seq_scheme.mon_id
+_pdbx_poly_seq_scheme.pdb_ins_code
+_pdbx_poly_seq_scheme.pdb_seq_num
+_pdbx_poly_seq_scheme.pdb_strand_id
+_pdbx_poly_seq_scheme.seq_id
+A 1  1 n MLE . 1  A 1  
+A 2  1 n ILE . 2  A 2  
+A 3  1 n MAA . 3  A 3  
+A 4  1 n 02A . 4  A 4  
+A 5  1 n 7VU . 5  A 5  
+A 6  1 n SAR . 6  A 6  
+A 7  1 n 7W2 . 7  A 7  
+A 8  1 n LEU . 8  A 8  
+A 9  1 n AC5 . 9  A 9  
+A 10 1 n 7VN . 10 A 10 
+#
+_software.classification other
+_software.date           ?
+_software.description    "Structure prediction"
+_software.name           AlphaFold
+_software.pdbx_ordinal   1
+_software.type           package
+_software.version        "AlphaFold-beta-20231127 (f21bcad4371f6093b3012c6fba315fa2fd74a4e0a610ef23f724681a09729c92)"
+#
+loop_
+_struct_asym.entity_id
+_struct_asym.id
+1 A 
+2 B 
+#
+loop_
+_struct_conn.conn_type_id
+_struct_conn.id
+_struct_conn.pdbx_ptnr1_PDB_ins_code
+_struct_conn.pdbx_ptnr1_label_alt_id
+_struct_conn.pdbx_ptnr2_PDB_ins_code
+_struct_conn.pdbx_ptnr2_label_alt_id
+_struct_conn.pdbx_role
+_struct_conn.pdbx_value_order
+_struct_conn.ptnr1_auth_asym_id
+_struct_conn.ptnr1_auth_seq_id
+_struct_conn.ptnr1_label_asym_id
+_struct_conn.ptnr1_label_atom_id
+_struct_conn.ptnr1_label_comp_id
+_struct_conn.ptnr1_label_seq_id
+_struct_conn.ptnr1_symmetry
+_struct_conn.ptnr2_auth_asym_id
+_struct_conn.ptnr2_auth_seq_id
+_struct_conn.ptnr2_label_asym_id
+_struct_conn.ptnr2_label_atom_id
+_struct_conn.ptnr2_label_comp_id
+_struct_conn.ptnr2_label_seq_id
+_struct_conn.ptnr2_symmetry
+covale covale1 ? ? ? ? ? ? A 1  A N MLE 1  1_555 B 1 B CG 7WC . 1_555 
+covale covale2 ? ? ? ? ? ? A 10 A C 7VN 10 1_555 B 1 B N  7WC . 1_555 
+#
+_struct_conn_type.criteria  ?
+_struct_conn_type.id        covale
+_struct_conn_type.reference ?
+#
+loop_
+_atom_site.group_PDB
+_atom_site.id
+_atom_site.type_symbol
+_atom_site.label_atom_id
+_atom_site.label_alt_id
+_atom_site.label_comp_id
+_atom_site.label_asym_id
+_atom_site.label_entity_id
+_atom_site.label_seq_id
+_atom_site.pdbx_PDB_ins_code
+_atom_site.Cartn_x
+_atom_site.Cartn_y
+_atom_site.Cartn_z
+_atom_site.occupancy
+_atom_site.B_iso_or_equiv
+_atom_site.auth_seq_id
+_atom_site.auth_asym_id
+_atom_site.pdbx_PDB_model_num
+HETATM 1   N N   . MLE A 1 1  ? -3.646 -2.494 -0.372 1.00 82.72 1  A 1 
+HETATM 2   C CN  . MLE A 1 1  ? -2.789 -3.494 -0.918 1.00 80.03 1  A 1 
+HETATM 3   C CA  . MLE A 1 1  ? -4.271 -1.532 -0.921 1.00 83.64 1  A 1 
+HETATM 4   C CB  . MLE A 1 1  ? -4.493 -2.157 -2.592 1.00 79.27 1  A 1 
+HETATM 5   C CG  . MLE A 1 1  ? -5.404 -1.269 -3.359 1.00 77.60 1  A 1 
+HETATM 6   C CD1 . MLE A 1 1  ? -6.711 -1.078 -2.690 1.00 76.35 1  A 1 
+HETATM 7   C CD2 . MLE A 1 1  ? -5.624 -1.820 -4.763 1.00 76.75 1  A 1 
+HETATM 8   C C   . MLE A 1 1  ? -3.800 -0.338 -1.241 1.00 83.30 1  A 1 
+HETATM 9   O O   . MLE A 1 1  ? -2.785 0.053  -1.720 1.00 76.24 1  A 1 
+ATOM   10  N N   . ILE A 1 2  ? -4.591 0.582  -0.718 1.00 84.98 2  A 1 
+ATOM   11  C CA  . ILE A 1 2  ? -4.416 2.003  -0.715 1.00 84.52 2  A 1 
+ATOM   12  C C   . ILE A 1 2  ? -4.185 2.505  0.696  1.00 84.28 2  A 1 
+ATOM   13  O O   . ILE A 1 2  ? -4.802 3.442  1.161  1.00 82.78 2  A 1 
+ATOM   14  C CB  . ILE A 1 2  ? -5.613 2.723  -1.377 1.00 82.99 2  A 1 
+ATOM   15  C CG1 . ILE A 1 2  ? -5.971 2.094  -2.734 1.00 83.28 2  A 1 
+ATOM   16  C CG2 . ILE A 1 2  ? -5.324 4.209  -1.576 1.00 82.88 2  A 1 
+ATOM   17  C CD1 . ILE A 1 2  ? -4.911 2.264  -3.800 1.00 78.72 2  A 1 
+HETATM 18  N N   . MAA A 1 3  ? -3.616 1.963  1.410  1.00 81.42 3  A 1 
+HETATM 19  C CM  . MAA A 1 3  ? -5.117 1.951  1.959  1.00 79.77 3  A 1 
+HETATM 20  C CA  . MAA A 1 3  ? -2.787 2.201  2.662  1.00 81.11 3  A 1 
+HETATM 21  C CB  . MAA A 1 3  ? -2.280 0.958  3.282  1.00 80.25 3  A 1 
+HETATM 22  C C   . MAA A 1 3  ? -1.744 3.249  2.493  1.00 80.84 3  A 1 
+HETATM 23  O O   . MAA A 1 3  ? -0.797 3.048  1.695  1.00 73.83 3  A 1 
+HETATM 24  N N   . 02A A 1 4  ? -1.765 4.314  2.992  1.00 82.17 4  A 1 
+HETATM 25  C CA  . 02A A 1 4  ? -0.735 5.377  2.797  1.00 81.10 4  A 1 
+HETATM 26  C C   . 02A A 1 4  ? -0.644 6.134  1.704  1.00 83.01 4  A 1 
+HETATM 27  O O   . 02A A 1 4  ? -0.314 7.314  1.781  1.00 79.03 4  A 1 
+HETATM 28  C C27 . 02A A 1 4  ? -0.849 5.852  4.152  1.00 80.10 4  A 1 
+HETATM 29  C C26 . 02A A 1 4  ? -1.904 4.735  4.389  1.00 79.19 4  A 1 
+HETATM 30  N N   . 7VU A 1 5  ? -0.761 5.935  0.322  1.00 82.13 5  A 1 
+HETATM 31  C C   . 7VU A 1 5  ? 1.320  5.760  -1.083 1.00 84.15 5  A 1 
+HETATM 32  O O   . 7VU A 1 5  ? 1.902  5.176  -2.041 1.00 79.96 5  A 1 
+HETATM 33  C CA  . 7VU A 1 5  ? -0.141 5.503  -0.827 1.00 84.00 5  A 1 
+HETATM 34  C CB  . 7VU A 1 5  ? -0.396 3.984  -1.095 1.00 81.92 5  A 1 
+HETATM 35  C CG  . 7VU A 1 5  ? -0.761 3.543  -2.473 1.00 80.45 5  A 1 
+HETATM 36  C CD1 . 7VU A 1 5  ? -0.618 2.220  -2.805 1.00 79.51 5  A 1 
+HETATM 37  C CD2 . 7VU A 1 5  ? -1.267 4.369  -3.434 1.00 77.98 5  A 1 
+HETATM 38  C CE1 . 7VU A 1 5  ? -0.943 1.765  -4.032 1.00 78.04 5  A 1 
+HETATM 39  C CE2 . 7VU A 1 5  ? -1.597 3.906  -4.655 1.00 77.54 5  A 1 
+HETATM 40  C CZ  . 7VU A 1 5  ? -1.446 2.608  -4.969 1.00 78.41 5  A 1 
+HETATM 41  C CH  . 7VU A 1 5  ? -1.809 2.109  -6.293 1.00 77.22 5  A 1 
+HETATM 42  C C1  . 7VU A 1 5  ? -1.594 7.080  -0.016 1.00 78.56 5  A 1 
+HETATM 43  C C2  . 7VU A 1 5  ? -2.996 6.742  -0.344 1.00 77.92 5  A 1 
+HETATM 44  N N   . SAR A 1 6  ? 2.224  6.400  -0.455 1.00 82.62 6  A 1 
+HETATM 45  C CA  . SAR A 1 6  ? 3.685  6.314  -0.732 1.00 84.26 6  A 1 
+HETATM 46  C C   . SAR A 1 6  ? 4.464  5.441  0.180  1.00 82.31 6  A 1 
+HETATM 47  O O   . SAR A 1 6  ? 5.057  6.056  1.140  1.00 77.57 6  A 1 
+HETATM 48  C CN  . SAR A 1 6  ? 1.929  7.699  0.115  1.00 79.20 6  A 1 
+HETATM 49  N N   . 7W2 A 1 7  ? 4.755  4.285  -0.033 1.00 80.47 7  A 1 
+HETATM 50  C C   . 7W2 A 1 7  ? 4.394  2.273  1.234  1.00 80.97 7  A 1 
+HETATM 51  O O   . 7W2 A 1 7  ? 3.192  2.617  1.322  1.00 76.58 7  A 1 
+HETATM 52  C CA  . 7W2 A 1 7  ? 5.291  3.268  0.887  1.00 81.85 7  A 1 
+HETATM 53  C CB  . 7W2 A 1 7  ? 6.717  2.958  0.802  1.00 79.78 7  A 1 
+HETATM 54  C CG  . 7W2 A 1 7  ? 7.608  3.824  1.503  1.00 78.40 7  A 1 
+HETATM 55  C CD  . 7W2 A 1 7  ? 8.952  3.399  1.735  1.00 75.92 7  A 1 
+HETATM 56  C CE1 . 7W2 A 1 7  ? 9.453  2.174  1.325  1.00 77.84 7  A 1 
+HETATM 57  C CE2 . 7W2 A 1 7  ? 9.786  4.279  2.410  1.00 76.81 7  A 1 
+HETATM 58  C CZ1 . 7W2 A 1 7  ? 10.711 1.819  1.592  1.00 78.49 7  A 1 
+HETATM 59  C CZ2 . 7W2 A 1 7  ? 11.042 3.941  2.683  1.00 77.61 7  A 1 
+HETATM 60  F FZ1 . 7W2 A 1 7  ? 11.149 0.673  1.228  1.00 74.38 7  A 1 
+HETATM 61  F FZ2 . 7W2 A 1 7  ? 11.808 4.738  3.331  1.00 74.08 7  A 1 
+HETATM 62  C CH  . 7W2 A 1 7  ? 11.520 2.704  2.288  1.00 77.79 7  A 1 
+HETATM 63  C CT  . 7W2 A 1 7  ? 12.868 2.290  2.636  1.00 79.47 7  A 1 
+HETATM 64  F FT1 . 7W2 A 1 7  ? 13.668 2.123  1.578  1.00 75.75 7  A 1 
+HETATM 65  F FT2 . 7W2 A 1 7  ? 13.522 3.169  3.416  1.00 78.15 7  A 1 
+HETATM 66  F FT3 . 7W2 A 1 7  ? 12.923 1.122  3.332  1.00 75.57 7  A 1 
+ATOM   67  N N   . LEU A 1 8  ? 4.741  1.208  1.479  1.00 80.55 8  A 1 
+ATOM   68  C CA  . LEU A 1 8  ? 3.819  0.123  1.788  1.00 80.35 8  A 1 
+ATOM   69  C C   . LEU A 1 8  ? 3.685  -0.055 3.284  1.00 80.78 8  A 1 
+ATOM   70  O O   . LEU A 1 8  ? 4.260  -0.940 3.879  1.00 78.07 8  A 1 
+ATOM   71  C CB  . LEU A 1 8  ? 4.296  -1.169 1.145  1.00 78.81 8  A 1 
+ATOM   72  C CG  . LEU A 1 8  ? 4.221  -1.177 -0.378 1.00 78.31 8  A 1 
+ATOM   73  C CD1 . LEU A 1 8  ? 4.841  -2.443 -0.911 1.00 77.51 8  A 1 
+ATOM   74  C CD2 . LEU A 1 8  ? 2.784  -1.050 -0.856 1.00 76.12 8  A 1 
+HETATM 75  N N   . AC5 A 1 9  ? 3.154  0.824  3.889  1.00 82.42 9  A 1 
+HETATM 76  O O   . AC5 A 1 9  ? 2.404  -1.454 5.298  1.00 80.15 9  A 1 
+HETATM 77  C CA  . AC5 A 1 9  ? 2.844  0.861  5.169  1.00 82.23 9  A 1 
+HETATM 78  C C   . AC5 A 1 9  ? 1.944  -0.282 5.483  1.00 84.36 9  A 1 
+HETATM 79  C CB1 . AC5 A 1 9  ? 2.412  2.256  5.519  1.00 79.68 9  A 1 
+HETATM 80  C CB2 . AC5 A 1 9  ? 4.086  0.690  6.155  1.00 80.40 9  A 1 
+HETATM 81  C CG1 . AC5 A 1 9  ? 3.583  2.969  6.060  1.00 79.76 9  A 1 
+HETATM 82  C CG2 . AC5 A 1 9  ? 4.407  1.938  6.778  1.00 80.17 9  A 1 
+HETATM 83  N N   . 7VN A 1 10 ? 0.624  -0.293 5.726  1.00 82.52 10 A 1 
+HETATM 84  C C   . 7VN A 1 10 ? -1.199 -1.792 5.027  1.00 85.23 10 A 1 
+HETATM 85  O O   . 7VN A 1 10 ? -1.917 -0.927 4.879  1.00 80.08 10 A 1 
+HETATM 86  C CA  . 7VN A 1 10 ? 0.045  -1.591 5.770  1.00 84.31 10 A 1 
+HETATM 87  C CB  . 7VN A 1 10 ? -0.264 -1.610 7.401  1.00 82.51 10 A 1 
+HETATM 88  C CG1 . 7VN A 1 10 ? 1.016  -1.896 8.137  1.00 79.37 10 A 1 
+HETATM 89  C CG2 . 7VN A 1 10 ? -1.121 -2.630 7.905  1.00 80.27 10 A 1 
+HETATM 90  C CD1 . 7VN A 1 10 ? 0.697  -2.607 9.322  1.00 78.41 10 A 1 
+HETATM 91  C CD2 . 7VN A 1 10 ? -0.703 -2.934 9.241  1.00 78.14 10 A 1 
+HETATM 92  C CN  . 7VN A 1 10 ? -0.155 0.878  5.956  1.00 79.63 10 A 1 
+HETATM 93  O OXT . 7VN A 1 10 ? -2.180 -2.081 5.585  1.00 82.19 10 A 1 
+HETATM 94  N N   . 7WC B 2 .  ? -1.488 -2.560 3.906  1.00 85.31 1  B 1 
+HETATM 95  C C   . 7WC B 2 .  ? -3.626 -3.826 4.163  1.00 80.75 1  B 1 
+HETATM 96  O O   . 7WC B 2 .  ? -3.127 -4.913 4.340  1.00 79.41 1  B 1 
+HETATM 97  C CA  . 7WC B 2 .  ? -2.848 -2.758 3.444  1.00 82.87 1  B 1 
+HETATM 98  C CB  . 7WC B 2 .  ? -2.862 -3.134 1.921  1.00 82.68 1  B 1 
+HETATM 99  C CG  . 7WC B 2 .  ? -3.763 -2.344 1.063  1.00 84.92 1  B 1 
+HETATM 100 O OD1 . 7WC B 2 .  ? -3.662 -1.019 1.290  1.00 79.15 1  B 1 
+HETATM 101 C CN  . 7WC B 2 .  ? -0.488 -3.491 3.520  1.00 81.18 1  B 1 
+HETATM 102 N N1  . 7WC B 2 .  ? -4.858 -3.630 4.641  1.00 78.06 1  B 1 
+HETATM 103 C C2  . 7WC B 2 .  ? -5.562 -4.686 5.348  1.00 76.28 1  B 1 
+HETATM 104 C C3  . 7WC B 2 .  ? -5.562 -2.426 4.513  1.00 76.67 1  B 1 
+HETATM 105 O OD2 . 7WC B 2 .  ? -4.990 -2.328 1.356  1.00 79.78 1  B 1 
+#

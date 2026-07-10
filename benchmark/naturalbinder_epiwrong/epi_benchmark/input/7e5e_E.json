@@ -1,0 +1,156 @@
+[
+  {
+    "name": "7e5e_E",
+    "sequences": [
+      {
+        "proteinChain": {
+          "sequence": "GPQVYRATHRLLLLGAGESGKSTIVKQMRILHVNGFNGDSEKATKVQDIKNNLKEAIETIVAAMSNLVPPVELANPENQFRVDYILSVMNVPDFDFPPEFYEHAKALWEDEGVRACYERSNEYQLIDCAQYFLDKIDVIKQADYVPSDQDLLRCRVLTSGIFETKFQVDKVNFHMFDVGGQRDERRKWIQCFNDVTAIIFVVASSSYNMVIREDNQTNRLQEALNLFKSIWNNRWLRTISVILFLNKQDLLAEKVLAGKSKIEDYFPEFARYTTPEDATPEPGEDPRVTRAKYFIRDEFLRISTASGDGRHYCYPHFTCAVDTENIRRVFNDCRDIIQRMHLRQYELL",
+          "count": 1,
+          "modifications": [],
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/a765ff052685cccf759e56887854fd4ce119e2d4842de111b65ab690d756a7d2/unpairedMsa.a3m",
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/cyclic/prot_msa/msa_path/a765ff052685cccf759e56887854fd4ce119e2d4842de111b65ab690d756a7d2/pairedMsa.a3m"
+        }
+      },
+      {
+        "proteinChain": {
+          "sequence": "XYLITFRQWAFNLPCGX",
+          "count": 1,
+          "modifications": [
+            {
+              "ptmType": "CCD_ACE",
+              "ptmPosition": 1
+            },
+            {
+              "ptmType": "CCD_DTY",
+              "ptmPosition": 2
+            },
+            {
+              "ptmType": "CCD_NH2",
+              "ptmPosition": 17
+            }
+          ],
+          "pairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/7e5e_E/peptide/pairedMsa.a3m",
+          "unpairedMsaPath": "/data/kelsey/code/agent/structllm_v2/benchmark/naturalbinder_epiwrong/epi_benchmark/msa/7e5e_E/peptide/unpairedMsa.a3m"
+        }
+      }
+    ],
+    "covalent_bonds": [
+      {
+        "entity1": 2,
+        "copy1": 1,
+        "position1": 1,
+        "atom1": "CH3",
+        "entity2": 2,
+        "copy2": 1,
+        "position2": 15,
+        "atom2": "SG"
+      }
+    ],
+    "constraint": {
+      "pocket": {
+        "binder_chain": {
+          "entity": 2,
+          "copy": 1
+        },
+        "contact_residues": [
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 182
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 183
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 184
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 185
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 186
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 189
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 221
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 222
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 225
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 226
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 229
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 230
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 232
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 233
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 236
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 264
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 265
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 266
+          },
+          {
+            "entity": 1,
+            "copy": 1,
+            "position": 267
+          }
+        ],
+        "max_distance": 8.0
+      }
+    }
+  }
+]

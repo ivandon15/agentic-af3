@@ -1,0 +1,53 @@
+{
+  "F": {
+    "id": "F",
+    "sequence": "DYKDDDDK",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 8
+  },
+  "H": {
+    "id": "H",
+    "sequence": "AVQLQQSAAELARPGASVKMSCKASGYSFTTYTIHWVKQRPGQGLEWIGYINPSSGYAAYNQNFKDETTLTADPSSSTAYMELNSLTSEDSAVYYCAREKFYGYDYWGQGATLTVSSASTTPPSVYPLAPGSAAQTNSMVTLGCLVKGYFPEPVTVTWNSGSLSSGVHTFPAVLQSDLYTLSSSVTVPSSTWPSQTVTCNVAHPASSTKVDKKIVPRAAAHHHHHHHH",
+    "has_ncaa": true,
+    "positions": [
+      1
+    ],
+    "types": [
+      "PCA"
+    ],
+    "length": 228
+  },
+  "L": {
+    "id": "L",
+    "sequence": "DVLMTQIPLSLPVSLGDQASISCRSSQSIVHRNGNTYLEWYLLKPGQSPKLLIYKVSNRFSGVPDRFSGSGSGTDFTLKISRVEAEDLGVYYCFQGSHVPYTFGGGTKLEIRRADAAPTVSIFPPSSEQLTSGGASVVCFLNNFYPKDINVKWKIDGSERQNGVLNSWTDQDSKDSTYSMSSTLTLTKDEYERHNSYTCEATHKTSTSPIVKSFNRNQC",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 219
+  },
+  "job_name": "8rmo_F",
+  "pdb_id": "8rmo",
+  "peptide_chains": "F",
+  "protein_chains": "H:L",
+  "pdb_date": "2024-01-08",
+  "pocket_residues": [
+    "H:33",
+    "H:35",
+    "H:50",
+    "H:52",
+    "H:99",
+    "H:100",
+    "H:101",
+    "L:31",
+    "L:32",
+    "L:33",
+    "L:35",
+    "L:37",
+    "L:55",
+    "L:96",
+    "L:97",
+    "L:101"
+  ]
+}

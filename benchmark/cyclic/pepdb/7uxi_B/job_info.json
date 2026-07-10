@@ -1,0 +1,93 @@
+{
+  "A": {
+    "id": "A",
+    "sequence": "GMENFQKVEKIGEGTYGVVYKARNKLTGEVVALKKIRLDTETEGVPSTAIREISLLKELNHPNIVKLLDVIHTENKLYLVFEFLHQDLKKFMDASALTGIPLPLIKSYLFQLLQGLAFCHSHRVLHRDLKPQNLLINTEGAIKLADFGLARAFGVPVRTYTHEVVTLWYRAPEILLGCKYYSTAVDIWSLGCIFAEMVTRRALFPGDSEIDQLFRIFRTLGTPDEVVWPGVTSMPDYKPSFPKWARQDFSKVVPPLDEDGRSLLSQMLHYDPNKRISAKAALAHPFFQDVTKPVPHLRL",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 299,
+    "struct_length": 280
+  },
+  "B": {
+    "id": "B",
+    "sequence": "DPAWWVCAIAAIECSDV",
+    "sequence_3letter": [
+      "ASP",
+      "PRO",
+      "ALA",
+      "TRP",
+      "TRP",
+      "VAL",
+      "CYS",
+      "ALA",
+      "ILE",
+      "ALA",
+      "ALA",
+      "ILE",
+      "GLU",
+      "CYS",
+      "SER",
+      "ASP",
+      "VAL"
+    ],
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 17,
+    "struct_length": 19
+  },
+  "job_name": "7uxi_B",
+  "pdb_id": "7uxi",
+  "peptide_chains": "B",
+  "protein_chains": "A",
+  "pocket_residues": [
+    "A:3",
+    "A:6",
+    "A:8",
+    "A:20",
+    "A:22",
+    "A:23",
+    "A:24",
+    "A:29",
+    "A:30",
+    "A:31",
+    "A:33",
+    "A:35",
+    "A:37",
+    "A:68",
+    "A:69",
+    "A:71",
+    "A:73",
+    "A:76",
+    "A:78",
+    "A:80"
+  ],
+  "must_contact": [
+    4,
+    5,
+    7,
+    8,
+    9,
+    12,
+    13,
+    16
+  ],
+  "af3_must_contact": [
+    4,
+    5,
+    7,
+    8,
+    9,
+    12,
+    13,
+    16
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "1",
+  "linker_af": ";WHL;[P7-SG|LIG-CH,P14-SG|LIG-CK]",
+  "resolution": 2.07,
+  "pdb_chain_map": {
+    "A": "A",
+    "B": "B"
+  }
+}

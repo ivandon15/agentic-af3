@@ -1,0 +1,110 @@
+{
+  "B": {
+    "id": "B",
+    "sequence": "GPLGSEVSNPKKPGRVTNQLQYLHKVVMKALWKHQFAWPFRQPVDAVKLGLPDYHKIIKQPMDMGTIKRRLENNYYWAASECMQDFNTMFTNCYIYNKPTDDIVLMAQTLEKIFLQKVASMPQEEQELVVTIPKN",
+    "has_ncaa": false,
+    "positions": [],
+    "types": [],
+    "length": 135,
+    "struct_length": 116
+  },
+  "D": {
+    "id": "D",
+    "sequence": "XWYSKKYAKWWTVYPCX",
+    "sequence_3letter": [
+      "ACE",
+      "TRP",
+      "TYR",
+      "SER",
+      "ALY",
+      "LYS",
+      "TYR",
+      "ALA",
+      "ALY",
+      "TRP",
+      "TRP",
+      "THR",
+      "VAL",
+      "TYR",
+      "PRO",
+      "CYS",
+      "NH2"
+    ],
+    "has_ncaa": true,
+    "positions": [
+      1,
+      17
+    ],
+    "types": [
+      "ACE",
+      "NH2"
+    ],
+    "length": 17,
+    "struct_length": 17
+  },
+  "job_name": "8dnq_D",
+  "pdb_id": "8dnq",
+  "peptide_chains": "D",
+  "protein_chains": "B",
+  "pocket_residues": [
+    "B:35",
+    "B:36",
+    "B:38",
+    "B:39",
+    "B:40",
+    "B:42",
+    "B:44",
+    "B:48",
+    "B:49",
+    "B:50",
+    "B:51",
+    "B:54",
+    "B:93",
+    "B:97",
+    "B:100",
+    "B:101",
+    "B:102",
+    "B:103",
+    "B:105",
+    "B:106"
+  ],
+  "must_contact": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "af3_must_contact": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "is_cyclic": true,
+  "is_monocyclic": "MARK",
+  "linker_af": "P16->None;H2S;[P1-CH3|LIG-S,P16-CB|LIG-S]",
+  "resolution": 1.84,
+  "pdb_chain_map": {
+    "B": "B",
+    "D": "D"
+  }
+}
