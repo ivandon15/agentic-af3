@@ -295,10 +295,15 @@ def run(
                 except Exception as e:
                     log(f"[orchestrator] ✗ ERROR in task {tag}: {e}")
 
-        # Update Pareto state
+        # Update Pareto state (candidate-level) + structure pool (structure-level)
         for r in results:
             rec = CandidateRecord.from_result(r, round_num)
             state.update(rec)
+            structs = r.get("structures", [])
+            for s in structs:
+                s.round_num = round_num
+            if structs:
+                state.add_structures(structs)
 
         # Update experience (safe fallback if propose call missed it)
         state.experience = update_experience(
@@ -308,6 +313,9 @@ def run(
         # Checkpoint
         state.save(state_path)
         _print_round_summary(log, round_num, results, state)
+        hv = state.structure_hypervolume()
+        log(f"[orchestrator] Structure pool: {len(state.structures)} valid structures  "
+            f"front_size={len(state.structure_pareto_front())}  HV={hv:.6f}")
 
     log(f"\n[orchestrator] All {n_rounds} rounds complete.")
     log(f"[orchestrator] Token usage: {usage}")
