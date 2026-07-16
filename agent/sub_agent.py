@@ -118,9 +118,9 @@ def run_task(task: dict) -> dict:
             tag=tag,
             round_num=0,          # stamped with correct round_num by orchestrator
             params=params_d,
-            rank_score=float(row.get("rank_score") or 0.0),
-            crit_score=float(row.get("crit_score") or 0.0),
-            pocket_coverage=float(row.get("pocket_coverage") or 0.0),
+            rank_score=0.0 if pd.isna(row.get("rank_score")) else float(row.get("rank_score")),
+            crit_score=0.0 if pd.isna(row.get("crit_score")) else float(row.get("crit_score")),
+            pocket_coverage=0.0 if pd.isna(row.get("pocket_coverage")) else float(row.get("pocket_coverage")),
             clash_low=1.0 - float(clash_v),
         ))
 
