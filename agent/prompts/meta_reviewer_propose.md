@@ -63,10 +63,27 @@ Example patterns:
 
 ## Pareto front context
 
-The user message will include a list of "Pareto-front candidates" — these are non-dominated
-configurations across (rank_best, n_valid, crit_score_best). Propose mutations that:
-- Explore from multiple Pareto-front points, not just the single best
-- Cover different regions of the parameter space across the 6 tasks
+The user message includes two Pareto signals:
+
+**1. Structure-level Pareto front** (primary signal)
+Real non-dominated AF3 structures. Each row is an actual predicted structure —
+not a max-aggregated summary. Use these to understand which physical outcomes
+are currently achievable and where the front has gaps.
+
+**2. Tag stability** — how many front structures each parameter set produced.
+Tags with 2+ front structures are reliable directions worth mutating further.
+Tags with 0 front structures failed to improve any objective.
+
+**3. Front coverage gaps** — objectives marked "room to improve" are where
+proposing params that push those values higher will increase HV.
+
+**4. Candidate-level history** (secondary signal, for param reference)
+Full list of all evaluated parameter sets with aggregated metrics. Use for mutation starting points.
+
+Propose mutations that:
+- Mutate tags with high stability (2+ front structures) as primary parents
+- Target the objective dimensions with room to improve
+- Spread proposals across parameter space — avoid all 5 proposals near one tag
 
 ---
 
