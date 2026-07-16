@@ -14,3 +14,7 @@ def test_structure_no_domination_on_tradeoff():
     a = _s("a", 1, 0.9, 0.3, 0.5)
     b = _s("b", 1, 0.3, 0.9, 0.5)
     assert not a.dominates(b) and not b.dominates(a)
+
+def test_structure_no_domination_when_equal():
+    a = _s("a", 1, 0.8, 0.9, 0.7)
+    assert not a.dominates(a)
