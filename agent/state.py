@@ -123,6 +123,8 @@ class OptState:
         self.pareto_front: set[int] = set()   # indices into self.candidates
         self.experience: str = ""             # cumulative LLM findings (markdown)
         self.best_idx: int = -1              # index of best by composite_score
+        self.structures: list[StructureRecord] = []     # cumulative structure pool
+        self._structure_hv_cache: float | None = None
 
     # ------------------------------------------------------------------
     # Core update
@@ -161,6 +163,53 @@ class OptState:
             return
         self.best_idx = max(range(len(self.candidates)),
                             key=lambda i: self.composite_score(self.candidates[i]))
+
+    # ------------------------------------------------------------------
+    # Structure pool (cumulative AF3 structure-level Pareto tracking)
+    # ------------------------------------------------------------------
+
+    def add_structures(self, records: list[StructureRecord]) -> None:
+        self.structures.extend(records)
+        self._structure_hv_cache = None
+
+    def structure_pareto_front(self) -> list[StructureRecord]:
+        structs = self.structures
+        if not structs:
+            return []
+        front = []
+        for i, si in enumerate(structs):
+            if not any(structs[j].dominates(si) for j in range(len(structs)) if j != i):
+                front.append(si)
+        front.sort(key=lambda s: s.rank_score, reverse=True)
+        return front
+
+    def structure_hypervolume(self, ref: tuple = (0.0, 0.0, 0.0, 0.0)) -> float:
+        if self._structure_hv_cache is not None:
+            return self._structure_hv_cache
+        front = self.structure_pareto_front()
+        if not front:
+            self._structure_hv_cache = 0.0
+            return 0.0
+        import numpy as np
+        pts = np.array([(s.rank_score-ref[0], s.crit_score-ref[1],
+                         s.pocket_coverage-ref[2], s.clash_low-ref[3]) for s in front])
+        pts = pts[np.all(pts > 0, axis=1)]
+        if len(pts) == 0:
+            self._structure_hv_cache = 0.0
+            return 0.0
+        hi = pts.max(axis=0)
+        rng = np.random.default_rng(42)
+        samples = rng.uniform(np.zeros(4), hi, size=(40_000, 4))
+        covered = np.zeros(40_000, dtype=bool)
+        for p in pts:
+            covered |= np.all(samples <= p, axis=1)
+        hv = float(np.prod(hi) * covered.mean())
+        self._structure_hv_cache = hv
+        return hv
+
+    def tag_front_contributions(self) -> dict[str, int]:
+        from collections import Counter
+        return dict(Counter(s.tag for s in self.structure_pareto_front()))
 
     # ------------------------------------------------------------------
     # Scoring & selection
@@ -217,6 +266,7 @@ class OptState:
             "pareto_front": sorted(self.pareto_front),
             "experience": self.experience,
             "best_idx": self.best_idx,
+            "structures": [s.to_dict() for s in self.structures],
         }
         path.write_text(json.dumps(data, indent=2, default=str))
 
@@ -228,6 +278,8 @@ class OptState:
         state.pareto_front = set(data["pareto_front"])
         state.experience = data.get("experience", "")
         state.best_idx = data.get("best_idx", -1)
+        state.structures = [StructureRecord.from_dict(d) for d in data.get("structures", [])]
+        state._structure_hv_cache = None
         return state
 
     # ------------------------------------------------------------------
