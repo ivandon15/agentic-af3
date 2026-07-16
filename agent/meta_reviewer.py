@@ -170,35 +170,77 @@ def build_reflective_context(state: OptState, case: CaseConfig) -> str:
             )
         lines.append("")
 
-    # Pareto front detail
+    # ── Structure-level Pareto front ──────────────────────────────────────────
+    struct_front  = state.structure_pareto_front()
+    hv_current    = state.structure_hypervolume()
+    contributions = state.tag_front_contributions()
+
+    if struct_front:
+        lines.append(
+            f"## Structure-level Pareto front  "
+            f"({len(struct_front)} structures from {len(state.structures)} total valid)  "
+            f"HV={hv_current:.6f}"
+        )
+        lines.append("")
+        lines.append("These are real non-dominated AF3 structures — not aggregated summaries.")
+        lines.append("Propose mutations that push into gaps in this front.")
+        lines.append("")
+        lines.append("| rank | crit | pocket | clash_low | tag (round) | eta | d_approach | tmin | wclash |")
+        lines.append("|------|------|--------|-----------|-------------|-----|------------|------|--------|")
+        for s in struct_front[:10]:
+            p = s.params
+            lines.append(
+                f"| {s.rank_score:.4f} | {s.crit_score:.3f} | {s.pocket_coverage:.3f} "
+                f"| {s.clash_low:.3f} | {s.tag} (r{s.round_num}) "
+                f"| {p.get('eta','?')} | {p.get('d_approach','?')} "
+                f"| {p.get('tmin','?')} | {p.get('wclash','?')} |"
+            )
+        lines.append("")
+        lines.append("## Tag stability (front contributions — higher = more reliable direction)")
+        for tag_name, count in sorted(contributions.items(), key=lambda x: -x[1]):
+            lines.append(f"  {tag_name}: {count} structure(s) on front")
+        lines.append("")
+        ranks   = [s.rank_score      for s in struct_front]
+        crits   = [s.crit_score      for s in struct_front]
+        pockets = [s.pocket_coverage for s in struct_front]
+        lines.append("## Front coverage (gaps = where HV can still grow)")
+        lines.append(f"  rank:   [{min(ranks):.3f}, {max(ranks):.3f}]  "
+                     f"{'→ room to improve' if max(ranks) < 0.7 else '→ near ceiling'}")
+        lines.append(f"  crit:   [{min(crits):.3f}, {max(crits):.3f}]  "
+                     f"{'→ room to improve' if max(crits) < 0.8 else '→ near ceiling'}")
+        lines.append(f"  pocket: [{min(pockets):.3f}, {max(pockets):.3f}]  "
+                     f"{'→ room to improve' if max(pockets) < 0.8 else '→ near ceiling'}")
+        lines.append("")
+    else:
+        lines.append("## Structure-level Pareto front: EMPTY")
+        if state.structures:
+            lines.append(f"  {len(state.structures)} structures in pool but none passed filters.")
+        else:
+            lines.append("  No valid structures yet — forces may be misaligned.")
+        lines.append("")
+
+    # Candidate-level Pareto front (keep for param mutation reference)
     pareto = state.pareto_candidates()
     if pareto:
-        lines.append("## Pareto-front candidates (non-dominated — propose mutations from these)")
+        lines.append("## Candidate-level Pareto front (parameter sets — use for mutation reference)")
         for c in pareto:
             s = c.summary
             lines.append(f"\n### {c.tag}  (round {c.round_num})")
             lines.append("Params:")
-            # Group by component
             p = c.params
             lines.append(f"  COM-well:   eta={p.get('eta')}  d_approach={p.get('d_approach')}  "
                          f"d0={p.get('d0')}  tmin={p.get('tmin')}")
             lines.append(f"  Half-space: whs={p.get('whs')}  margin={p.get('margin')}")
             lines.append(f"  Anti-clash: rclash={p.get('rclash')}  wclash={p.get('wclash')}  "
                          f"clash_tmin={p.get('clash_tmin')}")
-            lines.append("Results:")
             lines.append(f"  n_valid={c.n_valid}/{c.n_total}  rank_best={c.rank_best:.4f}  "
                          f"crit_best={c.crit_score_best:.3f}  "
-                         f"pocket_coverage_best={s.get('pocket_coverage_best', '?')}  "
-                         f"iptm_best={s.get('iptm_best', '?')}  "
-                         f"clash_atom_frac_mean={s.get('clash_atom_frac_mean', '?')}  "
-                         f"clash_atom_frac_best={s.get('clash_atom_frac_best', '?')}  "
+                         f"pocket_coverage_best={s.get('pocket_coverage_best','?')}  "
                          f"clash_low_best={c.clash_low_best:.3f}")
             fc = s.get("filter_counts", {})
             if fc:
                 lines.append(f"  filter_counts: {fc}")
-
-            # Approach geometry — only shown for surface epitopes (epi_sasa >= 40)
-            # For pocket epitopes this is not informative
+            # Approach geometry (surface epitopes only — unchanged logic)
             is_pocket = _is_pocket(case)
             aa_best = s.get("approach_angle_best")
             aa_mean = s.get("approach_angle_mean")
@@ -213,7 +255,6 @@ def build_reflective_context(state: OptState, case: CaseConfig) -> str:
                     aa_interp = "peptide approaching from a lateral or partially buried direction (>90° — poor)"
                 else:
                     aa_interp = "peptide approaching predominantly from the protein-interior side (>135° — very poor)"
-
                 if sd_best is not None and not (isinstance(sd_best, float) and sd_best != sd_best):
                     if sd_best > 5:
                         sd_interp = "peptide COM is well outside the epitope plane (solvent-facing)"
@@ -225,23 +266,20 @@ def build_reflective_context(state: OptState, case: CaseConfig) -> str:
                         sd_interp = "peptide COM is substantially behind the epitope plane"
                 else:
                     sd_interp = "n/a"
-
-                lines.append(f"  Approach geometry (surface epitope, all structures):")
+                lines.append(f"  Approach geometry:")
                 lines.append(f"    approach_angle: best={aa_best}°  mean={aa_mean}°  (target: <45°)")
                 lines.append(f"      → {aa_interp}")
-                lines.append(f"    signed_depth:   best={sd_best}Å  mean={sd_mean}Å")
-                lines.append(f"      → {sd_interp}")
+                lines.append(f"    signed_depth:   best={sd_best}Å  mean={sd_mean}Å  → {sd_interp}")
             top5 = s.get("top5", [])
             if top5:
-                lines.append("  top5 structures:")
+                lines.append("  top5 structures (rank-ordered):")
                 for row in top5[:3]:
                     lines.append(
                         f"    {row.get('sample','?'):25}  "
                         f"rank={row.get('rank_score',0):.4f}  "
                         f"crit={row.get('crit_score',0):.3f}  "
                         f"pocket_cov={row.get('pocket_coverage',0):.3f}  "
-                        f"clash_frac={row.get('clash_frac',0):.3f}  "
-                        f"clash_atom_frac={row.get('clash_atom_frac',0):.3f}"
+                        f"clash_frac={row.get('clash_frac',0):.3f}"
                     )
 
     # Accumulated experience
