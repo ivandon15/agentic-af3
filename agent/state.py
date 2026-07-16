@@ -21,6 +21,31 @@ from typing import Any
 
 
 @dataclass
+class StructureRecord:
+    """One AF3 structure (one eval.csv row) with its 4 Pareto objectives."""
+    sample: str            # e.g. "seed-1_sample-0"
+    tag: str               # candidate tag that produced this
+    round_num: int
+    params: dict[str, float]
+    rank_score: float
+    crit_score: float
+    pocket_coverage: float
+    clash_low: float       # 1 - clash_atom_frac
+
+    def dominates(self, other: "StructureRecord") -> bool:
+        s = (self.rank_score, self.crit_score, self.pocket_coverage, self.clash_low)
+        o = (other.rank_score, other.crit_score, other.pocket_coverage, other.clash_low)
+        return all(a >= b for a, b in zip(s, o)) and any(a > b for a, b in zip(s, o))
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "StructureRecord":
+        return cls(**d)
+
+
+@dataclass
 class CandidateRecord:
     """One evaluated set of ForceParams and its results."""
     tag: str                        # short human-readable label, e.g. "eta25_d12"
