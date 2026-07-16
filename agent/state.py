@@ -2,13 +2,14 @@
 agent/state.py — GEPA-inspired Pareto state for structllm_v2 optimization.
 
 Tracks all evaluated ForceParams candidates across rounds, maintains a
-4-objective Pareto frontier, and supports JSON checkpointing.
+5-objective Pareto frontier, and supports JSON checkpointing.
 
-Four optimization objectives (all higher = better):
-  - rank_best:           best 0.5*iptm + 0.5*pae_score among valid structures
-  - n_valid:             number of structures passing all hard filters (0–100)
-  - crit_score_best:     best SAR critical-residue coverage score (0–1)
+Five optimization objectives (all higher = better):
+  - rank_best:            best 0.5*iptm + 0.5*pae_score among valid structures
+  - n_valid:              number of structures passing all hard filters (0–100)
+  - crit_score_best:      best SAR critical-residue coverage score (0–1)
   - pocket_coverage_best: best fraction of predicted interface in input pocket (0–1)
+  - clash_low_best:       1 - clash_atom_frac_best  (lower atom clash fraction = better)
 """
 from __future__ import annotations
 
@@ -49,10 +50,19 @@ class CandidateRecord:
     def pocket_coverage_best(self) -> float:
         return float(self.summary.get("pocket_coverage_best") or 0.0)
 
+    @property
+    def clash_low_best(self) -> float:
+        """1 - clash_atom_frac_best: higher = less atomic clash (better)."""
+        v = self.summary.get("clash_atom_frac_best")
+        if v is None:
+            return 1.0
+        return 1.0 - float(v)
+
     def dominates(self, other: "CandidateRecord") -> bool:
-        """True if self Pareto-dominates other on all 4 objectives."""
-        s = (self.rank_best,  self.n_valid,  self.crit_score_best,  self.pocket_coverage_best)
-        o = (other.rank_best, other.n_valid, other.crit_score_best, other.pocket_coverage_best)
+        """True if self Pareto-dominates other on 4 objectives (n_valid excluded — it's a hard-filter
+        count, not a trade-off objective; kept in context for LLM but not in the Pareto comparison)."""
+        s = (self.rank_best,  self.crit_score_best,  self.pocket_coverage_best,  self.clash_low_best)
+        o = (other.rank_best, other.crit_score_best, other.pocket_coverage_best, other.clash_low_best)
         return all(a >= b for a, b in zip(s, o)) and any(a > b for a, b in zip(s, o))
 
     def to_dict(self) -> dict:
@@ -102,9 +112,11 @@ class OptState:
         return idx
 
     def _recompute_pareto(self) -> None:
-        # Only agent candidates (round_num > 0) participate in the Pareto front.
+        # Only agent candidates (round_num > 0) with at least 1 valid structure participate.
+        # n_valid=0 means no structures passed hard filters — nothing meaningful to compare.
         # Baseline (round_num == 0) is stored for reference only.
-        indices = [i for i, c in enumerate(self.candidates) if c.round_num > 0]
+        indices = [i for i, c in enumerate(self.candidates)
+                   if c.round_num > 0 and c.n_valid >= 1]
         front: set[int] = set()
         for i in indices:
             dominated = False
@@ -130,13 +142,14 @@ class OptState:
     # ------------------------------------------------------------------
 
     def composite_score(self, record: CandidateRecord) -> float:
-        """Scalar tiebreaker: weighted sum of normalized objectives."""
-        n_total = max(record.n_total, 1)
+        """Scalar tiebreaker for Pareto front ordering (used only for display / parent selection).
+        n_valid is intentionally excluded — it's a hard-filter gate, not a trade-off objective.
+        """
         return (
-            0.2 * record.rank_best
-            + 0.2 * (record.n_valid / n_total)
-            + 0.2 * record.crit_score_best
-            + 0.4 * record.pocket_coverage_best
+            0.3 * record.rank_best
+            + 0.3 * record.pocket_coverage_best
+            + 0.3 * record.crit_score_best
+            + 0.1 * record.clash_low_best
         )
 
     def pareto_candidates(self) -> list[CandidateRecord]:
@@ -209,7 +222,8 @@ class OptState:
             f"rank_best={best.rank_best:.4f}  "
             f"n_valid={best.n_valid}  "
             f"crit={best.crit_score_best:.3f}  "
-            f"pocket_cov={best.pocket_coverage_best:.3f}"
+            f"pocket_cov={best.pocket_coverage_best:.3f}  "
+            f"clash_low={best.clash_low_best:.3f}"
         )
 
     def round_table(self) -> str:
@@ -217,8 +231,8 @@ class OptState:
         if not self.candidates:
             return "No candidates yet."
         lines = [
-            "| round | tag | rank_best | n_valid | crit_best | pocket_cov | composite | pareto |",
-            "|-------|-----|-----------|---------|-----------|------------|-----------|--------|",
+            "| round | tag | rank_best | n_valid | crit_best | pocket_cov | clash_low | composite | pareto |",
+            "|-------|-----|-----------|---------|-----------|------------|-----------|-----------|--------|",
         ]
         for i, c in enumerate(self.candidates):
             on_front = "✓" if i in self.pareto_front else ""
@@ -227,6 +241,7 @@ class OptState:
                 f"| {c.rank_best:.4f} | {c.n_valid} "
                 f"| {c.crit_score_best:.3f} "
                 f"| {c.pocket_coverage_best:.3f} "
+                f"| {c.clash_low_best:.3f} "
                 f"| {self.composite_score(c):.4f} | {on_front} |"
             )
         return "\n".join(lines)

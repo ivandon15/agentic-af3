@@ -97,7 +97,8 @@ def _print_round_summary(log, round_num: int, results: list[dict], state: OptSta
         log(
             f"  {c.tag:30}  "
             f"rank={c.rank_best:.4f}  n_valid={c.n_valid}  "
-            f"crit={c.crit_score_best:.3f}  pocket_cov={c.pocket_coverage_best:.3f}"
+            f"crit={c.crit_score_best:.3f}  pocket_cov={c.pocket_coverage_best:.3f}  "
+            f"clash_low={c.clash_low_best:.3f}"
         )
 
 
@@ -163,7 +164,8 @@ def generate_final_report(state: OptState, case: CaseConfig,
         + (f"params: {json.dumps(best.params, indent=2)}\n"
            f"rank_best={best.rank_best:.4f}  n_valid={best.n_valid}  "
            f"crit_best={best.crit_score_best:.3f}  "
-           f"pocket_coverage_best={best.pocket_coverage_best:.3f}\n" if best else "")
+           f"pocket_coverage_best={best.pocket_coverage_best:.3f}  "
+           f"clash_low_best={best.clash_low_best:.3f}\n" if best else "")
         + f"\n## Accumulated experience:\n{experience}\n\n"
         "Write a concise experiment report with sections:\n"
         "1. Executive Summary (3-5 sentences)\n"

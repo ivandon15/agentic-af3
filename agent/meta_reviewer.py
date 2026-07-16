@@ -153,8 +153,8 @@ def build_reflective_context(state: OptState, case: CaseConfig) -> str:
     # All history (brief, one line per candidate)
     if state.candidates:
         lines.append("## All candidates history")
-        lines.append("| round | tag | rank_best | n_valid | crit_best | pocket_cov_best | filter_counts | pareto |")
-        lines.append("|-------|-----|-----------|---------|-----------|-----------------|---------------|--------|")
+        lines.append("| round | tag | rank_best | n_valid | crit_best | pocket_cov_best | clash_low_best | filter_counts | pareto |")
+        lines.append("|-------|-----|-----------|---------|-----------|-----------------|----------------|---------------|--------|")
         for i, c in enumerate(state.candidates):
             s = c.summary
             fc = s.get("filter_counts", {})
@@ -165,6 +165,7 @@ def build_reflective_context(state: OptState, case: CaseConfig) -> str:
                 f"| {c.rank_best:.4f} | {c.n_valid} "
                 f"| {c.crit_score_best:.3f} "
                 f"| {s.get('pocket_coverage_best', '?')} "
+                f"| {c.clash_low_best:.3f} "
                 f"| {fc_str} | {on_front} |"
             )
         lines.append("")
@@ -190,7 +191,8 @@ def build_reflective_context(state: OptState, case: CaseConfig) -> str:
                          f"pocket_coverage_best={s.get('pocket_coverage_best', '?')}  "
                          f"iptm_best={s.get('iptm_best', '?')}  "
                          f"clash_atom_frac_mean={s.get('clash_atom_frac_mean', '?')}  "
-                         f"clash_atom_frac_best={s.get('clash_atom_frac_best', '?')}")
+                         f"clash_atom_frac_best={s.get('clash_atom_frac_best', '?')}  "
+                         f"clash_low_best={c.clash_low_best:.3f}")
             fc = s.get("filter_counts", {})
             if fc:
                 lines.append(f"  filter_counts: {fc}")
@@ -253,10 +255,11 @@ def build_reflective_context(state: OptState, case: CaseConfig) -> str:
 # Param validation
 # ---------------------------------------------------------------------------
 
-def _validate_params(params: dict, case: CaseConfig, tag: str) -> dict:
+def _validate_params(params: dict, case: CaseConfig, tag: str) -> tuple[dict, int]:
     """
     Clamp params to param_space bounds and enforce hard physical constraints.
-    Returns a clean dict with only ForceParams fields (ignores extra keys).
+    Returns (force_params_dict, steps) where steps is extracted from num_diffusion_steps
+    if the LLM proposed it, otherwise falls back to the case default or 200.
     """
     out: dict = {}
     for name in _FORCE_PARAM_FIELDS:
@@ -275,6 +278,23 @@ def _validate_params(params: dict, case: CaseConfig, tag: str) -> dict:
             out[name] = clamped
         else:
             out[name] = val
+
+    # Extract num_diffusion_steps separately (not a ForceParams field)
+    steps_default = 200
+    if "num_diffusion_steps" in case.param_space:
+        b = case.param_space["num_diffusion_steps"]
+        steps_default = int(b.default) if b.default is not None else 200
+    steps = steps_default
+    if "num_diffusion_steps" in params and params["num_diffusion_steps"] is not None:
+        raw_steps = int(float(params["num_diffusion_steps"]))
+        if "num_diffusion_steps" in case.param_space:
+            b = case.param_space["num_diffusion_steps"]
+            clamped_steps = max(int(b.min), min(int(b.max), raw_steps))
+            if clamped_steps != raw_steps:
+                print(f"[meta_reviewer] CLAMP {tag}.num_diffusion_steps: {raw_steps} → {clamped_steps}")
+            steps = clamped_steps
+        else:
+            steps = raw_steps
 
     # Hard constraint: wclash >= eta
     eta    = out.get("eta", 0.0) or 0.0
@@ -295,7 +315,7 @@ def _validate_params(params: dict, case: CaseConfig, tag: str) -> dict:
             print(f"[meta_reviewer] POCKET FIX {tag}: margin → -5")
             out["margin"] = -5.0
 
-    return out
+    return out, steps
 
 
 def _fallback_task(state: OptState, case: CaseConfig, round_num: int,
@@ -314,9 +334,11 @@ def _fallback_task(state: OptState, case: CaseConfig, round_num: int,
         else:
             perturbed[k] = v
     tag = f"fallback_r{round_num}"
+    validated_params, steps = _validate_params(perturbed, case, tag)
     return {
         "tag":       tag,
-        "params":    _validate_params(perturbed, case, tag),
+        "params":    validated_params,
+        "steps":     steps,
         "rationale": "all proposals failed — conservative random perturbation of best Pareto candidate",
         "type":      "exploration",
     }
@@ -416,7 +438,7 @@ def propose_tasks(
 
         # Hard param validation (clamp + pocket fix + wclash≥eta)
         for t in passing:
-            t["params"] = _validate_params(t.get("params", {}), case, t.get("tag", "?"))
+            t["params"], t["steps"] = _validate_params(t.get("params", {}), case, t.get("tag", "?"))
 
         # Guarantee at least one exploration task
         has_exp = any(t.get("type") == "exploration" for t in passing)
@@ -424,7 +446,7 @@ def propose_tasks(
             explorations = [t for t in all_tasks if t.get("type") == "exploration"]
             if explorations:
                 rescue = explorations[0]
-                rescue["params"] = _validate_params(rescue.get("params", {}), case, rescue.get("tag", "?"))
+                rescue["params"], rescue["steps"] = _validate_params(rescue.get("params", {}), case, rescue.get("tag", "?"))
                 passing.append(rescue)
                 print(f"[meta_reviewer] Forced exploration rescue: {rescue.get('tag')}")
 
@@ -437,7 +459,7 @@ def propose_tasks(
                 "case":       case,
                 "seeds":      seeds,
                 "gpu":        gpus[i % len(gpus)],
-                "steps":      200,
+                "steps":      t.get("steps", 200),
                 "output_dir": "",   # filled by orchestrator
             })
 
@@ -464,7 +486,7 @@ def propose_tasks(
     # Fallback if all attempts failed or all tasks rejected
     print(f"[meta_reviewer] WARNING: no tasks survived — using fallback task")
     fb = _fallback_task(state, case, round_num, rng)
-    fb.update({"case": case, "seeds": seeds, "gpu": gpus[0], "steps": 200, "output_dir": ""})
+    fb.update({"case": case, "seeds": seeds, "gpu": gpus[0], "steps": fb.get("steps", 200), "output_dir": ""})
     return [fb]
 
 

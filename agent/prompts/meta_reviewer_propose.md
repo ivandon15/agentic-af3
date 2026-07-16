@@ -11,7 +11,7 @@ Propose parameter sets that address the diagnosed root cause using component-gro
 rank_score      = 0.5 × pep_rec_iptm + 0.5 × pae_score   (higher = better)
 crit_score      = weighted SAR critical-residue recall     (higher = better)
 pocket_coverage = interface rec residues in input pocket / all interface rec residues  (higher = better)
-composite_score = 0.2 × rank_best + 0.2 × (n_valid/n_total) + 0.2 × crit_score_best + 0.4 × pocket_coverage_best
+composite_score = 0.3 × rank_best + 0.3 × pocket_coverage_best + 0.3 × crit_score_best + 0.1 × clash_low_best
 ```
 
 Two hard filters applied before ranking:
@@ -26,7 +26,7 @@ For surface epitopes (epi_sasa ≥ 40 Å²): approach_angle < 45° is the target
 
 ## Force parameter groups
 
-The 7 tunable ForceParams are divided into 3 physical groups:
+The 7 tunable ForceParams are divided into 3 physical groups, plus 1 diffusion parameter:
 
 **Group 1 — COM-well** (pulls peptide toward epitope):
 - `eta`: attraction strength (force cap); higher = stronger pull
@@ -42,6 +42,9 @@ The 7 tunable ForceParams are divided into 3 physical groups:
 - `rclash`: clash detection radius (Å)
 - `wclash`: repulsion weight — **MUST be ≥ eta at all times**
 - `clash_tmin`: noise level at which clash force activates; higher = activates earlier
+
+**Diffusion quality** (independent of force groups):
+- `num_diffusion_steps`: number of AF3 diffusion steps; controls how many denoising steps the diffusion model takes to generate each structure — more steps = finer-grained sampling, potentially higher quality structures, but slower; bounds defined in param_space
 
 ---
 
@@ -99,7 +102,8 @@ Output ONLY valid JSON, no prose before or after:
         "margin": 0.0,
         "rclash": 2.5,
         "wclash": 55.0,
-        "clash_tmin": 20.0
+        "clash_tmin": 20.0,
+        "num_diffusion_steps": 200
       },
       "rationale": "mechanistic reason tied to the diagnosis and Pareto context",
       "hypothesis_check": {
@@ -118,8 +122,9 @@ Output ONLY valid JSON, no prose before or after:
 }
 ```
 
-All `params` fields must use the **ForceParams field names** (eta, d_approach, d0, tmin, whs, margin, rclash, wclash, clash_tmin).
+All `params` fields must use the **ForceParams field names** (eta, d_approach, d0, tmin, whs, margin, rclash, wclash, clash_tmin) plus the optional `num_diffusion_steps`.
 `d0` may be `null` (runtime auto: rg/2).
+`num_diffusion_steps` may be omitted — defaults to the case param_space default (usually 200).
 
 ---
 
