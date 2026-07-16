@@ -22,6 +22,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+import pandas as pd
+
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -103,6 +105,25 @@ def run_task(task: dict) -> dict:
 
     elapsed = round((datetime.now() - t0).total_seconds(), 1)
 
+    # Build StructureRecord list from valid structures (in-memory only — not serialised)
+    from agent.state import StructureRecord
+    valid_rows = df[df["filter_pass"] == True].copy() if "filter_pass" in df.columns else pd.DataFrame()
+    structure_records = []
+    for _, row in valid_rows.iterrows():
+        clash_v = row.get("clash_atom_frac", 0.0)
+        if pd.isna(clash_v):
+            clash_v = 0.0
+        structure_records.append(StructureRecord(
+            sample=str(row.get("sample", "")),
+            tag=tag,
+            round_num=0,          # stamped with correct round_num by orchestrator
+            params=params_d,
+            rank_score=float(row.get("rank_score") or 0.0),
+            crit_score=float(row.get("crit_score") or 0.0),
+            pocket_coverage=float(row.get("pocket_coverage") or 0.0),
+            clash_low=1.0 - float(clash_v),
+        ))
+
     result = {
         "tag":        tag,
         "params":     params_d,
@@ -111,12 +132,15 @@ def run_task(task: dict) -> dict:
         "elapsed":    elapsed,
         "rc":         rc,
     }
+    # in-memory only — StructureRecord objects are not JSON-serialisable
+    result["structures"] = structure_records
 
-    # Persist artefacts
+    # Persist artefacts (JSON-safe copy only — exclude structures)
     output_dir.mkdir(parents=True, exist_ok=True)
     df.to_csv(output_dir / "eval.csv", index=False)
+    json_safe = {k: v for k, v in result.items() if k != "structures"}
     (output_dir / "result.json").write_text(
-        json.dumps(result, indent=2, default=str)
+        json.dumps(json_safe, indent=2, default=str)
     )
 
     print(
