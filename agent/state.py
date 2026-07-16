@@ -169,6 +169,7 @@ class OptState:
     # ------------------------------------------------------------------
 
     def add_structures(self, records: list[StructureRecord]) -> None:
+        # Always use this method — direct .append() on self.structures bypasses cache invalidation.
         self.structures.extend(records)
         self._structure_hv_cache = None
 
@@ -184,6 +185,7 @@ class OptState:
         return front
 
     def structure_hypervolume(self, ref: tuple = (0.0, 0.0, 0.0, 0.0)) -> float:
+        assert ref == (0.0, 0.0, 0.0, 0.0), "ref must be the default (0,0,0,0) — cache assumes fixed ref"
         if self._structure_hv_cache is not None:
             return self._structure_hv_cache
         front = self.structure_pareto_front()
@@ -197,6 +199,9 @@ class OptState:
         if len(pts) == 0:
             self._structure_hv_cache = 0.0
             return 0.0
+        # Bounding box is the front's own max — HV is relative to the front shape,
+        # not a fixed unit hypercube. This makes it a diversity/spread metric rather
+        # than an absolute volume. Consistent across calls as long as ref is fixed.
         hi = pts.max(axis=0)
         rng = np.random.default_rng(42)
         samples = rng.uniform(np.zeros(4), hi, size=(40_000, 4))
