@@ -201,6 +201,8 @@ def run(
     dry_run: bool = False,
     skip_baseline: bool = False,
     resume: bool = False,
+    n_optimization: int = 4,
+    n_exploration: int = 1,
 ) -> OptState:
     runs_dir.mkdir(parents=True, exist_ok=True)
     log = _Logger(runs_dir / "orchestrator.log")
@@ -210,7 +212,8 @@ def run(
     log(f"[orchestrator] structllm_v2 GEPA optimization")
     log(f"[orchestrator] case={case.case_id}  rounds={n_rounds}")
     log(f"[orchestrator] agent_seeds={len(agent_seeds)}×{agent_samples}  vanilla_seeds={len(vanilla_seeds)}×{vanilla_samples}")
-    log(f"[orchestrator] gpus={gpus}  steps={steps}  dry_run={dry_run}")
+    log(f"[orchestrator] gpus={gpus}  steps={steps}  dry_run={dry_run}  "
+        f"n_optimization={n_optimization}  n_exploration={n_exploration}")
     log(f"{'='*60}\n")
 
     # Load or init state
@@ -254,6 +257,8 @@ def run(
             gpus=gpus,
             usage=usage,
             runs_dir=runs_dir,
+            n_optimization=n_optimization,
+            n_exploration=n_exploration,
         )
         _assign_output_dirs(tasks, runs_dir, round_num)
         for t in tasks:
@@ -357,6 +362,10 @@ if __name__ == "__main__":
                         help="Output directory (default: runs/<case_id>)")
     parser.add_argument("--steps",          type=int,  default=200,
                         help="num_diffusion_steps for AF3")
+    parser.add_argument("--n-optimization", type=int,  default=4,
+                        help="Number of exploitation (optimization) tasks per round (default 4)")
+    parser.add_argument("--n-exploration",  type=int,  default=1,
+                        help="Number of exploration tasks per round (default 1)")
     parser.add_argument("--agent-samples",  type=int,  default=1,
                         help="num_diffusion_samples per seed for agent optimization tasks (default 1)")
     parser.add_argument("--vanilla-samples", type=int, default=5,
@@ -393,6 +402,8 @@ if __name__ == "__main__":
         dry_run=args.dry_run,
         skip_baseline=args.skip_baseline,
         resume=args.resume,
+        n_optimization=args.n_optimization,
+        n_exploration=args.n_exploration,
     )
 
     print(f"\nDone. Final state:\n{final_state.round_table()}")
