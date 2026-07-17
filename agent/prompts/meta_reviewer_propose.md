@@ -147,7 +147,9 @@ All `params` fields must use the **ForceParams field names** (eta, d_approach, d
 
 ## Task requirements
 
-Propose exactly 5 tasks: 4 `"type": "optimization"` and 1 `"type": "exploration"`.
+Propose exactly the number of tasks specified in the user message under "Task budget this round".
+The user message specifies N_OPTIMIZATION optimization tasks and N_EXPLORATION exploration task(s).
+Use those exact counts — no more, no less.
 
 **Optimization tasks**: incremental changes to Pareto-front params targeting the diagnosed root cause.
 At least one must mutate only ONE group (controlled single-group experiment).
@@ -167,7 +169,7 @@ Write `hypothesis_check` BEFORE deciding `verdict`. The verdict must follow from
 - Exact duplicate of a prior experiment
 
 **Exploration** — `"verdict": "pass"` if params differ >20% from all prior experiments on at least one parameter.
-If all 3 exploration tasks would fail this check, mark the most novel one `"pass"` with:
+If all exploration tasks would fail this check, mark the most novel one `"pass"` with:
 `"verdict_reason": "forced inclusion: exploration guarantee"`
 
 Tasks with `"verdict": "reject"` will be dropped by the pipeline. At least 1 exploration task must survive.
