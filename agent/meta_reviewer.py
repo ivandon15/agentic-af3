@@ -393,6 +393,8 @@ def propose_tasks(
     gpus: list[int],
     usage: TokenUsage | None = None,
     runs_dir: Path | None = None,
+    n_optimization: int = 4,
+    n_exploration: int = 1,
 ) -> list[dict]:
     """
     Two-call LLM pipeline. Returns list of task dicts ready for sub_agent.run_task().
@@ -413,6 +415,8 @@ def propose_tasks(
         f"## Round {round_num} — {datetime.now().strftime('%Y-%m-%d %H:%M')}\n\n"
         f"Each task will run {len(seeds)} seeds × {case.n_samples_per_seed} samples = "
         f"{len(seeds) * case.n_samples_per_seed} structures.\n\n"
+        f"Task budget this round: {n_optimization} optimization tasks + "
+        f"{n_exploration} exploration task(s) = {n_optimization + n_exploration} total.\n\n"
         + context
     )
 
