@@ -19,6 +19,12 @@ The script will regenerate, rather than copy, the story metrics and figures,
 the four-objective hypervolume visualization, Pareto analysis, and updated
 three-method comparisons.
 
+The reference directory's `agent_analysis_clean.png` and
+`agent_analysis_clean.pdf` are legacy orphan artifacts: neither the reference
+master script nor any repository generator produces them. They are therefore
+excluded rather than copied, so every result in the new directory remains
+reproducible from the current source run.
+
 ## Data flow
 
 1. Read five-round candidate outputs from
@@ -39,12 +45,20 @@ artifacts or unreadable result tables as failure.
 
 Confirm that:
 
-- the output directory exists and contains the same artifact categories as the
-  reference directory;
 - `candidate_metrics.csv`, `sample_metrics.csv`,
   `case_story_summary.csv`, and `dockq_results.csv` are readable and nonempty;
 - every source-run case is represented in the generated case summary unless
   the analysis reports an explicit exclusion;
 - generated scripts reference `natural_ala_db_v2_260717_v2`, not the older
   `260715` run;
-- all expected primary figures and Pareto/three-method outputs exist.
+- the primary story outputs exist:
+  `natural_ala_db_story.{pdf,png,svg}`,
+  `per_case_delta_story.{pdf,png}`, and
+  `per_case_hv_bg_dockq_v2.png`;
+- the Pareto outputs exist:
+  `pareto_analysis/{correlation_heatmap,hypervolume_per_round,pairwise_scatter,pareto_coverage_rank_pocket}.png`
+  and `pareto_analysis/summary.csv`;
+- the three-method outputs exist:
+  `three_method_updated/three_method_natural_ala_linear_cyclic_split.{pdf,png}`
+  and
+  `three_method_updated/three_method_natural_ala_rmsd_supplement.{pdf,png}`.
