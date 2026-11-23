@@ -18,6 +18,7 @@ pure wrapper that calls run_guided_af3() then eval_ensemble()/summarize().
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -83,6 +84,7 @@ def run_task(task: dict) -> dict:
     gpu        = task.get("gpu", 1)
     steps      = task.get("steps", 200)
     samples    = task.get("samples", 5)
+    normal_mode = task.get("normal_mode", "pca")
 
     print(f"\n[sub_agent] ── Task: {tag} ──")
     print(f"[sub_agent] params: {json.dumps(params_d, indent=2)}")
@@ -92,16 +94,25 @@ def run_task(task: dict) -> dict:
 
     # Step 1: build ForceParams and run AF3
     params = ForceParams(**_normalize_params(params_d))
-    out_dir, rc = run_guided_af3(case, params, seeds, output_dir,
-                                 num_diffusion_steps=steps,
-                                 num_diffusion_samples=samples,
-                                 gpu=gpu)
+    predictor = run_guided_af3
+    if os.environ.get("AGENT_STRICT_AF3") == "1":
+        from agent.prediction_integrity import run_complete_af3
+        predictor = run_complete_af3
+    out_dir, rc = predictor(
+        case, params, seeds, output_dir,
+        num_diffusion_steps=steps,
+        num_diffusion_samples=samples,
+        gpu=gpu,
+        normal_mode=normal_mode,
+    )
     if rc != 0:
         print(f"[sub_agent] WARNING: AF3 returned exit code {rc}")
 
     # Step 2: evaluate the ensemble
-    df = eval_ensemble(out_dir, case)
-    stats = summarize(df)
+    df = eval_ensemble(out_dir, case, normal_mode=normal_mode)
+    if os.environ.get("AGENT_STRICT_AF3") == "1" and len(df) != len(seeds) * samples:
+        raise RuntimeError(f"Incomplete AF3 evaluation for {tag}: {len(df)} rows")
+    stats = summarize(df, use_crit_score=bool(case.sar_weights))
 
     elapsed = round((datetime.now() - t0).total_seconds(), 1)
 
@@ -120,7 +131,7 @@ def run_task(task: dict) -> dict:
             params=params_d,
             rank_score=0.0 if pd.isna(row.get("rank_score")) else float(row.get("rank_score")),
             crit_score=0.0 if pd.isna(row.get("crit_score")) else float(row.get("crit_score")),
-            pocket_coverage=0.0 if pd.isna(row.get("pocket_coverage")) else float(row.get("pocket_coverage")),
+            epitope_recall=0.0 if pd.isna(row.get("epitope_recall")) else float(row.get("epitope_recall")),
             clash_low=1.0 - float(clash_v),
         ))
 
@@ -131,6 +142,7 @@ def run_task(task: dict) -> dict:
         "output_dir": str(out_dir),
         "elapsed":    elapsed,
         "rc":         rc,
+        "normal_mode": normal_mode,
     }
     # in-memory only — StructureRecord objects are not JSON-serialisable
     result["structures"] = structure_records
@@ -145,8 +157,9 @@ def run_task(task: dict) -> dict:
 
     print(
         f"[sub_agent] done  n_valid={stats.get('n_valid')}/{stats.get('n_total')}  "
-        f"rank_best={stats.get('rank_best')}  "
-        f"crit_best={stats.get('crit_score_best')}  "
+        f"representative={stats.get('representative_sample')}  "
+        f"rank={stats.get('representative_rank_score')}  "
+        f"crit={stats.get('representative_crit_score')}  "
         f"elapsed={elapsed}s"
     )
     return result

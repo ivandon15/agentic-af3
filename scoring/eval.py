@@ -18,11 +18,12 @@ import numpy as np
 import pandas as pd
 
 from cases.schema import CaseConfig
+from af3_epitope.params import validate_normal_mode
 from scoring.metrics import (
     compute_approach_geometry,
     compute_clash,
     compute_com_dist,
-    compute_pocket_coverage,
+    compute_epitope_recall,
     compute_rg,
     compute_sar_contacts,
     read_af3_conf,
@@ -34,6 +35,7 @@ from scoring.score_fn import (
     filter_structure,
     pae_to_score,
     rank_score,
+    structure_selection_score,
 )
 
 
@@ -44,6 +46,7 @@ def _asym_to_chain(asym_id: int) -> str:
 def eval_ensemble(
     output_dir: str | Path,
     case: CaseConfig,
+    normal_mode: str = "pca",
 ) -> pd.DataFrame:
     """Evaluate all model.cif files under output_dir.
 
@@ -57,7 +60,7 @@ def eval_ensemble(
         com_dist        — peptide COM to epitope COM distance (Å, diagnostic only)
         rg_pep          — peptide radius of gyration (Å, diagnostic only)
         crit_score      — weighted critical-residue recall (with penalty)
-        pocket_coverage — fraction of predicted interface residues in input pocket
+        epitope_recall  — fraction of input epitope residues contacted
         pae_min_pep_rec — minimum chain-pair PAE between peptide and receptor
         pep_rec_iptm    — mean chain-pair iPTM between peptide and receptor
         pae_score       — 1 / (1 + pae_min / 5.0)
@@ -66,7 +69,13 @@ def eval_ensemble(
         filter_reason   — "" | "clash" | "must_contact" | "must_not_contact"
     """
     output_dir = Path(output_dir)
+    validate_normal_mode(normal_mode)
     cifs = sorted(glob.glob(str(output_dir / "**/seed-*_sample-*/model.cif"), recursive=True))
+    if not cifs:
+        # AF3 v3.0.3 prefixes per-sample artefacts with the fold/sample name.
+        cifs = sorted(glob.glob(
+            str(output_dir / "**/seed-*_sample-*/*_model.cif"), recursive=True
+        ))
     if not cifs:
         cifs = sorted(glob.glob(str(output_dir / "*/seed-*_sample-*/model.cif")))
 
@@ -108,7 +117,7 @@ def eval_ensemble(
             crit_threshold=2.3,
             lam=sc.crit_lambda,
         )
-        pocket_coverage = compute_pocket_coverage(
+        epitope_recall = compute_epitope_recall(
             cif,
             pep_chain=pep_chain,
             rec_chains=rec_chains,
@@ -127,7 +136,10 @@ def eval_ensemble(
         sar_pae = read_sar_weighted_pae(
             sample_dir, pep_chain, rec_chains, case.sar_weights
         )
-        pae_sc = pae_to_score(sar_pae) if not math.isnan(sar_pae) else float("nan")
+        # GT-epitope-only cases intentionally have no peptide SAR weights.
+        # In that case use the peptide-receptor chain-pair PAE for ranking.
+        ranking_pae = sar_pae if not math.isnan(sar_pae) else pae_min
+        pae_sc = pae_to_score(ranking_pae) if not math.isnan(ranking_pae) else float("nan")
 
         passed, reason = filter_structure(
             clash_frac=clash_frac,
@@ -135,8 +147,8 @@ def eval_ensemble(
             must_contact=sc.must_contact,
             must_not_contact=sc.must_not_contact,
             max_clash_frac=sc.max_clash_frac,
-            pocket_coverage=pocket_coverage,
-            min_epi_recall=sc.min_epi_recall,
+            epitope_recall=epitope_recall,
+            min_epitope_recall=sc.min_epitope_recall,
         )
 
         r_score = (
@@ -145,8 +157,9 @@ def eval_ensemble(
             else float("nan")
         )
 
-        rows.append({
+        row = {
             "sample":                     label,
+            "force_normal_mode":          normal_mode,
             "n_clash_res":                nclash,
             "n_pep_res":                  n_pep_res,
             "clash_frac":                 round(clash_frac, 3),
@@ -155,8 +168,10 @@ def eval_ensemble(
             "rg_pep":                     rg_pep,
             "approach_angle_deg":         approach_angle,
             "signed_depth_ang":           signed_depth,
+            "approach_angle_local_deg":   approach_geo["approach_angle_local_deg"],
+            "signed_depth_local_ang":     approach_geo["signed_depth_local_ang"],
             "crit_score":                 crit_score,
-            "pocket_coverage":            pocket_coverage,
+            "epitope_recall":             epitope_recall,
             "pae_min_pep_rec":            pae_min,
             "pep_rec_iptm":               iptm,
             "sar_pae":                    sar_pae,
@@ -164,21 +179,51 @@ def eval_ensemble(
             "rank_score":                 r_score,
             "filter_pass":                passed,
             "filter_reason":              reason,
-        })
+        }
+        # Local-density runs intentionally do not persist PCA diagnostics. The
+        # runtime normal is recorded by ``force_normal_mode`` instead.
+        if normal_mode == "pca":
+            row.update({
+                "approach_angle_pca_deg": approach_geo["approach_angle_pca_deg"],
+                "signed_depth_pca_ang": approach_geo["signed_depth_pca_ang"],
+                "pca_local_normal_angle_deg": approach_geo["pca_local_normal_angle_deg"],
+                "pca_local_side_disagreement": approach_geo["pca_local_side_disagreement"],
+            })
+        rows.append(row)
 
     return pd.DataFrame(rows)
 
 
-def summarize(df: pd.DataFrame) -> dict:
+def summarize(df: pd.DataFrame, use_crit_score: bool = False) -> dict:
     """Aggregate eval_ensemble output into a stats dict.
 
     All statistics are computed over filter_pass=True structures only.
     """
+    normal_mode = (
+        str(df["force_normal_mode"].iloc[0])
+        if not df.empty and "force_normal_mode" in df.columns
+        else "pca"
+    )
     if df.empty:
         return {"n_total": 0, "n_valid": 0, "filter_counts": {}, "best": None}
 
     valid = df[df["filter_pass"]].dropna(subset=["rank_score"]).copy()
-    valid = valid.sort_values(["crit_score", "rank_score"], ascending=[False, False])
+    if not valid.empty:
+        valid["clash_low"] = 1.0 - valid["clash_atom_frac"].fillna(1.0)
+        valid["selection_score"] = valid.apply(
+            lambda row: structure_selection_score(
+                rank=float(row["rank_score"]),
+                epitope_recall=float(row["epitope_recall"]),
+                clash_low=float(row["clash_low"]),
+                crit_score=float(row["crit_score"]),
+                use_crit_score=use_crit_score,
+            ),
+            axis=1,
+        )
+        valid = valid.sort_values(
+            ["selection_score", "rank_score", "epitope_recall", "clash_low", "sample"],
+            ascending=[False, False, False, False, True],
+        )
     filter_counts = (
         df[~df["filter_pass"]]["filter_reason"].value_counts().to_dict()
     )
@@ -207,19 +252,27 @@ def summarize(df: pd.DataFrame) -> dict:
             "com_dist_best":       _r0(df["com_dist"].min(), 2),
             "crit_score_mean":     _r0(df["crit_score"].mean(), 3),
             "crit_score_best":     _r0(df["crit_score"].max(), 3),
-            "pocket_coverage_mean": _r0(df["pocket_coverage"].mean(), 3),
-            "pocket_coverage_best": _r0(df["pocket_coverage"].max(), 3),
+            "epitope_recall_mean": _r0(df["epitope_recall"].mean(), 3),
+            "epitope_recall_best": _r0(df["epitope_recall"].max(), 3),
         }
 
-    best = valid.iloc[0]  # already sorted by crit_score → rank_score
+    representative = valid.iloc[0]
 
     def _r(x, n=4):
         return round(float(x), n)
 
-    return {
+    summary = {
         "n_total":          len(df),
         "n_valid":          len(valid),
+        "force_normal_mode": normal_mode,
         "filter_counts":    filter_counts,
+        # One coherent, real structure used for candidate-level optimization.
+        "representative_sample": str(representative["sample"]),
+        "representative_selection_score": float(representative["selection_score"]),
+        "representative_rank_score": float(representative["rank_score"]),
+        "representative_crit_score": float(representative["crit_score"]),
+        "representative_epitope_recall": float(representative["epitope_recall"]),
+        "representative_clash_low": float(representative["clash_low"]),
         # Ranking signal
         "rank_mean":        _r(valid["rank_score"].mean()),
         "rank_best":        _r(valid["rank_score"].max()),
@@ -238,9 +291,9 @@ def summarize(df: pd.DataFrame) -> dict:
         # SAR
         "crit_score_mean":  _r(valid["crit_score"].mean(), 3),
         "crit_score_best":  _r(valid["crit_score"].max(), 3),
-        # Pocket coverage
-        "pocket_coverage_mean": _r(valid["pocket_coverage"].mean(), 3),
-        "pocket_coverage_best": _r(valid["pocket_coverage"].max(), 3),
+        # Epitope recall
+        "epitope_recall_mean": _r(valid["epitope_recall"].mean(), 3),
+        "epitope_recall_best": _r(valid["epitope_recall"].max(), 3),
         # AF3 confidence
         "iptm_mean":        _r(valid["pep_rec_iptm"].mean(), 3),
         "iptm_best":        _r(valid["pep_rec_iptm"].max(), 3),
@@ -249,22 +302,33 @@ def summarize(df: pd.DataFrame) -> dict:
         "sar_pae_mean":     _r(valid["sar_pae"].mean(), 3),
         "sar_pae_best":     _r(valid["sar_pae"].min(), 3),
         # Best structure
-        "best_sample":      best["sample"],
-        "best_rank_score":  _r(best["rank_score"]),
-        "best_clash_frac":       _r(best["clash_frac"], 3),
-        "best_clash_atom_frac":  _r(best["clash_atom_frac"], 3),
-        "best_com_dist":    _r(best["com_dist"], 2),
-        "best_approach_angle": _r(best["approach_angle_deg"], 1),
-        "best_signed_depth":   _r(best["signed_depth_ang"], 2),
-        "best_rg":          _r(best["rg_pep"], 2),
-        "best_crit_score":  _r(best["crit_score"], 3),
-        "best_pocket_coverage": _r(best["pocket_coverage"], 3),
-        "best_iptm":        _r(best["pep_rec_iptm"], 3),
-        "best_pae_min":     _r(best["pae_min_pep_rec"], 3),
-        "best_sar_pae":     _r(best["sar_pae"], 3),
-        # Top 5 by crit_score → rank_score
+        "best_sample":      representative["sample"],
+        "best_rank_score":  _r(representative["rank_score"]),
+        "best_clash_frac":       _r(representative["clash_frac"], 3),
+        "best_clash_atom_frac":  _r(representative["clash_atom_frac"], 3),
+        "best_com_dist":    _r(representative["com_dist"], 2),
+        "best_approach_angle": _r(representative["approach_angle_deg"], 1),
+        "best_signed_depth":   _r(representative["signed_depth_ang"], 2),
+        "best_rg":          _r(representative["rg_pep"], 2),
+        "best_crit_score":  _r(representative["crit_score"], 3),
+        "best_epitope_recall": _r(representative["epitope_recall"], 3),
+        "best_iptm":        _r(representative["pep_rec_iptm"], 3),
+        "best_pae_min":     _r(representative["pae_min_pep_rec"], 3),
+        "best_sar_pae":     _r(representative["sar_pae"], 3),
+        # Top 5 by the same real-structure selection rule.
         "top5": valid.head(5)[
-            ["sample", "rank_score", "clash_frac", "clash_atom_frac", "com_dist",
-             "rg_pep", "crit_score", "pocket_coverage", "pep_rec_iptm", "sar_pae", "pae_score"]
+            ["sample", "selection_score", "rank_score", "clash_frac", "clash_atom_frac", "com_dist",
+             "rg_pep", "crit_score", "epitope_recall", "pep_rec_iptm", "sar_pae", "pae_score"]
         ].to_dict("records"),
     }
+    if normal_mode == "pca":
+        summary.update({
+            "best_pca_signed_depth": _r(representative["signed_depth_pca_ang"], 2),
+            "best_local_signed_depth": _r(representative["signed_depth_local_ang"], 2),
+            "best_local_approach_angle": _r(representative["approach_angle_local_deg"], 1),
+            "best_pca_local_normal_angle": _r(representative["pca_local_normal_angle_deg"], 1),
+            "best_pca_local_side_disagreement": bool(
+                representative["pca_local_side_disagreement"]
+            ),
+        })
+    return summary

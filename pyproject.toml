@@ -8,4 +8,20 @@ dependencies = [
     "numpy>=1.26",
     "pandas>=2.1",
     "gemmi>=0.6",
+    "biopython>=1.83",
+    "python-dotenv>=1.0",
 ]
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["config"]
+
+[tool.setuptools.packages.find]
+include = ["af3_epitope", "agent", "cases", "scoring"]
+namespaces = false
+
+[tool.setuptools.package-data]
+agent = ["prompts/*.md"]

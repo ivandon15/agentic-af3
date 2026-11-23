@@ -7,19 +7,15 @@ Write plain prose with markdown headings, using specific numbers from the data p
 
 ## Scoring system reminder
 
-```
-rank_score      = 0.5 × pep_rec_iptm + 0.5 × pae_score
-crit_score      = weighted SAR critical-residue recall (with penalty for low-weight contacts)
-pocket_coverage = interface rec residues in input pocket / all interface rec residues
-composite_score = 0.2 × rank_best + 0.2 × (n_valid/n_total) + 0.2 × crit_score_best + 0.4 × pocket_coverage_best
-```
+The authoritative objective profile prepended to this prompt defines the active
+objectives and parent-selection tiebreaker for this case.
 
 Two hard filters (applied before ranking):
 1. Clash filter: clash_frac ≤ max_clash_frac (fraction of peptide residues clashing)
 2. Critical SAR recall filter: must_contact residues must be contacted
 
 Note: COM distance is reported as a diagnostic metric but is NOT a filter.
-pocket_coverage measures what fraction of the predicted interface overlaps the input pocket residues.
+`epitope_recall` measures what fraction of the input epitope residues are contacted by the peptide.
 For surface epitopes (epi_sasa ≥ 40 Å²): approach_angle < 45° is the target orientation.
 For pocket binders (epi_sasa < 40 Å²): approach_angle and signed_depth are not shown.
 
@@ -46,33 +42,39 @@ For the most recent round(s), state:
 - n_valid / n_total (what fraction of structures passed all filters)
 - Which filter rejected the most structures: "clash" or "must_contact"?
 - Is this consistent across Pareto-front candidates or variable?
-- What is pocket_coverage_best? Is the peptide landing in the right region of the receptor?
+- What is the representative structure's epitope_recall? Is it contacting enough of the input epitope?
 
 ### 2. Score Decomposition
-For the Pareto-front candidates, state rank_best, crit_score_best, and n_valid.
-Which objective is the primary bottleneck: rank_score, crit_score, or n_valid?
+For the Pareto-front candidates, state the active objective values and n_valid.
+Which active objective is the primary bottleneck? Discuss `crit_score` only when enabled.
 
 ### 3. Root Cause
 What is the primary bottleneck? Cite specific metric values and round numbers.
+Give a structural-biology hypothesis for the observed pose or failure, then connect
+it to the relevant force equation and its activation condition. Do not replace the
+structural explanation with parameter-only reasoning.
 Choose from these patterns (or reason from data if none fits):
-- n_valid=0 → forces misaligned (wrong d_approach? too-strong whs? weak rclash?)
+- n_valid=0 -> inspect the dominant filter and geometry before assigning a force cause
 - rank_score plateau → AF3 confidence not improving despite valid structures (possible high-UAA case)
-- crit_score low → peptide geometrically close to epitope but contacting wrong residues
-- pocket_coverage low → peptide interface does not overlap input pocket residues
-- clash_frac high → anti-clash force activating too late (clash_tmin too low or wclash too weak)
+- crit_score low (when enabled) -> peptide is missing SAR-critical contacts
+- epitope_recall low -> too few input epitope residues are contacted
+- clash_frac high -> test structural over-pull, clash timing/radius, possible cap
+  saturation, and rigid-body force cancellation as competing explanations
 - For surface binders: approach_angle > 45° → peptide approaching from wrong direction
 
 ### 4. Force Component Lever
-The 7 ForceParams are grouped into 3 physical components:
+The 9 ForceParams are grouped into 3 physical components:
 - **COM-well group**: {eta, d_approach, d0, tmin} — controls attraction toward epitope
-- **Half-space group**: {whs, margin} — controls approach direction (disabled in pocket mode)
+- **Half-space group**: {whs, margin} — controls approach direction; low weights are one pocket-like hypothesis to test
 - **Anti-clash group**: {rclash, wclash, clash_tmin} — controls receptor penetration
 
-Given the diagnosed root cause, which group has the highest leverage?
-State: group name, which specific parameter(s), direction, approximate magnitude, and mechanistic chain.
+Given the diagnosed root cause, which group has the highest leverage? State the
+group, the equation term involved, whether its activation condition is supported
+by the available evidence, and the expected geometric response. If activation or
+cap status cannot be observed, state that uncertainty rather than assuming it.
 
 ### 5. History Check
 Which past round attempted the most similar intervention?
 What was the outcome? What should NOT be repeated next round, and why?
-If this is a pocket binder (epi_sasa < 40 Å²), note that whs and d_approach should remain near 0.
-If this is a high-UAA case (uaa_fraction > 0.5), note that iptm/pae signals are weak and crit_score is more reliable.
+If this is a pocket-like case (epi_sasa < 40 Å²), treat low whs and d_approach as a prior and assess whether the observed structures support or contradict it.
+If this is a high-UAA case (uaa_fraction > 0.5), note that iptm/pae signals are weak; prefer `crit_score` only when it is enabled.

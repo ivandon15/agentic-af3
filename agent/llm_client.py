@@ -60,12 +60,16 @@ class TokenUsage:
 # won't accidentally activate OpenAI mode when .env only sets ANTHROPIC_*).
 _ENV_KEYS_TO_CLEAR = [
     "ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL", "ANTHROPIC_USER_AGENT",
-    "OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_USE_RESPONSES_API",
-    "AGENT_MODEL", "AGENT_MAX_TOKENS", "AGENT_DIAG_MAX_TOKENS", "AGENT_EXP_MAX_TOKENS",
+    "OPENAI_API_KEY", "OPENAI_BASE_URL", "OPENAI_REASONING_EFFORT",
+    "OPENAI_USE_RESPONSES_API",
+    "AGENT_MODEL", "AGENT_MAX_TOKENS", "AGENT_DIAG_MAX_TOKENS",
+    "AGENT_COLD_MAX_TOKENS", "AGENT_EXP_MAX_TOKENS", "AGENT_REPORT_MAX_TOKENS",
 ]
 try:
     from dotenv import load_dotenv as _load_dotenv
-    _env_path = Path(__file__).parent.parent / ".env"
+    _env_path = Path(os.getenv(
+        "AGENT_ENV_FILE", Path(__file__).parent.parent / ".env"
+    ))
     if _env_path.exists():
         for _k in _ENV_KEYS_TO_CLEAR:
             os.environ.pop(_k, None)
@@ -80,7 +84,23 @@ except ImportError:
 
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
-def _with_retry(fn, max_retries: int = 5, base_delay: float = 2.0):
+
+class EmptyLLMResponseError(RuntimeError):
+    """An OpenAI-compatible endpoint returned no usable completion choice."""
+
+
+def _with_retry(
+    fn,
+    max_retries: int = 10,
+    base_delay: float = 2.0,
+    max_delay: float = 60.0,
+):
+    """Retry transient provider failures with bounded exponential backoff.
+
+    ``max_retries`` counts retries after the initial request. The bounded delay
+    gives rate-limited proxy endpoints time to recover without turning one
+    failed request into an hours-long sleep.
+    """
     delay = base_delay
     for attempt in range(max_retries + 1):
         try:
@@ -91,12 +111,13 @@ def _with_retry(fn, max_retries: int = 5, base_delay: float = 2.0):
                 type(e).__name__ in {
                     "RateLimitError", "APITimeoutError",
                     "APIConnectionError", "InternalServerError",
+                    "EmptyLLMResponseError",
                 }
                 or status in _RETRYABLE_STATUS
             )
             if not is_retryable or attempt == max_retries:
                 raise
-            wait = delay * (2 ** attempt)
+            wait = min(delay * (2 ** attempt), max_delay)
             logger.warning(
                 "API error (%s), retrying in %.1fs (attempt %d/%d)...",
                 type(e).__name__, wait, attempt + 1, max_retries,
@@ -175,7 +196,7 @@ def run_loop(
     conversation_log: list | None = None,
 ) -> str:
     if max_tokens <= 0:
-        max_tokens = int(os.getenv("AGENT_MAX_TOKENS", "8192"))
+        max_tokens = int(os.getenv("AGENT_MAX_TOKENS", "32768"))
     if _responses_mode():
         return _run_responses(client, model, system, tools, messages, on_tool_call,
                               max_tokens, usage, conversation_log)
@@ -394,6 +415,9 @@ def _run_responses(client, model, system, tools, messages, on_tool_call, max_tok
             kwargs["tools"] = resp_tools
         else:
             kwargs["tool_choice"] = "none"
+        reasoning_effort = os.getenv("OPENAI_REASONING_EFFORT")
+        if reasoning_effort:
+            kwargs["reasoning"] = {"effort": reasoning_effort}
 
         resp = _with_retry(lambda: client.responses.create(**kwargs))
 
@@ -471,8 +495,24 @@ def _run_openai(client, model, system, tools, messages, on_tool_call, max_tokens
         if oa_tools:
             kwargs["tools"] = oa_tools
             kwargs["tool_choice"] = "auto"
+        reasoning_effort = os.getenv("OPENAI_REASONING_EFFORT")
+        if reasoning_effort:
+            kwargs["reasoning_effort"] = reasoning_effort
 
-        resp = _with_retry(lambda: client.chat.completions.create(**kwargs))
+        def _create_completion():
+            response = client.chat.completions.create(**kwargs)
+            choices = getattr(response, "choices", None)
+            if not choices:
+                raise EmptyLLMResponseError(
+                    "OpenAI-compatible endpoint returned no completion choices"
+                )
+            if getattr(choices[0], "message", None) is None:
+                raise EmptyLLMResponseError(
+                    "OpenAI-compatible endpoint returned a choice without a message"
+                )
+            return response
+
+        resp = _with_retry(_create_completion)
         choice = resp.choices[0]
         msg = choice.message
 

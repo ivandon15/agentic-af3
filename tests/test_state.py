@@ -1,10 +1,10 @@
 # tests/test_state.py
 from agent.state import StructureRecord, OptState, CandidateRecord
 
-def _s(tag, rnd, rank, crit, pocket, clash_low=0.98):
+def _s(tag, rnd, rank, crit, recall, clash_low=0.98):
     return StructureRecord(sample="seed-1_sample-0", tag=tag, round_num=rnd,
                            params={"eta": 25.0}, rank_score=rank, crit_score=crit,
-                           pocket_coverage=pocket, clash_low=clash_low)
+                           epitope_recall=recall, clash_low=clash_low)
 
 def test_structure_dominates():
     assert _s("a",1,0.8,0.9,0.7).dominates(_s("b",1,0.6,0.7,0.5))
@@ -20,10 +20,14 @@ def test_structure_no_domination_when_equal():
     assert not a.dominates(a)
 
 
-def _c(tag, rnd, rank, crit, pocket):
+def _c(tag, rnd, rank, crit, recall):
     return CandidateRecord(tag=tag, params={"eta":25.0},
-        summary={"rank_best":rank,"n_valid":2,"crit_score_best":crit,
-                 "pocket_coverage_best":pocket,"clash_atom_frac_best":0.01,"n_total":2},
+        summary={"representative_sample":"seed-1_sample-0",
+                 "representative_selection_score":0.5,
+                 "representative_rank_score":rank,"n_valid":2,
+                 "representative_crit_score":crit,
+                 "representative_epitope_recall":recall,
+                 "representative_clash_low":0.99,"n_total":2},
         round_num=rnd, output_dir="/tmp/test")
 
 def test_structure_pool_accumulates():
@@ -69,3 +73,37 @@ def test_json_roundtrip_preserves_structures():
     loaded = OptState.load(path)
     os.unlink(path)
     assert len(loaded.structures) == 1 and loaded.structures[0].tag == "a"
+
+
+def test_candidate_refresh_uses_one_real_structure_vector():
+    state = OptState("x", use_crit_score=False)
+    candidate = _c("a", 1, 0.99, 0.0, 0.99)
+    state.candidates.append(candidate)
+    high_rank = _s("a", 1, 0.90, 0.0, 0.10, clash_low=0.90)
+    high_rank.sample = "high-rank"
+    high_recall = _s("a", 1, 0.40, 0.0, 0.90, clash_low=0.80)
+    high_recall.sample = "high-recall"
+    state.add_structures([high_rank, high_recall])
+
+    state.refresh_candidate_representatives()
+
+    assert candidate.representative_sample == "high-recall"
+    assert candidate.representative_rank_score == high_recall.rank_score
+    assert candidate.representative_epitope_recall == high_recall.epitope_recall
+    assert candidate.representative_clash_low == high_recall.clash_low
+
+
+def test_candidate_refresh_uses_sar_profile_when_enabled():
+    state = OptState("x", use_crit_score=True)
+    candidate = _c("a", 1, 0.0, 0.0, 0.0)
+    state.candidates.append(candidate)
+    high_rank = _s("a", 1, 0.90, 0.10, 0.50, clash_low=0.90)
+    high_rank.sample = "high-rank"
+    high_crit = _s("a", 1, 0.50, 0.90, 0.50, clash_low=0.90)
+    high_crit.sample = "high-crit"
+    state.add_structures([high_rank, high_crit])
+
+    state.refresh_candidate_representatives()
+
+    assert candidate.representative_sample == "high-crit"
+    assert candidate.representative_crit_score == high_crit.crit_score

@@ -1,0 +1,876 @@
+diff --git a/run_alphafold.py b/run_alphafold.py
+index 4f78b1d..cf702c9 100644
+--- a/run_alphafold.py
++++ b/run_alphafold.py
+@@ -34,6 +34,7 @@ import dataclasses
+ import datetime
+ import functools
+ import io
++import json
+ import os
+ import shutil
+ import string
+@@ -64,8 +65,38 @@ import numpy as np
+ import tokamax
+ 
+ _HOME_DIR = epath.Path('~').expanduser()
+-_DEFAULT_MODEL_DIR = _HOME_DIR / 'models'
+-_DEFAULT_DB_DIR = _HOME_DIR / 'public_databases'
++_LOCAL_CONFIG_PATH = epath.Path(__file__).parent / '.af3-epitope.json'
++
++
++def _load_local_config() -> dict[str, str]:
++  """Loads machine-local model and database defaults."""
++  if not _LOCAL_CONFIG_PATH.exists():
++    return {}
++  try:
++    config = json.loads(_LOCAL_CONFIG_PATH.read_text())
++  except (OSError, json.JSONDecodeError) as exc:
++    raise ValueError(
++        f'Could not read local configuration {_LOCAL_CONFIG_PATH}: {exc}'
++    ) from exc
++  if not isinstance(config, dict):
++    raise ValueError(
++        f'Local configuration {_LOCAL_CONFIG_PATH} must be a JSON object.'
++    )
++  return config
++
++
++_LOCAL_CONFIG = _load_local_config()
++_DEFAULT_MODEL_DIR = epath.Path(
++    os.environ.get(
++        'AF3_MODEL_DIR', _LOCAL_CONFIG.get('model_dir', _HOME_DIR / 'models')
++    )
++)
++_DEFAULT_DB_DIR = epath.Path(
++    os.environ.get(
++        'AF3_DB_DIR',
++        _LOCAL_CONFIG.get('database_dir', _HOME_DIR / 'public_databases'),
++    )
++)
+ 
+ # Input and output paths.
+ _JSON_PATH = epath.DEFINE_path(
+@@ -367,6 +398,12 @@ _NUM_DIFFUSION_SAMPLES = flags.DEFINE_integer(
+     'Number of diffusion samples to generate.',
+     lower_bound=1,
+ )
++_NUM_DIFFUSION_STEPS = flags.DEFINE_integer(
++    'num_diffusion_steps',
++    200,
++    'Number of diffusion denoising steps.',
++    lower_bound=1,
++)
+ _NUM_SEEDS = flags.DEFINE_integer(
+     'num_seeds',
+     None,
+@@ -418,6 +455,7 @@ def make_model_config(
+     *,
+     flash_attention_implementation: tokamax.DotProductAttentionImplementation = 'triton',
+     num_diffusion_samples: int = 5,
++    num_diffusion_steps: int = 200,
+     num_recycles: int = 10,
+     return_embeddings: bool = False,
+     return_distogram: bool = False,
+@@ -428,6 +466,7 @@ def make_model_config(
+       flash_attention_implementation
+   )
+   config.heads.diffusion.eval.num_samples = num_diffusion_samples
++  config.heads.diffusion.eval.steps = num_diffusion_steps
+   config.num_recycles = num_recycles
+   config.return_embeddings = return_embeddings
+   config.return_distogram = return_distogram
+@@ -1027,6 +1066,7 @@ def main(_):
+                 _FLASH_ATTENTION_IMPLEMENTATION.value,
+             ),
+             num_diffusion_samples=_NUM_DIFFUSION_SAMPLES.value,
++            num_diffusion_steps=_NUM_DIFFUSION_STEPS.value,
+             num_recycles=_NUM_RECYCLES.value,
+             return_embeddings=_SAVE_EMBEDDINGS.value,
+             return_distogram=_SAVE_DISTOGRAM.value,
+diff --git a/src/alphafold3/common/folding_input.py b/src/alphafold3/common/folding_input.py
+index 5ac92bf..27e447f 100644
+--- a/src/alphafold3/common/folding_input.py
++++ b/src/alphafold3/common/folding_input.py
+@@ -331,9 +331,18 @@ class ProteinChain:
+             'pairedMsa',
+             'pairedMsaPath',
+             'templates',
++            'linker_pos',
+         },
+     )
+ 
++    # AlphaFold 3.0.1 epitope inputs may contain this unrelated legacy field.
++    # Empty values carry no structural meaning and are safe to discard.
++    if json_dict.get('linker_pos'):
++      raise ValueError(
++          'Non-empty `linker_pos` requires the legacy cyclic-peptide extension, '
++          'which is intentionally not part of alphafold3-epitope-v303.'
++      )
++
+     sequence = json_dict['sequence']
+     ptms = [
+         (mod['ptmType'], mod['ptmPosition'])
+diff --git a/src/alphafold3/model/features.py b/src/alphafold3/model/features.py
+index e83b1aa..1077904 100644
+--- a/src/alphafold3/model/features.py
++++ b/src/alphafold3/model/features.py
+@@ -1527,7 +1527,11 @@ def _get_reference_positions_from_ccd_cif(
+         for date in ccd_cif['_chem_comp.pdbx_modified_date']
+     ]
+     max_modified_date = max(modified_dates)
+-    if max_modified_date < ref_max_modified_date:
++    if (
++        ref_max_modified_date
++        and max_modified_date
++        and max_modified_date < ref_max_modified_date
++    ):
+       atom_x = ccd_cif['_chem_comp_atom.model_Cartn_x']
+       atom_y = ccd_cif['_chem_comp_atom.model_Cartn_y']
+       atom_z = ccd_cif['_chem_comp_atom.model_Cartn_z']
+diff --git a/src/alphafold3/model/network/diffusion_head.py b/src/alphafold3/model/network/diffusion_head.py
+index 94e850e..47752b6 100644
+--- a/src/alphafold3/model/network/diffusion_head.py
++++ b/src/alphafold3/model/network/diffusion_head.py
+@@ -20,8 +20,10 @@
+ """Diffusion Head."""
+ 
+ from collections.abc import Callable
++import os
+ 
+ from alphafold3.common import base_config
++from alphafold3.model import epitope_bias
+ from alphafold3.model import feat_batch
+ from alphafold3.model import model_config
+ from alphafold3.model.components import haiku_modules as hm
+@@ -33,6 +35,7 @@ from alphafold3.model.network import noise_level_embeddings
+ import haiku as hk
+ import jax
+ import jax.numpy as jnp
++import numpy as np
+ 
+ 
+ # Carefully measured by averaging multimer training set.
+@@ -330,6 +333,121 @@ def sample(
+ 
+   mask = batch.predicted_structure_info.atom_mask
+ 
++  # Allows low-memory reruns with one diffusion sample per invocation while
++  # selecting a different deterministic diffusion trajectory each time.
++  sample_offset = int(os.environ.get('AF3_DIFFUSION_SAMPLE_OFFSET', '0'))
++  if sample_offset:
++    key = jax.random.fold_in(key, sample_offset)
++
++  # Environment variables are read at trace time. With no valid guidance spec,
++  # the denoising math below remains the upstream AlphaFold 3 path.
++  guidance_spec = epitope_bias.spec_from_env()
++  diagnostics_requested = os.environ.get('AF3_EPITOPE_DIAG', '') not in (
++      '',
++      '0',
++  )
++  mask_spec = guidance_spec or (
++      epitope_bias.mask_spec_from_env() if diagnostics_requested else None
++  )
++
++  pep_mask = epi_mask = rec_mask = pep_weights = None
++  if mask_spec is not None:
++    rec_chains = [
++        int(value)
++        for value in os.environ.get('AF3_EPITOPE_REC_CHAINS', '')
++        .replace(' ', '')
++        .split(',')
++        if value
++    ]
++    weights_text = os.environ.get('AF3_EPITOPE_PEP_WEIGHTS', '')
++    configured_weights = (
++        [
++            float(value)
++            for value in weights_text.replace(' ', '').split(',')
++            if value
++        ]
++        if weights_text
++        else None
++    )
++    epi_chains = mask_spec['epi_chains']
++    pep_mask, epi_mask, rec_mask, pep_weights = epitope_bias.build_masks(
++        asym_id=batch.token_features.asym_id,
++        residue_index=batch.token_features.residue_index,
++        atom_mask=mask,
++        pep_chain=mask_spec['pep_chain'],
++        epi_chain=epi_chains if len(epi_chains) > 1 else epi_chains[0],
++        epi_residues=mask_spec['residues'],
++        pep_weights=configured_weights,
++        rec_chains=rec_chains or None,
++    )
++
++  diagnostics_enabled = diagnostics_requested and mask_spec is not None
++
++  def guidance_grad(positions, noise_level):
++    """Returns the configured rigid-body epitope guidance score."""
++    assert guidance_spec is not None
++    assert pep_mask is not None
++    assert epi_mask is not None
++    assert rec_mask is not None
++    mode = guidance_spec['mode']
++    if mode == 'groove':
++      return epitope_bias.groove_grad(
++          positions,
++          pep_mask,
++          epi_mask,
++          rec_mask,
++          eta=guidance_spec['eta'],
++          w_clash=guidance_spec['w_clash'],
++          R=guidance_spec['R'],
++          r_clash=guidance_spec['r_clash'],
++          d_in=guidance_spec['d_in'],
++          w_side=guidance_spec['w_side'],
++          noise_level=noise_level,
++          bias_tmin=guidance_spec['bias_tmin'],
++      )
++    if mode == 'comwell':
++      return epitope_bias.epitope_grad_intra(
++          positions,
++          pep_mask,
++          epi_mask,
++          eta=guidance_spec['eta'],
++          d0=guidance_spec['d0'],
++          noise_level=noise_level,
++          bias_tmin=guidance_spec['bias_tmin'],
++      )
++    if mode == 'comwell_hs':
++      return epitope_bias.comwell_hs_grad(
++          positions,
++          pep_mask,
++          epi_mask,
++          rec_mask,
++          eta=guidance_spec['eta'],
++          d0=guidance_spec['d0'],
++          w_hs=guidance_spec['w_hs'],
++          margin=guidance_spec['margin'],
++          r_clash=guidance_spec['r_clash'],
++          w_clash=guidance_spec['w_clash'],
++          noise_level=noise_level,
++          bias_tmin=guidance_spec['bias_tmin'],
++          clash_tmin=guidance_spec['clash_tmin'],
++          d_approach=guidance_spec['d_approach'],
++          pep_weights=pep_weights,
++          normal_mode=guidance_spec['normal_mode'],
++          local_radius=guidance_spec['local_radius'],
++      )
++    return epitope_bias.shell_clash_grad(
++        positions,
++        pep_mask,
++        epi_mask,
++        rec_mask,
++        eta=guidance_spec['eta'],
++        w_clash=guidance_spec['w_clash'],
++        R=guidance_spec['R'],
++        r_clash=guidance_spec['r_clash'],
++        noise_level=noise_level,
++        bias_tmin=guidance_spec['bias_tmin'],
++    )
++
+   def apply_denoising_step(carry, noise_level):
+     key, positions, noise_level_prev = carry
+     key, key_noise, key_aug = jax.random.split(key, 3)
+@@ -350,10 +468,21 @@ def sample(
+ 
+     positions_denoised = denoising_step(positions_noisy, t_hat)
+     grad = (positions_noisy - positions_denoised) / t_hat
++    if guidance_spec is not None:
++      grad += guidance_grad(positions_noisy, noise_level)
+ 
+     d_t = noise_level - t_hat
+     positions_out = positions_noisy + config.step_scale * d_t * grad
+ 
++    if diagnostics_enabled:
++      assert pep_mask is not None
++      assert epi_mask is not None
++      diagnostics = {
++          'pep_com': epitope_bias.masked_com(positions_out, pep_mask),
++          'epi_com': epitope_bias.masked_com(positions_out, epi_mask),
++          'noise': noise_level,
++      }
++      return (key, positions_out, noise_level), diagnostics
+     return (key, positions_out, noise_level), positions_out
+ 
+   num_samples = config.num_samples
+@@ -373,9 +502,29 @@ def sample(
+   apply_denoising_step = hk.vmap(
+       apply_denoising_step, in_axes=(0, None), split_rng=(not hk.running_init())
+   )
+-  result, _ = hk.scan(apply_denoising_step, init, noise_levels[1:], unroll=4)
++  result, trajectory = hk.scan(
++      apply_denoising_step, init, noise_levels[1:], unroll=4
++  )
+   _, positions_out, _ = result
+ 
++  if diagnostics_enabled:
++
++    def save_diagnostics(values):
++      output_dir = os.environ.get('AF3_EPITOPE_DIAG_OUT', '/tmp/af3_epi_traj')
++      os.makedirs(output_dir, exist_ok=True)
++      filename = os.path.join(
++          output_dir,
++          f"traj_eta{os.environ.get('AF3_EPITOPE_ETA', '0')}.npz",
++      )
++      np.savez(
++          filename,
++          pep_com=np.asarray(values['pep_com']),
++          epi_com=np.asarray(values['epi_com']),
++          noise=np.asarray(values['noise']),
++      )
++
++    jax.debug.callback(save_diagnostics, trajectory)
++
+   final_dense_atom_mask = jnp.tile(mask[None], (num_samples, 1, 1))
+ 
+   return {'atom_positions': positions_out, 'mask': final_dense_atom_mask}
+diff --git a/src/alphafold3/model/epitope_bias.py b/src/alphafold3/model/epitope_bias.py
+new file mode 100644
+index 0000000..5a8dd64
+--- /dev/null
++++ b/src/alphafold3/model/epitope_bias.py
+@@ -0,0 +1,542 @@
++"""Epitope-attraction biasing potential for guided AF3 diffusion sampling.
++
++Analogous to AF3-ReD's repulsive `bias.py`, but the force ATTRACTS the peptide
++toward a fixed set of receptor epitope atoms (e.g. alanine-scanning hotspots or,
++in the mechanistic feasibility test, GT contact residues).
++
++Potential (per peptide atom i, hinge form):
++    V = weight * sum_i  max(0, d_i - d0)^2
++where d_i = min over epitope atoms j of ||x_i - e_j||.
++Inside d0 of any epitope atom -> zero penalty (no force); beyond d0 -> quadratic
++pull. The force is -grad V, computed by jax.grad. A `noise_level > bias_tmin`
++gate matches AF3-ReD (only bias above a noise floor so late refinement is clean).
++
++Unlike AF3-ReD this needs NO Kabsch alignment / history / bias_mask: the epitope
++target is a fixed receptor substructure, not previously sampled structures.
++
++Coordinate layout follows diffusion_head.sample(): positions is
++(N_res, max_atoms_per_token, 3); masks are (N_res, max_atoms_per_token) bool.
++"""
++
++from __future__ import annotations
++
++import os
++
++import jax
++import jax.numpy as jnp
++
++
++def epitope_loss(
++    positions: jnp.ndarray,   # (N_res, A, 3)
++    pep_mask: jnp.ndarray,    # (N_res, A) bool  -> peptide heavy atoms
++    epi_coords: jnp.ndarray,  # (N_epi, 3)       -> fixed receptor epitope atoms
++    d0: float,
++) -> jnp.ndarray:
++    """Hinge attraction loss: peptide atoms beyond d0 of every epitope atom pay."""
++    pep = positions[pep_mask]                                   # (Npep, 3)
++    # pairwise distances peptide-atom <-> epitope-atom
++    diff = pep[:, None, :] - epi_coords[None, :, :]             # (Npep, Nepi, 3)
++    dist = jnp.sqrt(jnp.sum(diff**2, axis=-1) + 1e-8)           # (Npep, Nepi)
++    dmin = jnp.min(dist, axis=1)                                # (Npep,)
++    hinge = jnp.maximum(dmin - d0, 0.0)
++    return jnp.sum(hinge**2)
++
++
++def epitope_grad(
++    positions: jnp.ndarray,
++    pep_mask: jnp.ndarray,
++    epi_coords: jnp.ndarray,
++    eta: float,
++    d0: float,
++    noise_level: jnp.ndarray,
++    bias_tmin: float,
++) -> jnp.ndarray:
++    """Biasing force (same shape as positions) to ADD onto the diffusion score.
++
++    Returns -eta * dV/dx, gated off below bias_tmin. Sign: negative gradient of
++    the penalty = descend the potential = move peptide toward the epitope.
++    """
++    g = jax.grad(lambda x: epitope_loss(x, pep_mask, epi_coords, d0))(positions)
++    force = -eta * g
++    return force * (noise_level > bias_tmin)
++
++
++# ---------------------------------------------------------------------------
++# Intra-structure variant: epitope target is the receptor's OWN epitope atoms
++# in the CURRENT (being-denoised) structure, not external coords. This is
++# translation/rotation invariant and injects NO GT coordinates -- only the
++# IDENTITY of the epitope (which receptor residues), which is legitimate prior
++# knowledge (alanine scanning / known biology), never spatial coordinates.
++# ---------------------------------------------------------------------------
++
++def _masked_min_dist_loss(positions, pep_mask, epi_mask, d0):
++    """Hinge attraction of pep atoms toward epi atoms, both from `positions`.
++
++    Masks are (N_res, A) bool over the dense-atom layout. Uses MULTIPLICATIVE
++    masks (no boolean indexing) so it is static-shape safe under hk.scan/vmap
++    tracing -- boolean indexing would produce dynamic shapes and break the jit.
++
++    For each peptide atom, distance to every other atom is computed; non-epitope
++    atoms are pushed to +inf via the mask so the min picks the nearest epitope
++    atom. Non-peptide rows are zeroed out of the final sum."""
++    P = positions.reshape(-1, 3)                       # (M, 3) all atoms
++    pm = pep_mask.reshape(-1)                           # (M,) bool
++    em = epi_mask.reshape(-1)                           # (M,) bool
++    diff = P[:, None, :] - P[None, :, :]               # (M, M, 3)
++    dist = jnp.sqrt(jnp.sum(diff**2, axis=-1) + 1e-8)  # (M, M)
++    # mask out non-epitope columns -> +inf so they never win the min
++    big = jnp.asarray(1e9, dist.dtype)
++    dist = jnp.where(em[None, :], dist, big)           # (M, M)
++    dmin = jnp.min(dist, axis=1)                        # (M,)
++    hinge = jnp.maximum(dmin - d0, 0.0)                 # LINEAR hinge -> bounded grad
++    return jnp.sum(jnp.where(pm, hinge, 0.0))
++
++
++def epitope_grad_intra(
++    positions: jnp.ndarray,   # (N_res, A, 3)
++    pep_mask: jnp.ndarray,    # (N_res, A) bool -> peptide heavy atoms
++    epi_mask: jnp.ndarray,    # (N_res, A) bool -> receptor epitope heavy atoms
++    eta: float,
++    d0: float,
++    noise_level: jnp.ndarray,
++    bias_tmin: float,
++) -> jnp.ndarray:
++    """COM-well attraction, scaled EXACTLY like AF3-ReD so it can't explode.
++
++    HARD-WON LESSON (after 3 blowups): the returned value is ADDED INTO `grad`
++    (the score), which is then multiplied by `step_scale * d_t` in the sampler.
++    Early in sampling `step_scale*d_t ~= -200`, so ANY O(1) force there becomes a
++    ~hundreds-of-Angstrom step -> explosion. AF3-ReD survives because its
++    bias_grad divides by `(sigma+noise)^2` (~4e-5 early), making the NET early
++    scaling ~0.008 and concentrating the force in the LOW-noise window. We copy
++    that exactly.
++
++    Force = COM-well direction (peptide COM -> epitope COM), magnitude capped at
++    eta, then divided by (1 + noise_level)^2. Applied as a uniform translation
++    over peptide atoms (no internal geometry distortion). Net effect after the
++    sampler's *step_scale*d_t: small everywhere, largest in the mid/low-noise
++    window (step ~50-120) where the trajectory shows the pocket is still fluid.
++    """
++    pep_com = masked_com(positions, pep_mask)          # (3,)
++    epi_com = masked_com(positions, epi_mask)          # (3,)
++    # SIGN CONVENTION (the bug that caused 4 "push-away" runs): the returned
++    # force is added into `grad`, then the sampler does
++    #   positions_out = positions_noisy + step_scale * d_t * grad
++    # where d_t = noise_level - t_hat is ALWAYS NEGATIVE. So to MOVE the peptide
++    # TOWARD the epitope, `grad` must point AWAY from it (the negative d_t flips
++    # it). Hence offset = pep_com - epi_com (peptide-side), NOT epi - pep.
++    offset = pep_com - epi_com                          # AWAY from epitope
++    dist = jnp.sqrt(jnp.sum(offset**2) + 1e-8)
++    direction = offset / dist
++    well = jnp.minimum(jnp.maximum(dist - d0, 0.0) / jnp.maximum(d0, 1.0), 1.0)
++    mag = eta * well                                    # O(eta), bounded
++    trans = mag * direction
++    # AF3-ReD-style damping: cancels the sampler's early *step_scale*d_t blowup.
++    damp = 1.0 / (1.0 + noise_level) ** 2
++    force = trans[None, None, :] * pep_mask[..., None].astype(positions.dtype)
++    return force * damp * (noise_level > bias_tmin)
++
++
++def _comwell_hs_normal(positions, epi_mask, rec_mask, normal_mode,
++                       local_radius=12.0):
++    """Return the outward guidance normal selected for one denoising step.
++
++    ``local_density`` mirrors the evaluator's local receptor-density normal:
++    the vector from the mean receptor atoms within ``local_radius`` of the
++    epitope COM to that COM.  The all-receptor COM is a shape-safe fallback
++    when too few local atoms are present.
++    """
++    epi_com = masked_com(positions, epi_mask)
++    rec_com = masked_com(positions, rec_mask)
++    outward = epi_com - rec_com
++
++    if normal_mode == 'pca':
++        epi_pts = positions.reshape(-1, 3)
++        em_flat = epi_mask.reshape(-1)
++        n_epi = jnp.maximum(jnp.sum(em_flat.astype(positions.dtype)), 1.0)
++        epi_mean = (
++            jnp.sum(epi_pts * em_flat[:, None].astype(positions.dtype), axis=0)
++            / n_epi
++        )
++        centered = (epi_pts - epi_mean) * em_flat[:, None].astype(positions.dtype)
++        cov = (centered.T @ centered) / n_epi
++        _, eigvecs = jnp.linalg.eigh(cov)
++        normal = eigvecs[:, 0]
++    elif normal_mode == 'local_density':
++        points = positions.reshape(-1, 3)
++        receptor = rec_mask.reshape(-1)
++        distances = jnp.sqrt(jnp.sum((points - epi_com) ** 2, axis=-1) + 1e-8)
++        local = receptor & (distances < local_radius)
++        n_local = jnp.sum(local.astype(positions.dtype))
++        local_com = (
++            jnp.sum(points * local[:, None].astype(positions.dtype), axis=0)
++            / jnp.maximum(n_local, 1.0)
++        )
++        local_com = jnp.where(n_local >= 5.0, local_com, rec_com)
++        normal = epi_com - local_com
++    else:
++        raise ValueError(f'Unknown epitope normal mode: {normal_mode!r}')
++
++    sign = jnp.sign(jnp.dot(normal, outward))
++    oriented = normal * jnp.where(sign == 0, 1.0, sign)
++    return oriented / jnp.sqrt(jnp.sum(oriented ** 2) + 1e-8)
++
++
++def comwell_hs_grad(positions, pep_mask, epi_mask, rec_mask,
++                    eta, d0, w_hs, margin, r_clash, w_clash,
++                    noise_level, bias_tmin, clash_tmin=5.0,
++                    d_approach=10.0, pep_weights=None, normal_mode='pca',
++                    local_radius=12.0):
++    """COM-well attraction + half-space wall (analytical, rigid-body).
++
++    Force 2 is a one-sided elastic wall that prevents the peptide COM from
++    sliding INTO the receptor interior. It does NOT interfere as long as the
++    COM stays on the solvent side (s >= margin); once the COM crosses the
++    margin depth it pushes back along n_hat (outward normal).
++
++    Key safety-net scenario: when d_approach < d0, the dead zone of Force 1
++    extends past the epitope plane (s < 0 is also inside the dead zone), so
++    Force 1 goes silent inside the receptor. Force 2 is the only thing that
++    prevents the peptide from burying in that case.
++
++    Also covers gaps in the receptor surface: Force 3 (atom-level clash) will
++    not fire if the COM slips through a gap without atomic overlap, but Force 2
++    still fires because it operates at the COM level.
++
++    n_hat = normalize(epi_com - rec_com): outward normal at the epitope patch.
++    s     = dot(pep_com - epi_com, n_hat): signed distance along outward normal.
++            s > 0  -> peptide COM is on the solvent side
++            s < 0  -> peptide COM has slid into the receptor interior
++
++    margin: allowed burial depth (Å); use negative values for groove binders.
++            margin=-5 -> allow up to 5Å burial, block anything deeper.
++            margin=0  -> block as soon as COM crosses the epitope plane.
++
++    Sign convention (same as epitope_grad_intra): force is added to `grad`;
++    the sampler multiplies by step_scale * d_t (NEGATIVE). So to move the
++    peptide in direction D, the force must be -D (the neg d_t flips it).
++    """
++    pep_com = (masked_weighted_com(positions, pep_mask, pep_weights)
++               if pep_weights is not None
++               else masked_com(positions, pep_mask))
++    epi_com = masked_com(positions, epi_mask)
++    rec_com = masked_com(positions, rec_mask)
++
++    # The selected normal defines both the COM-well target and half-space wall.
++    n_hat = _comwell_hs_normal(
++        positions, epi_mask, rec_mask, normal_mode, local_radius
++    )
++
++    # --- COM-well: pull peptide toward approach target (epi_com + d_approach * n_hat) ---
++    # Target is OUTSIDE the receptor surface (d_approach Å above the epitope patch).
++    # This ensures the geodesic path from backside never goes through the receptor:
++    # peptide travels around the receptor exterior to reach the target, then
++    # half-space + clash prevent it from going back to the wrong face.
++    target = epi_com + d_approach * n_hat
++    offset = pep_com - target                            # AWAY from target (sign convention)
++    dist = jnp.sqrt(jnp.sum(offset ** 2) + 1e-8)
++    direction_well = offset / dist
++    well = jnp.minimum(jnp.maximum(dist - d0, 0.0) / jnp.maximum(d0, 1.0), 1.0)
++    force_well = eta * well * direction_well
++
++    # --- Half-space: block COM from sliding into receptor interior ---
++    s = jnp.dot(pep_com - epi_com, n_hat)
++    violation = jnp.maximum(margin - s, 0.0)
++    force_hs = -w_hs * violation * n_hat
++
++    # --- Anti-clash: rigid-body repulsion to prevent peptide threading helix ---
++    # Physical overlap is a hard constraint: clash force uses STRONGER damping
++    # (1/(1+noise) instead of 1/(1+noise)^2) so it remains effective at mid-noise
++    # where COM-well is pulling the peptide in. w_clash should be >> eta.
++    clash_g = jax.grad(
++        lambda x: shell_clash_potential(x, pep_mask, epi_mask, rec_mask,
++                                        R=0.0, r_clash=r_clash)[1]
++    )(positions)
++    pw = pep_mask[..., None].astype(positions.dtype)
++    npep = jnp.maximum(jnp.sum(pw), 1.0)
++    net_clash = jnp.sum(clash_g * pw, axis=(0, 1)) / npep     # rigid body
++    clash_norm = jnp.sqrt(jnp.sum(net_clash ** 2) + 1e-12)
++    net_clash = net_clash * jnp.minimum(1.0, w_clash / clash_norm)
++    damp_clash = 1.0 / (1.0 + noise_level)
++    force_clash = net_clash[None, None, :] * pw * damp_clash * (noise_level < clash_tmin)
++
++    # --- Combine: well + half-space + clash, each already rigid-body ---
++    # well and hs are (3,) vectors broadcast over pep atoms; clash is already (N,A,3)
++    total_vec = force_well + force_hs                          # (3,)
++    nnorm = jnp.sqrt(jnp.sum(total_vec ** 2) + 1e-12)
++    cap = jnp.maximum(eta + w_hs, 1.0)
++    total_vec = total_vec * jnp.minimum(1.0, cap / nnorm)
++
++    pw = pep_mask[..., None].astype(positions.dtype)
++    force_guidance = total_vec[None, None, :] * pw          # well + half-space only
++    damp = 1.0 / (1.0 + noise_level) ** 2
++    # clash force is a physical constraint: keep it independent of bias_tmin gate
++    # so that clash_tmin can be tuned without being masked by bias_tmin
++    return force_guidance * damp * (noise_level > bias_tmin) + force_clash
++
++
++def shell_clash_potential(positions, pep_mask, epi_mask, rec_mask, R, r_clash):
++    """Scalar potential V = shell attraction (COM beyond R) + steric repulsion.
++
++    V = (|COM_pep - COM_epi| - R)_+^2                       # pull only if COM
++                                                            #   farther than R
++      + sum_ij ( (r_clash - d_ij)_+ )^2                     # push peptide atoms
++                                                            #   out of receptor
++
++    The shell term stops pulling once the peptide COM is within R of the epitope
++    COM (no incentive to bury further). The clash term rises steeply when any
++    peptide atom gets within r_clash of any receptor atom, so the minimum sits on
++    the receptor SURFACE near the epitope, not inside it. Static-shape (mult masks)."""
++    pep_com = masked_com(positions, pep_mask)
++    epi_com = masked_com(positions, epi_mask)
++    com_d = jnp.sqrt(jnp.sum((pep_com - epi_com) ** 2) + 1e-8)
++    v_shell = jnp.maximum(com_d - R, 0.0) ** 2
++
++    P = positions.reshape(-1, 3)
++    pm = pep_mask.reshape(-1)
++    rm = rec_mask.reshape(-1)
++    d = jnp.sqrt(jnp.sum((P[:, None, :] - P[None, :, :]) ** 2, axis=-1) + 1e-8)
++    overlap = jnp.maximum(r_clash - d, 0.0) ** 2           # (M, M)
++    pair = pm[:, None] & rm[None, :]                       # peptide-vs-receptor only
++    v_clash = jnp.sum(jnp.where(pair, overlap, 0.0))
++    return v_shell, v_clash
++
++
++def shell_clash_grad(positions, pep_mask, epi_mask, rec_mask, eta, w_clash,
++                     R, r_clash, noise_level, bias_tmin):
++    """RIGID-body force: shell attraction + anti-clash, both applied as a single
++    uniform translation over all peptide atoms (NO per-atom force).
++
++    BUG FIXED (2026-06-08): a per-atom clash gradient shreds the peptide (CA-CA
++    distances blew to 15-23Å) because it has no internal-geometry restraint. So we
++    take grad(V) but AVERAGE it over peptide atoms -> one net translation vector,
++    applied uniformly. This moves the peptide as a rigid body: shell pulls its COM
++    toward the epitope, the clash term pushes the whole peptide out when atoms
++    overlap the receptor, and the peptide's internal shape is preserved (the
++    network's denoiser handles the conformation).
++
++    Sign: +grad so the sampler's `+ step_scale*d_t*grad` (d_t<0) descends V."""
++    def V(x):
++        vs, vc = shell_clash_potential(x, pep_mask, epi_mask, rec_mask, R, r_clash)
++        return eta * vs + w_clash * vc
++    g = jax.grad(V)(positions)                              # (N_res, A, 3) per-atom
++    # AGGREGATE peptide-atom gradient into ONE net translation (rigid body)
++    pw = pep_mask[..., None].astype(positions.dtype)
++    npep = jnp.maximum(jnp.sum(pw), 1.0)
++    net = jnp.sum(g * pw, axis=(0, 1)) / npep              # (3,) mean force on peptide
++    # cap the translation magnitude
++    nnorm = jnp.sqrt(jnp.sum(net ** 2) + 1e-12)
++    cap = jnp.maximum(eta, w_clash)
++    net = net * jnp.minimum(1.0, cap / nnorm)
++    force = net[None, None, :] * pw                         # uniform over peptide atoms
++    damp = 1.0 / (1.0 + noise_level) ** 2
++    return force * damp * (noise_level > bias_tmin)
++
++
++def groove_potential(positions, pep_mask, epi_mask, rec_mask, R, r_clash, d_in,
++                     w_side):
++    """Groove-aware potential: pull peptide to a point INSIDE the groove (not the
++    suspended patch COM), keep it on the SOLVENT side (half-space, blocks backside),
++    and forbid steric overlap.
++
++    n_hat = normalize(epi_com - receptor_COM)  -> OUTWARD surface normal at patch
++            (pure receptor geometry; NO GT, NO peptide info).
++    target T = epi_com - d_in * n_hat          -> moved slightly INTO the groove.
++    v_attr  = (|pep_com - T| - R)_+^2          -> shell-tolerant pull toward groove pt
++    v_side  = w_side * (margin - s)_+^2 where s = (pep_com - epi_com)·n_hat
++              -> penalize being on/behind the surface (s < margin), i.e. backside.
++    v_clash = sum (r_clash - d_ij)_+^2 over peptide-receptor pairs (anti-penetration).
++    """
++    pep_com = masked_com(positions, pep_mask)
++    epi_com = masked_com(positions, epi_mask)
++    rec_com = masked_com(positions, rec_mask)
++    n = epi_com - rec_com
++    n_hat = n / jnp.sqrt(jnp.sum(n ** 2) + 1e-8)
++    target = epi_com - d_in * n_hat
++    attr_d = jnp.sqrt(jnp.sum((pep_com - target) ** 2) + 1e-8)
++    v_attr = jnp.maximum(attr_d - R, 0.0) ** 2
++    # half-space: signed distance of peptide COM along outward normal from patch
++    s = jnp.sum((pep_com - epi_com) * n_hat)
++    v_side = w_side * jnp.maximum(0.0 - s, 0.0) ** 2        # penalize s<0 (backside/buried)
++
++    P = positions.reshape(-1, 3)
++    pm = pep_mask.reshape(-1)
++    rm = rec_mask.reshape(-1)
++    d = jnp.sqrt(jnp.sum((P[:, None, :] - P[None, :, :]) ** 2, axis=-1) + 1e-8)
++    overlap = jnp.maximum(r_clash - d, 0.0) ** 2
++    pair = pm[:, None] & rm[None, :]
++    v_clash = jnp.sum(jnp.where(pair, overlap, 0.0))
++    return v_attr, v_side, v_clash
++
++
++def groove_grad(positions, pep_mask, epi_mask, rec_mask, eta, w_clash,
++                R, r_clash, d_in, w_side, noise_level, bias_tmin):
++    """RIGID-body force from groove_potential (averaged over peptide atoms)."""
++    def V(x):
++        va, vs, vc = groove_potential(x, pep_mask, epi_mask, rec_mask, R, r_clash,
++                                      d_in, w_side)
++        return eta * va + vs + w_clash * vc      # w_side folded into vs already
++    g = jax.grad(V)(positions)
++    pw = pep_mask[..., None].astype(positions.dtype)
++    npep = jnp.maximum(jnp.sum(pw), 1.0)
++    net = jnp.sum(g * pw, axis=(0, 1)) / npep
++    nnorm = jnp.sqrt(jnp.sum(net ** 2) + 1e-12)
++    cap = jnp.maximum(jnp.maximum(eta, w_clash), 1.0)
++    net = net * jnp.minimum(1.0, cap / nnorm)
++    force = net[None, None, :] * pw
++    damp = 1.0 / (1.0 + noise_level) ** 2
++    return force * damp * (noise_level > bias_tmin)
++
++
++
++
++def build_masks(asym_id, residue_index, atom_mask, pep_chain, epi_chain,
++                epi_residues, pep_weights=None, rec_chains=None):
++    """Build (N_res, A) peptide & epitope atom masks from token features.
++
++    pep_chain:    int asym_id of the peptide chain.
++    epi_chain:    int OR list of ints — asym_ids of chains containing epitope residues.
++    epi_residues: list of [asym_id, resid] pairs, OR legacy flat list of ints
++                  (treated as belonging to epi_chain[0]).
++    rec_chains:   list of int asym_ids for ALL receptor chains used in clash detection.
++                  If None, defaults to epi_chains.
++    pep_weights:  optional (N_pep_res,) array of per-residue SAR weights.
++    Returns (pep_mask, epi_mask, rec_mask, pep_weight_per_token).
++    """
++    # Normalize epi_chain to list
++    epi_chains = [epi_chain] if isinstance(epi_chain, int) else list(epi_chain)
++
++    # Normalize epi_residues to {asym_id: set(resids)}
++    epi_by_chain: dict = {}
++    if epi_residues:
++        if isinstance(epi_residues[0], (list, tuple)):
++            for entry in epi_residues:
++                ch, r = int(entry[0]), int(entry[1])
++                epi_by_chain.setdefault(ch, set()).add(r)
++        else:
++            # legacy: flat list of ints, belongs to epi_chains[0]
++            epi_by_chain[epi_chains[0]] = set(int(r) for r in epi_residues)
++
++    # Peptide mask (single chain)
++    pep_tok = (asym_id == pep_chain)
++
++    # Epitope mask: residues matching (chain, resid) pairs
++    epi_tok = jnp.zeros_like(asym_id, dtype=bool)
++    for ec, rset in epi_by_chain.items():
++        chain_match = (asym_id == ec)
++        resid_match = jnp.isin(residue_index, jnp.asarray(list(rset)))
++        epi_tok = epi_tok | (chain_match & resid_match)
++
++    pep_mask = pep_tok[:, None] & atom_mask
++    epi_mask = epi_tok[:, None] & atom_mask
++
++    # Receptor mask for clash
++    if rec_chains is None:
++        rec_chains = epi_chains
++    rec_tok = jnp.zeros_like(asym_id, dtype=bool)
++    for rc in rec_chains:
++        rec_tok = rec_tok | (asym_id == rc)
++    rec_mask = rec_tok[:, None] & atom_mask
++
++    # Build per-token weight array for peptide
++    if pep_weights is not None:
++        # Keep this JIT-safe: asym_id is a tracer when sample() is compiled.
++        w = jnp.asarray(pep_weights, dtype=jnp.float32)
++        peptide_rank = jnp.cumsum(pep_tok.astype(jnp.int32)) - 1
++        if w.size:
++            gathered = w[jnp.clip(peptide_rank, 0, w.size - 1)]
++            gathered = jnp.where(peptide_rank < w.size, gathered, 1.0)
++        else:
++            gathered = jnp.ones_like(asym_id, dtype=jnp.float32)
++        pep_weight_per_token = jnp.where(pep_tok, gathered, 0.0)
++    else:
++        pep_weight_per_token = pep_tok.astype(jnp.float32)
++
++    return pep_mask, epi_mask, rec_mask, pep_weight_per_token
++
++
++# ---------------------------------------------------------------------------
++# Env-var spec: zero intrusion. No AF3_EPITOPE_ETA set -> guidance OFF and
++# sample() behaves byte-identically to vanilla AF3. Agent/meta-reviewer just
++# sets these env vars to steer a run.
++#   AF3_EPITOPE_ETA       float  guidance strength (absent or 0 -> off)
++#   AF3_EPITOPE_D0        float  hinge cutoff distance, default 8.0 (blurry)
++#   AF3_EPITOPE_TMIN      float  noise floor below which no bias, default 1.0
++#   AF3_EPITOPE_PEP_CHAIN int    peptide asym_id, default 2
++#   AF3_EPITOPE_EPI_CHAIN int    receptor asym_id, default 1
++#   AF3_EPITOPE_RESIDUES  str    comma list of receptor residue indices, e.g.
++#                                "59,60,...,76,92,...,107" (whole functional
++#                                surface, NOT GT contacts)
++# ---------------------------------------------------------------------------
++
++def masked_com(positions, m):
++    """Center of mass of atoms selected by (N_res,A) bool mask m."""
++    w = m[..., None].astype(positions.dtype)
++    return jnp.sum(positions * w, axis=(0, 1)) / jnp.maximum(jnp.sum(w), 1.0)
++
++
++def masked_weighted_com(positions, m, weights):
++    """Weighted COM: weights is (N_res,) per-token, broadcast over atoms.
++
++    Hotspot residues (high weight) pull the overall COM closer to the epitope.
++    Non-peptide tokens should have weight=0 (masked out by m already).
++    """
++    w = m[..., None].astype(positions.dtype) * weights[:, None, None]
++    return jnp.sum(positions * w, axis=(0, 1)) / jnp.maximum(jnp.sum(w), 1.0)
++
++
++def mask_spec_from_env():
++    """Return chain and residue selections used by guidance and diagnostics."""
++    res = os.environ.get("AF3_EPITOPE_RESIDUES", "").strip()
++    if not res:
++        return None
++    # Format: "asym_id:resid,..." e.g. "1:5,1:7,2:10"
++    # Backward compat: bare numbers (e.g. "5,7,10") use epi_chain asym_id
++    epi_chain_raw = [int(x) for x in os.environ.get("AF3_EPITOPE_EPI_CHAIN", "1").replace(" ", "").split(",") if x]
++    default_chain = epi_chain_raw[0] if epi_chain_raw else 1
++    residues = []
++    for tok in res.replace(" ", "").split(","):
++        if not tok:
++            continue
++        if ":" in tok:
++            ch_s, r_s = tok.split(":", 1)
++            residues.append([int(ch_s), int(r_s)])
++        else:
++            residues.append([default_chain, int(tok)])
++    return {
++        "pep_chain": int(os.environ.get("AF3_EPITOPE_PEP_CHAIN", "2")),
++        "epi_chains": epi_chain_raw or [default_chain],
++        "residues": residues,
++    }
++
++
++def spec_from_env():
++    """Return guidance parameters, or None when epitope guidance is disabled."""
++    eta = float(os.environ.get("AF3_EPITOPE_ETA", "0") or "0")
++    mask_spec = mask_spec_from_env()
++    if eta == 0.0 or mask_spec is None:
++        return None
++    normal_mode = os.environ.get("AF3_EPITOPE_NORMAL_MODE", "pca").strip()
++    if normal_mode not in {"pca", "local_density"}:
++        raise ValueError(
++            "AF3_EPITOPE_NORMAL_MODE must be 'pca' or 'local_density'; "
++            f"got {normal_mode!r}"
++        )
++    return {
++        **mask_spec,
++        "eta": eta,
++        "d0": float(os.environ.get("AF3_EPITOPE_D0", "8.0")),
++        "bias_tmin": float(os.environ.get("AF3_EPITOPE_TMIN", "1.0")),
++        "R": float(os.environ.get("AF3_EPITOPE_R", "6.0")),
++        "r_clash": float(os.environ.get("AF3_EPITOPE_RCLASH", "3.2")),
++        "w_clash": float(os.environ.get("AF3_EPITOPE_WCLASH", str(eta))),
++        "mode": os.environ.get("AF3_EPITOPE_MODE", "shell"),
++        "d_in": float(os.environ.get("AF3_EPITOPE_DIN", "4.0")),
++        "w_side": float(os.environ.get("AF3_EPITOPE_WSIDE", "10.0")),
++        "w_hs": float(os.environ.get("AF3_EPITOPE_WHS", "10.0")),
++        "margin": float(os.environ.get("AF3_EPITOPE_MARGIN", "0.0")),
++        "clash_tmin": float(os.environ.get("AF3_EPITOPE_CLASH_TMIN", "5.0")),
++        "d_approach": float(os.environ.get("AF3_EPITOPE_D_APPROACH", "10.0")),
++        "normal_mode": normal_mode,
++        "local_radius": float(os.environ.get("AF3_EPITOPE_LOCAL_RADIUS", "12.0")),
++    }

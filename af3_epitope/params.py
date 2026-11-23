@@ -1,12 +1,26 @@
 """
 af3_epitope/params.py — ForceParams dataclass for AF3 epitope guidance.
 
-The 7 tunable force function parameters are exposed as AF3_EPITOPE_* env vars.
+The 9 tunable force function parameters are exposed as AF3_EPITOPE_* env vars.
 num_diffusion_steps is a separate runner argument (not a force parameter).
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
+from dataclasses import fields as dataclass_fields
+
+
+NORMAL_MODES = ("pca", "local_density")
+
+
+def validate_normal_mode(normal_mode: str) -> str:
+    """Validate the run-level normal definition used by the guidance force."""
+    if normal_mode not in NORMAL_MODES:
+        raise ValueError(
+            f"normal_mode must be one of {NORMAL_MODES}; got {normal_mode!r}"
+        )
+    return normal_mode
 
 
 @dataclass
@@ -21,8 +35,8 @@ class ForceParams:
     # Force 1 — COM-well
     eta: float = 20.0          # attraction strength (force magnitude cap)
     d_approach: float = 10.0   # target point offset beyond epitope COM (Å)
-    d0: float | None = None    # dead zone radius (Å); None → rg/2 at runtime, fallback 8.0
-    tmin: float = 1.0          # noise level below which bias force activates (bias_tmin)
+    d0: float | None = None    # dead zone radius (Å); None -> case-specific runner default
+    tmin: float = 1.0          # active while noise > tmin; lower keeps bias active later
 
     # Force 2 — Half-space
     whs: float = 10.0          # half-space penalty weight
@@ -30,26 +44,48 @@ class ForceParams:
 
     # Force 3 — Anti-clash
     rclash: float = 2.5        # clash repulsion radius (Å)
-    wclash: float = 50.0       # clash repulsion weight (must be >= eta)
+    wclash: float = 50.0       # rigid-body clash-force norm cap (validator: >= eta)
     clash_tmin: float = 20.0   # noise level below which clash force activates
 
     def validate(self) -> None:
         """Raise ValueError on physically invalid parameter combinations."""
+        for field in dataclass_fields(self):
+            value = getattr(self, field.name)
+            if field.name == "d0" and value is None:
+                continue
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(
+                    f"{field.name} must be a finite number"
+                    + (" or None" if field.name == "d0" else "")
+                    + f"; got {value!r}"
+                )
+            if not math.isfinite(float(value)):
+                raise ValueError(f"{field.name} must be finite; got {value!r}")
+
         if self.eta > 0 and self.wclash < self.eta:
             raise ValueError(
                 f"wclash ({self.wclash}) must be >= eta ({self.eta}): "
-                "if clash repulsion is weaker than COM-well attraction, "
-                "the peptide will bury into the receptor."
+                "the current operational validator requires wclash >= eta. "
+                "This compares configured caps, not realized force magnitudes."
             )
 
-    def to_env_dict(self, rg: float | None = None) -> dict[str, str]:
+    def to_env_dict(
+        self,
+        default_d0: float = 5.0,
+        normal_mode: str = "pca",
+    ) -> dict[str, str]:
         """Return AF3_EPITOPE_* env vars as a string dict.
 
         Args:
-            rg: peptide radius of gyration from monomer pre-computation.
-                Used to set d0 = rg/2 when self.d0 is None.
+            default_d0: case-specific fallback used only when ``d0`` is None.
         """
-        d0_val = self.d0 if self.d0 is not None else (rg if rg else 8.0)
+        self.validate()
+        validate_normal_mode(normal_mode)
+        if isinstance(default_d0, bool) or not isinstance(default_d0, (int, float)):
+            raise ValueError(f"default_d0 must be a finite number; got {default_d0!r}")
+        if not math.isfinite(float(default_d0)):
+            raise ValueError(f"default_d0 must be finite; got {default_d0!r}")
+        d0_val = self.d0 if self.d0 is not None else default_d0
         return {
             "AF3_EPITOPE_MODE":       "comwell_hs",
             "AF3_EPITOPE_ETA":        str(self.eta),
@@ -61,6 +97,7 @@ class ForceParams:
             "AF3_EPITOPE_RCLASH":     str(self.rclash),
             "AF3_EPITOPE_WCLASH":     str(self.wclash),
             "AF3_EPITOPE_CLASH_TMIN": str(self.clash_tmin),
+            "AF3_EPITOPE_NORMAL_MODE": normal_mode,
         }
 
 

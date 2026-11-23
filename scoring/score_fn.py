@@ -9,8 +9,7 @@ Filter layers (in order):
      are within clash_cutoff_aa Å of any receptor heavy atom.
   2. must_contact / must_not_contact            (hard SAR residue constraints)
      If must_contact=[] and must_not_contact=[], layer 2 always passes.
-  3. pocket_coverage ≥ min_epi_recall           (epitope recall; 0.0 = disabled)
-     pocket_coverage is now recall = contacted_epi / total_epi residues.
+  3. epitope_recall >= min_epitope_recall       (0.0 = disabled)
 
 Ranking (filter_pass=True only):
   rank_score = 0.5 × iptm + 0.5 × pae_score
@@ -32,6 +31,24 @@ def rank_score(iptm: float, pae_score: float) -> float:
     rank_score = 0.5 × iptm + 0.5 × pae_score
     """
     return 0.5 * iptm + 0.5 * pae_score
+
+
+def structure_selection_score(
+    rank: float,
+    epitope_recall: float,
+    clash_low: float,
+    crit_score: float = 0.0,
+    use_crit_score: bool = False,
+) -> float:
+    """Score one real structure for candidate-level representation."""
+    if use_crit_score:
+        return (
+            0.30 * rank
+            + 0.30 * epitope_recall
+            + 0.30 * crit_score
+            + 0.10 * clash_low
+        )
+    return 0.35 * rank + 0.50 * epitope_recall + 0.15 * clash_low
 
 
 def compute_crit_score(
@@ -102,26 +119,25 @@ def filter_structure(
     must_contact: list[int],
     must_not_contact: list[int],
     max_clash_frac: float,
-    pocket_coverage: float = 0.0,
-    min_epi_recall: float = 0.0,
+    epitope_recall: float = 0.0,
+    min_epitope_recall: float = 0.0,
 ) -> tuple[bool, str]:
     """Apply three hard filters in order.
 
     Layer 1: Clash        — clash_frac ≤ max_clash_frac
     Layer 2: must_contact — all must_contact residues contacted,
                             none of must_not_contact residues contacted
-    Layer 3: epi_recall   — pocket_coverage ≥ min_epi_recall (skipped if 0.0)
+    Layer 3: epitope_recall — epitope_recall >= min_epitope_recall (skipped if 0.0)
 
     Returns:
         (filter_pass, reason)  — reason is "" when filter_pass=True,
-        otherwise "clash" | "must_contact" | "must_not_contact" | "epi_recall".
+        otherwise "clash" | "must_contact" | "must_not_contact" | "epitope_recall".
     """
     if clash_frac > max_clash_frac:
         return False, "clash"
     passed, reason = check_must_contact(contacts, must_contact, must_not_contact)
     if not passed:
         return False, reason
-    if min_epi_recall > 0.0 and pocket_coverage < min_epi_recall:
-        return False, "epi_recall"
+    if min_epitope_recall > 0.0 and epitope_recall < min_epitope_recall:
+        return False, "epitope_recall"
     return True, ""
-

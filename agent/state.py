@@ -2,14 +2,12 @@
 agent/state.py — GEPA-inspired Pareto state for structllm_v2 optimization.
 
 Tracks all evaluated ForceParams candidates across rounds, maintains a
-5-objective Pareto frontier, and supports JSON checkpointing.
+case-aware Pareto frontier, and supports JSON checkpointing.
 
-Five optimization objectives (all higher = better):
-  - rank_best:            best 0.5*iptm + 0.5*pae_score among valid structures
-  - n_valid:              number of structures passing all hard filters (0–100)
-  - crit_score_best:      best SAR critical-residue coverage score (0–1)
-  - pocket_coverage_best: best fraction of predicted interface in input pocket (0–1)
-  - clash_low_best:       1 - clash_atom_frac_best  (lower atom clash fraction = better)
+Each candidate is represented by one real structure selected with the active
+case objective profile. Pareto coordinates always come from that same row.
+
+n_valid is a participation gate, not a Pareto objective.
 """
 from __future__ import annotations
 
@@ -29,12 +27,15 @@ class StructureRecord:
     params: dict[str, float]
     rank_score: float
     crit_score: float
-    pocket_coverage: float
+    epitope_recall: float
     clash_low: float       # 1 - clash_atom_frac
 
-    def dominates(self, other: "StructureRecord") -> bool:
-        s = (self.rank_score, self.crit_score, self.pocket_coverage, self.clash_low)
-        o = (other.rank_score, other.crit_score, other.pocket_coverage, other.clash_low)
+    def dominates(self, other: "StructureRecord", use_crit_score: bool = True) -> bool:
+        s = (self.rank_score, self.epitope_recall, self.clash_low)
+        o = (other.rank_score, other.epitope_recall, other.clash_low)
+        if use_crit_score:
+            s = (self.rank_score, self.crit_score, self.epitope_recall, self.clash_low)
+            o = (other.rank_score, other.crit_score, other.epitope_recall, other.clash_low)
         return all(a >= b for a, b in zip(s, o)) and any(a > b for a, b in zip(s, o))
 
     def to_dict(self) -> dict:
@@ -42,6 +43,9 @@ class StructureRecord:
 
     @classmethod
     def from_dict(cls, d: dict) -> "StructureRecord":
+        d = dict(d)
+        if "epitope_recall" not in d and "pocket_coverage" in d:
+            d["epitope_recall"] = d.pop("pocket_coverage")
         return cls(**d)
 
 
@@ -56,38 +60,48 @@ class CandidateRecord:
 
     # Convenience accessors into summary
     @property
-    def rank_best(self) -> float:
-        return float(self.summary.get("rank_best") or 0.0)
+    def representative_sample(self) -> str:
+        return str(self.summary.get("representative_sample") or "")
+
+    @property
+    def representative_selection_score(self) -> float:
+        return float(self.summary.get("representative_selection_score") or 0.0)
+
+    @property
+    def representative_rank_score(self) -> float:
+        return float(self.summary.get("representative_rank_score") or 0.0)
 
     @property
     def n_valid(self) -> int:
         return int(self.summary.get("n_valid") or 0)
 
     @property
-    def crit_score_best(self) -> float:
-        return float(self.summary.get("crit_score_best") or 0.0)
+    def representative_crit_score(self) -> float:
+        return float(self.summary.get("representative_crit_score") or 0.0)
 
     @property
     def n_total(self) -> int:
         return int(self.summary.get("n_total") or 100)
 
     @property
-    def pocket_coverage_best(self) -> float:
-        return float(self.summary.get("pocket_coverage_best") or 0.0)
+    def representative_epitope_recall(self) -> float:
+        return float(self.summary.get("representative_epitope_recall") or 0.0)
 
     @property
-    def clash_low_best(self) -> float:
-        """1 - clash_atom_frac_best: higher = less atomic clash (better)."""
-        v = self.summary.get("clash_atom_frac_best")
-        if v is None:
-            return 1.0
-        return 1.0 - float(v)
+    def representative_clash_low(self) -> float:
+        return float(self.summary.get("representative_clash_low") or 0.0)
 
-    def dominates(self, other: "CandidateRecord") -> bool:
-        """True if self Pareto-dominates other on 4 objectives (n_valid excluded — it's a hard-filter
-        count, not a trade-off objective; kept in context for LLM but not in the Pareto comparison)."""
-        s = (self.rank_best,  self.crit_score_best,  self.pocket_coverage_best,  self.clash_low_best)
-        o = (other.rank_best, other.crit_score_best, other.pocket_coverage_best, other.clash_low_best)
+    def dominates(self, other: "CandidateRecord", use_crit_score: bool = True) -> bool:
+        """Compare case-aware objectives; n_valid remains a participation gate."""
+        s = (self.representative_rank_score, self.representative_epitope_recall,
+             self.representative_clash_low)
+        o = (other.representative_rank_score, other.representative_epitope_recall,
+             other.representative_clash_low)
+        if use_crit_score:
+            s = (self.representative_rank_score, self.representative_crit_score,
+                 self.representative_epitope_recall, self.representative_clash_low)
+            o = (other.representative_rank_score, other.representative_crit_score,
+                 other.representative_epitope_recall, other.representative_clash_low)
         return all(a >= b for a, b in zip(s, o)) and any(a > b for a, b in zip(s, o))
 
     def to_dict(self) -> dict:
@@ -95,6 +109,20 @@ class CandidateRecord:
 
     @classmethod
     def from_dict(cls, d: dict) -> "CandidateRecord":
+        d = dict(d)
+        summary = dict(d.get("summary", {}))
+        for suffix in ("mean", "best"):
+            old = f"pocket_coverage_{suffix}"
+            new = f"epitope_recall_{suffix}"
+            if new not in summary and old in summary:
+                summary[new] = summary.pop(old)
+        if "best_epitope_recall" not in summary and "best_pocket_coverage" in summary:
+            summary["best_epitope_recall"] = summary.pop("best_pocket_coverage")
+        top5 = summary.get("top5", [])
+        for row in top5:
+            if "epitope_recall" not in row and "pocket_coverage" in row:
+                row["epitope_recall"] = row.pop("pocket_coverage")
+        d["summary"] = summary
         return cls(**d)
 
     @classmethod
@@ -113,12 +141,13 @@ class OptState:
     """
     Full optimization state: all candidates, Pareto frontier, accumulated experience.
 
-    Pareto frontier is maintained over 4 metrics:
-      rank_best, n_valid, crit_score_best, pocket_coverage_best  (all higher = better)
+    Pareto frontier uses four metrics for SAR cases and automatically drops
+    crit_score for cases without SAR weights.
     """
 
-    def __init__(self, case_id: str):
+    def __init__(self, case_id: str, use_crit_score: bool = True):
         self.case_id = case_id
+        self.use_crit_score = use_crit_score
         self.candidates: list[CandidateRecord] = []
         self.pareto_front: set[int] = set()   # indices into self.candidates
         self.experience: str = ""             # cumulative LLM findings (markdown)
@@ -150,7 +179,9 @@ class OptState:
             for j in indices:
                 if i == j:
                     continue
-                if self.candidates[j].dominates(self.candidates[i]):
+                if self.candidates[j].dominates(
+                    self.candidates[i], use_crit_score=self.use_crit_score
+                ):
                     dominated = True
                     break
             if not dominated:
@@ -173,19 +204,70 @@ class OptState:
         self.structures.extend(records)
         self._structure_hv_cache = None
 
+    def refresh_candidate_representatives(self) -> None:
+        """Rebuild coherent candidate vectors from the persisted structure pool."""
+        from scoring.score_fn import structure_selection_score
+
+        by_candidate: dict[tuple[int, str], list[StructureRecord]] = {}
+        for structure in self.structures:
+            by_candidate.setdefault((structure.round_num, structure.tag), []).append(structure)
+
+        for candidate in self.candidates:
+            structures = by_candidate.get((candidate.round_num, candidate.tag), [])
+            if not structures:
+                continue
+
+            def selection_key(structure: StructureRecord) -> tuple:
+                score = structure_selection_score(
+                    rank=structure.rank_score,
+                    epitope_recall=structure.epitope_recall,
+                    clash_low=structure.clash_low,
+                    crit_score=structure.crit_score,
+                    use_crit_score=self.use_crit_score,
+                )
+                return (
+                    score,
+                    structure.rank_score,
+                    structure.epitope_recall,
+                    structure.clash_low,
+                    structure.sample,
+                )
+
+            representative = max(structures, key=selection_key)
+            score = structure_selection_score(
+                rank=representative.rank_score,
+                epitope_recall=representative.epitope_recall,
+                clash_low=representative.clash_low,
+                crit_score=representative.crit_score,
+                use_crit_score=self.use_crit_score,
+            )
+            candidate.summary.update({
+                "representative_sample": representative.sample,
+                "representative_selection_score": score,
+                "representative_rank_score": representative.rank_score,
+                "representative_crit_score": representative.crit_score,
+                "representative_epitope_recall": representative.epitope_recall,
+                "representative_clash_low": representative.clash_low,
+            })
+
     def structure_pareto_front(self) -> list[StructureRecord]:
         structs = self.structures
         if not structs:
             return []
         front = []
         for i, si in enumerate(structs):
-            if not any(structs[j].dominates(si) for j in range(len(structs)) if j != i):
+            if not any(
+                structs[j].dominates(si, use_crit_score=self.use_crit_score)
+                for j in range(len(structs)) if j != i
+            ):
                 front.append(si)
         front.sort(key=lambda s: s.rank_score, reverse=True)
         return front
 
-    def structure_hypervolume(self, ref: tuple = (0.0, 0.0, 0.0, 0.0)) -> float:
-        assert ref == (0.0, 0.0, 0.0, 0.0), "ref must be the default (0,0,0,0) — cache assumes fixed ref"
+    def structure_hypervolume(self, ref: tuple | None = None) -> float:
+        dimensions = 4 if self.use_crit_score else 3
+        ref = ref or (0.0,) * dimensions
+        assert ref == (0.0,) * dimensions, "ref must be the all-zero default"
         if self._structure_hv_cache is not None:
             return self._structure_hv_cache
         front = self.structure_pareto_front()
@@ -193,8 +275,12 @@ class OptState:
             self._structure_hv_cache = 0.0
             return 0.0
         import numpy as np
-        pts = np.array([(s.rank_score-ref[0], s.crit_score-ref[1],
-                         s.pocket_coverage-ref[2], s.clash_low-ref[3]) for s in front])
+        if self.use_crit_score:
+            pts = np.array([(s.rank_score-ref[0], s.crit_score-ref[1],
+                             s.epitope_recall-ref[2], s.clash_low-ref[3]) for s in front])
+        else:
+            pts = np.array([(s.rank_score-ref[0], s.epitope_recall-ref[1],
+                             s.clash_low-ref[2]) for s in front])
         pts = pts[np.all(pts > 0, axis=1)]
         if len(pts) == 0:
             self._structure_hv_cache = 0.0
@@ -204,7 +290,7 @@ class OptState:
         # than an absolute volume. Consistent across calls as long as ref is fixed.
         hi = pts.max(axis=0)
         rng = np.random.default_rng(42)
-        samples = rng.uniform(np.zeros(4), hi, size=(40_000, 4))
+        samples = rng.uniform(np.zeros(dimensions), hi, size=(40_000, dimensions))
         covered = np.zeros(40_000, dtype=bool)
         for p in pts:
             covered |= np.all(samples <= p, axis=1)
@@ -224,11 +310,17 @@ class OptState:
         """Scalar tiebreaker for Pareto front ordering (used only for display / parent selection).
         n_valid is intentionally excluded — it's a hard-filter gate, not a trade-off objective.
         """
+        if not self.use_crit_score:
+            return (
+                0.35 * record.representative_rank_score
+                + 0.50 * record.representative_epitope_recall
+                + 0.15 * record.representative_clash_low
+            )
         return (
-            0.3 * record.rank_best
-            + 0.3 * record.pocket_coverage_best
-            + 0.3 * record.crit_score_best
-            + 0.1 * record.clash_low_best
+            0.3 * record.representative_rank_score
+            + 0.3 * record.representative_epitope_recall
+            + 0.3 * record.representative_crit_score
+            + 0.1 * record.representative_clash_low
         )
 
     def pareto_candidates(self) -> list[CandidateRecord]:
@@ -267,6 +359,7 @@ class OptState:
         path.parent.mkdir(parents=True, exist_ok=True)
         data = {
             "case_id": self.case_id,
+            "use_crit_score": self.use_crit_score,
             "candidates": [c.to_dict() for c in self.candidates],
             "pareto_front": sorted(self.pareto_front),
             "experience": self.experience,
@@ -278,12 +371,18 @@ class OptState:
     @classmethod
     def load(cls, path: str | Path) -> "OptState":
         data = json.loads(Path(path).read_text())
-        state = cls(case_id=data["case_id"])
+        state = cls(
+            case_id=data["case_id"],
+            use_crit_score=data.get("use_crit_score", True),
+        )
         state.candidates = [CandidateRecord.from_dict(d) for d in data["candidates"]]
         state.pareto_front = set(data["pareto_front"])
         state.experience = data.get("experience", "")
         state.best_idx = data.get("best_idx", -1)
         state.structures = [StructureRecord.from_dict(d) for d in data.get("structures", [])]
+        state.refresh_candidate_representatives()
+        state._recompute_pareto()
+        state._recompute_best()
         state._structure_hv_cache = None
         return state
 
@@ -301,11 +400,12 @@ class OptState:
             f"candidates={len(self.candidates)}  "
             f"pareto_size={len(self.pareto_front)}  "
             f"best={best.tag}  "
-            f"rank_best={best.rank_best:.4f}  "
+            f"representative={best.representative_sample}  "
+            f"rank={best.representative_rank_score:.4f}  "
             f"n_valid={best.n_valid}  "
-            f"crit={best.crit_score_best:.3f}  "
-            f"pocket_cov={best.pocket_coverage_best:.3f}  "
-            f"clash_low={best.clash_low_best:.3f}"
+            f"crit={best.representative_crit_score:.3f}  "
+            f"epitope_recall={best.representative_epitope_recall:.3f}  "
+            f"clash_low={best.representative_clash_low:.3f}"
         )
 
     def round_table(self) -> str:
@@ -313,17 +413,18 @@ class OptState:
         if not self.candidates:
             return "No candidates yet."
         lines = [
-            "| round | tag | rank_best | n_valid | crit_best | pocket_cov | clash_low | composite | pareto |",
-            "|-------|-----|-----------|---------|-----------|------------|-----------|-----------|--------|",
+            "| round | tag | representative | n_valid | rank | crit | epitope_recall | clash_low | score | pareto |",
+            "|-------|-----|----------------|---------|------|------|-----------------|-----------|-------|--------|",
         ]
         for i, c in enumerate(self.candidates):
             on_front = "✓" if i in self.pareto_front else ""
             lines.append(
                 f"| {c.round_num} | {c.tag} "
-                f"| {c.rank_best:.4f} | {c.n_valid} "
-                f"| {c.crit_score_best:.3f} "
-                f"| {c.pocket_coverage_best:.3f} "
-                f"| {c.clash_low_best:.3f} "
+                f"| {c.representative_sample} | {c.n_valid} "
+                f"| {c.representative_rank_score:.4f} "
+                f"| {c.representative_crit_score:.3f} "
+                f"| {c.representative_epitope_recall:.3f} "
+                f"| {c.representative_clash_low:.3f} "
                 f"| {self.composite_score(c):.4f} | {on_front} |"
             )
         return "\n".join(lines)

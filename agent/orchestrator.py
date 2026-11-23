@@ -2,7 +2,7 @@
 agent/orchestrator.py — GEPA-style Pareto optimization loop for structllm_v2.
 
 Key difference from structllm v1:
-  - Tracks a 4-objective Pareto frontier (rank_best, n_valid, crit_score_best, pocket_coverage_best)
+  - Tracks a case-aware Pareto frontier over rank, epitope recall, clash, and optional SAR
   - Meta-reviewer sees all Pareto-front candidates, not just the single best
   - State is checkpointed as JSON after every round (resume-safe)
   - Multi-GPU parallel execution via ThreadPoolExecutor
@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -34,11 +36,11 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
 from agent.llm_client import make_client, default_model, TokenUsage
-from agent.meta_reviewer import propose_tasks, update_experience
+from agent.meta_reviewer import EVIDENCE_PROFILES, propose_tasks, update_experience
 from agent.state import CandidateRecord, OptState
 from agent.sub_agent import run_task, _normalize_params
 from cases.schema import CaseConfig, load_case
-from af3_epitope.params import VANILLA
+from af3_epitope.params import VANILLA, NORMAL_MODES, validate_normal_mode
 
 
 # ---------------------------------------------------------------------------
@@ -83,9 +85,10 @@ def _print_round_summary(log, round_num: int, results: list[dict], state: OptSta
         log(
             f"  {r['tag']:30}  "
             f"n_valid={s.get('n_valid')}/{s.get('n_total')}  "
-            f"rank_best={s.get('rank_best')}  "
-            f"crit_best={s.get('crit_score_best')}  "
-            f"pocket_cov={s.get('pocket_coverage_best')}  "
+            f"representative={s.get('representative_sample')}  "
+            f"rank={s.get('representative_rank_score')}  "
+            f"crit={s.get('representative_crit_score')}  "
+            f"epitope_recall={s.get('representative_epitope_recall')}  "
             f"com_dist={s.get('com_dist_best')}  "
             f"approach_angle={s.get('approach_angle_best')}°  "
             f"signed_depth={s.get('signed_depth_best')}Å  "
@@ -96,9 +99,11 @@ def _print_round_summary(log, round_num: int, results: list[dict], state: OptSta
     for c in state.pareto_candidates():
         log(
             f"  {c.tag:30}  "
-            f"rank={c.rank_best:.4f}  n_valid={c.n_valid}  "
-            f"crit={c.crit_score_best:.3f}  pocket_cov={c.pocket_coverage_best:.3f}  "
-            f"clash_low={c.clash_low_best:.3f}"
+            f"representative={c.representative_sample}  "
+            f"rank={c.representative_rank_score:.4f}  n_valid={c.n_valid}  "
+            f"crit={c.representative_crit_score:.3f}  "
+            f"epitope_recall={c.representative_epitope_recall:.3f}  "
+            f"clash_low={c.representative_clash_low:.3f}"
         )
 
 
@@ -113,6 +118,7 @@ def run_baseline(
     runs_dir: Path,
     steps: int,
     vanilla_samples: int,
+    normal_mode: str,
     log,
 ) -> CandidateRecord:
     """Evaluate VANILLA (no guidance) as the baseline for comparison.
@@ -132,6 +138,7 @@ def run_baseline(
         "steps":      steps,
         "samples":    vanilla_samples,
         "output_dir": str(runs_dir / "round00" / "baseline_vanilla"),
+        "normal_mode": normal_mode,
     }
     log("[orchestrator] Running vanilla baseline (no guidance forces)...")
     result = run_task(task)
@@ -162,10 +169,11 @@ def generate_final_report(state: OptState, case: CaseConfig,
         f"## Optimization summary\n{state.round_table()}\n\n"
         f"## Best candidate: {best.tag if best else 'none'}\n"
         + (f"params: {json.dumps(best.params, indent=2)}\n"
-           f"rank_best={best.rank_best:.4f}  n_valid={best.n_valid}  "
-           f"crit_best={best.crit_score_best:.3f}  "
-           f"pocket_coverage_best={best.pocket_coverage_best:.3f}  "
-           f"clash_low_best={best.clash_low_best:.3f}\n" if best else "")
+           f"representative={best.representative_sample}  "
+           f"rank={best.representative_rank_score:.4f}  n_valid={best.n_valid}  "
+           f"crit={best.representative_crit_score:.3f}  "
+           f"epitope_recall={best.representative_epitope_recall:.3f}  "
+           f"clash_low={best.representative_clash_low:.3f}\n" if best else "")
         + f"\n## Accumulated experience:\n{experience}\n\n"
         "Write a concise experiment report with sections:\n"
         "1. Executive Summary (3-5 sentences)\n"
@@ -175,11 +183,12 @@ def generate_final_report(state: OptState, case: CaseConfig,
     )
 
     from agent.llm_client import run_loop
+    report_max = int(os.getenv("AGENT_REPORT_MAX_TOKENS", "8192"))
     text = run_loop(
         client=client, model=model, system=system, tools=[],
         messages=[{"role": "user", "content": user}],
         on_tool_call=lambda n, i: "{}",
-        max_tokens=4096, usage=usage,
+        max_tokens=report_max, usage=usage,
     )
     return f"# structllm_v2 Experiment Report — {case.case_id}\n\n{text}\n\n{state.round_table()}"
 
@@ -201,10 +210,19 @@ def run(
     dry_run: bool = False,
     skip_baseline: bool = False,
     resume: bool = False,
-    n_optimization: int = 4,
-    n_exploration: int = 1,
+    n_optimization: int = 3,
+    n_exploration: int = 2,
+    explore_first_percent: float = 0.0,
+    normal_mode: str = "pca",
+    evidence_profile: str = "ground_truth",
 ) -> OptState:
     runs_dir.mkdir(parents=True, exist_ok=True)
+    validate_normal_mode(normal_mode)
+    if evidence_profile not in EVIDENCE_PROFILES:
+        raise ValueError(
+            f"evidence_profile must be one of {EVIDENCE_PROFILES}; "
+            f"got {evidence_profile!r}"
+        )
     log = _Logger(runs_dir / "orchestrator.log")
     usage = TokenUsage()
 
@@ -212,40 +230,84 @@ def run(
     log(f"[orchestrator] structllm_v2 GEPA optimization")
     log(f"[orchestrator] case={case.case_id}  rounds={n_rounds}")
     log(f"[orchestrator] agent_seeds={len(agent_seeds)}×{agent_samples}  vanilla_seeds={len(vanilla_seeds)}×{vanilla_samples}")
-    log(f"[orchestrator] gpus={gpus}  steps={steps}  dry_run={dry_run}  "
-        f"n_optimization={n_optimization}  n_exploration={n_exploration}")
+    if not 0.0 <= explore_first_percent <= 100.0:
+        raise ValueError("explore_first_percent must be between 0 and 100")
+    explore_heavy_rounds = (
+        math.ceil(n_rounds * explore_first_percent / 100.0)
+        if explore_first_percent > 0 else 0
+    )
+    log(f"[orchestrator] gpus={gpus}  steps={steps}  normal_mode={normal_mode}  "
+        f"evidence_profile={evidence_profile}  dry_run={dry_run}  "
+        f"n_optimization={n_optimization}  n_exploration={n_exploration}  "
+        f"explore_first_percent={explore_first_percent:g}")
     log(f"{'='*60}\n")
 
     # Load or init state
     state_path = runs_dir / "state.json"
+    use_crit_score = bool(case.sar_weights)
     if resume and state_path.exists():
         state = OptState.load(state_path)
+        # The case configuration is authoritative for legacy checkpoints that
+        # predate case-aware Pareto objectives.
+        state.use_crit_score = use_crit_score
+        state.refresh_candidate_representatives()
+        state._recompute_pareto()
+        state._recompute_best()
+        state._structure_hv_cache = None
         log(f"[orchestrator] Resumed state: {state.summary_str()}")
         start_round = (max(c.round_num for c in state.candidates) + 1) if state.candidates else 1
     else:
-        state = OptState(case_id=case.case_id)
+        state = OptState(case_id=case.case_id, use_crit_score=use_crit_score)
         start_round = 1
 
         # Round 0: baseline — stored for reference but NOT added to Pareto front
         if not skip_baseline and not dry_run:
-            baseline_rec = run_baseline(case, vanilla_seeds, gpus, runs_dir, steps, vanilla_samples, log)
+            baseline_rec = run_baseline(
+                case, vanilla_seeds, gpus, runs_dir, steps, vanilla_samples,
+                normal_mode, log,
+            )
             # Store in candidates list without updating Pareto front
             state.candidates.append(baseline_rec)
             state.save(state_path)
             s = baseline_rec.summary
             log(
                 f"[orchestrator] Baseline recorded (reference only, not in Pareto):  "
-                f"rank_best={s.get('rank_best')}  n_valid={s.get('n_valid')}/{s.get('n_total')}  "
-                f"crit_best={s.get('crit_score_best')}  pocket_cov={s.get('pocket_coverage_best')}  "
+                f"representative={s.get('representative_sample')}  "
+                f"rank={s.get('representative_rank_score')}  n_valid={s.get('n_valid')}/{s.get('n_total')}  "
+                f"crit={s.get('representative_crit_score')}  "
+                f"epitope_recall={s.get('representative_epitope_recall')}  "
                 f"com_dist={s.get('com_dist_best')}  "
                 f"approach_angle={s.get('approach_angle_best')}°  signed_depth={s.get('signed_depth_best')}Å"
             )
 
+    pareto_objectives = "rank,epitope_recall,clash_low"
+    if state.use_crit_score:
+        pareto_objectives = "rank,crit_score,epitope_recall,clash_low"
+    log(f"[orchestrator] Pareto objectives: {pareto_objectives}")
+
     # Optimization rounds
-    for round_num in range(start_round, start_round + n_rounds):
+    # ``n_rounds`` is the target total, including rounds already present in a
+    # resumed state. This prevents ``--resume --rounds 5`` from accidentally
+    # appending five more rounds to a partially or fully completed five-round run.
+    for round_num in range(start_round, n_rounds + 1):
         log(f"\n{'─'*50}")
-        log(f"[orchestrator] Round {round_num}/{start_round + n_rounds - 1}  "
+        log(f"[orchestrator] Round {round_num}/{n_rounds}  "
             f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+
+        round_n_optimization = n_optimization
+        round_n_exploration = n_exploration
+        phase = "static"
+        if explore_first_percent > 0:
+            if round_num <= explore_heavy_rounds:
+                round_n_optimization, round_n_exploration = 1, 4
+                phase = "explore-heavy"
+            else:
+                round_n_optimization, round_n_exploration = 4, 1
+                phase = "exploit-heavy"
+        log(
+            f"[orchestrator] Task mix: phase={phase}  "
+            f"exploitation={round_n_optimization}  exploration={round_n_exploration}"
+        )
 
         # Meta-reviewer: propose tasks from Pareto front
         log("[orchestrator] Running meta-reviewer...")
@@ -257,13 +319,30 @@ def run(
             gpus=gpus,
             usage=usage,
             runs_dir=runs_dir,
-            n_optimization=n_optimization,
-            n_exploration=n_exploration,
+            n_optimization=round_n_optimization,
+            n_exploration=round_n_exploration,
+            samples_per_seed=agent_samples,
+            normal_mode=normal_mode,
+            evidence_profile=evidence_profile,
         )
+        actual_mix = {
+            "optimization": sum(t.get("type") == "optimization" for t in tasks),
+            "exploration": sum(t.get("type") == "exploration" for t in tasks),
+        }
+        expected_mix = {
+            "optimization": round_n_optimization,
+            "exploration": round_n_exploration,
+        }
+        if actual_mix != expected_mix or len(tasks) != sum(expected_mix.values()):
+            raise RuntimeError(
+                f"Round {round_num} task budget mismatch: "
+                f"expected={expected_mix}, actual={actual_mix}, total={len(tasks)}"
+            )
         _assign_output_dirs(tasks, runs_dir, round_num)
         for t in tasks:
             t.setdefault("samples", agent_samples)
             t.setdefault("steps", steps)
+            t["normal_mode"] = normal_mode
 
         log(f"[orchestrator] {len(tasks)} task(s) proposed:")
         for t in tasks:
@@ -290,15 +369,22 @@ def run(
                     log(
                         f"[orchestrator] ✓ {tag}: "
                         f"n_valid={s.get('n_valid')}/{s.get('n_total')}  "
-                        f"rank_best={s.get('rank_best')}  "
-                        f"crit_best={s.get('crit_score_best')}  "
-                        f"pocket_cov={s.get('pocket_coverage_best')}  "
+                        f"representative={s.get('representative_sample')}  "
+                        f"rank={s.get('representative_rank_score')}  "
+                        f"crit={s.get('representative_crit_score')}  "
+                        f"epitope_recall={s.get('representative_epitope_recall')}  "
                         f"com_dist={s.get('com_dist_best')}  "
                         f"approach_angle={s.get('approach_angle_best')}°  "
                         f"signed_depth={s.get('signed_depth_best')}Å"
                     )
                 except Exception as e:
                     log(f"[orchestrator] ✗ ERROR in task {tag}: {e}")
+
+        if os.environ.get("AGENT_STRICT_AF3") == "1" and len(results) != len(tasks):
+            raise RuntimeError(
+                f"Round {round_num} incomplete: {len(results)}/{len(tasks)} tasks; "
+                "not advancing the search or checkpoint"
+            )
 
         # Update Pareto state (candidate-level) + structure pool (structure-level)
         for r in results:
@@ -309,6 +395,12 @@ def run(
                 s.round_num = round_num
             if structs:
                 state.add_structures(structs)
+
+        # Candidate Pareto coordinates must come from one persisted real
+        # structure, never from independently aggregated per-metric maxima.
+        state.refresh_candidate_representatives()
+        state._recompute_pareto()
+        state._recompute_best()
 
         # Update experience (safe fallback if propose call missed it)
         state.experience = update_experience(
@@ -351,23 +443,41 @@ if __name__ == "__main__":
     parser.add_argument("--case",           required=True,
                         help="Path to case.json or case directory")
     parser.add_argument("--rounds",          type=int,  default=5,
-                        help="Number of optimization rounds")
+                        help="Target total number of optimization rounds")
     parser.add_argument("--agent-seeds",    type=int,  default=2,
-                        help="Number of AF3 seeds per agent optimization task (default 1)")
+                        help="Number of AF3 seeds per agent optimization task (default 2)")
     parser.add_argument("--vanilla-seeds",  type=int,  default=6,
-                        help="Number of AF3 seeds for vanilla baseline (default 3)")
+                        help="Number of AF3 seeds for vanilla baseline (default 6)")
     parser.add_argument("--gpu",            type=int,  nargs="+", default=[1],
                         help="GPU device ID(s); multiple = parallel tasks (e.g. --gpu 0 1 2)")
     parser.add_argument("--runs-dir",       type=str,  default=None,
                         help="Output directory (default: runs/<case_id>)")
     parser.add_argument("--steps",          type=int,  default=200,
                         help="num_diffusion_steps for AF3")
-    parser.add_argument("--n-optimization", type=int,  default=4,
-                        help="Number of exploitation (optimization) tasks per round (default 4)")
-    parser.add_argument("--n-exploration",  type=int,  default=1,
-                        help="Number of exploration tasks per round (default 1)")
+    parser.add_argument("--n-optimization", type=int,  default=3,
+                        help="Number of exploitation (optimization) tasks per round (default 3)")
+    parser.add_argument("--n-exploration",  type=int,  default=2,
+                        help="Number of exploration tasks per round (default 2)")
+    parser.add_argument(
+        "--explore-first-percent", type=float, default=0.0,
+        help=("Front-loaded exploration percentage: early rounds use 4 exploration + "
+              "1 exploitation, remaining rounds use 1 exploration + 4 exploitation; "
+              "0 keeps the static --n-* task mix"),
+    )
     parser.add_argument("--agent-samples",  type=int,  default=1,
                         help="num_diffusion_samples per seed for agent optimization tasks (default 1)")
+    parser.add_argument(
+        "--normal-mode",
+        choices=NORMAL_MODES,
+        default="pca",
+        help="Run-level force-normal definition (default: pca)",
+    )
+    parser.add_argument(
+        "--evidence-profile",
+        choices=EVIDENCE_PROFILES,
+        default="ground_truth",
+        help="LLM evidence semantics (default: ground_truth)",
+    )
     parser.add_argument("--vanilla-samples", type=int, default=5,
                         help="num_diffusion_samples per seed for vanilla baseline (default 5)")
     parser.add_argument("--dry-run",        action="store_true",
@@ -377,6 +487,15 @@ if __name__ == "__main__":
     parser.add_argument("--resume",         action="store_true",
                         help="Resume from existing state.json in runs-dir")
     args = parser.parse_args()
+
+    if args.rounds < 1:
+        parser.error("--rounds must be at least 1")
+    if args.agent_seeds < 1 or args.agent_samples < 1:
+        parser.error("--agent-seeds and --agent-samples must be at least 1")
+    if args.n_optimization < 0 or args.n_exploration < 0:
+        parser.error("--n-optimization and --n-exploration must be non-negative")
+    if args.n_optimization + args.n_exploration < 1:
+        parser.error("at least one optimization or exploration task is required")
 
     case = load_case(args.case)
 
@@ -404,6 +523,9 @@ if __name__ == "__main__":
         resume=args.resume,
         n_optimization=args.n_optimization,
         n_exploration=args.n_exploration,
+        explore_first_percent=args.explore_first_percent,
+        normal_mode=args.normal_mode,
+        evidence_profile=args.evidence_profile,
     )
 
     print(f"\nDone. Final state:\n{final_state.round_table()}")

@@ -27,7 +27,7 @@ class ScoringConfig:
     must_contact: list[int] = field(default_factory=list)
     must_not_contact: list[int] = field(default_factory=list)
     # Minimum epitope recall (fraction of epitope residues contacted); 0.0 = disabled
-    min_epi_recall: float = 0.0
+    min_epitope_recall: float = 0.0
 
 
 @dataclass
@@ -38,11 +38,59 @@ class ParamBound:
     type: str = "float"
 
 
+_CANONICAL_AGENT_PARAM_SPACE = {
+    "eta":                 (0.0, 60.0, 20.0, "float"),
+    "d_approach":          (0.0, 25.0, 10.0, "float"),
+    "d0":                  (2.0, 15.0, None, "float"),
+    "tmin":                (1.0, 40.0, 20.0, "float"),
+    "whs":                 (0.0, 30.0, 10.0, "float"),
+    "margin":            (-10.0,  5.0,  0.0, "float"),
+    "rclash":              (2.0,  3.5,  2.5, "float"),
+    "wclash":             (20.0, 200.0, 80.0, "float"),
+    "clash_tmin":          (5.0, 80.0, 40.0, "float"),
+    "num_diffusion_steps": (100.0, 500.0, 200.0, "int"),
+}
+
+
+def _load_param_space(raw_space: dict, d0_default: float) -> dict[str, ParamBound]:
+    """Load parameter bounds, upgrading legacy AF3_EPITOPE_* spaces.
+
+    Legacy linear cases used environment-variable names and narrower ranges, so
+    canonical agent proposals bypassed their declared bounds. Upgrade those cases
+    to the same names and exploration ranges used by cyclic agent cases.
+    """
+    uses_legacy_names = any(str(name).startswith("AF3_EPITOPE_") for name in raw_space)
+    if uses_legacy_names:
+        legacy_d0 = raw_space.get("d0", {})
+        resolved_d0 = float(legacy_d0.get("default", d0_default))
+        return {
+            name: ParamBound(
+                min=minimum,
+                max=maximum,
+                default=resolved_d0 if name == "d0" else float(default),
+                type=param_type,
+            )
+            for name, (minimum, maximum, default, param_type)
+            in _CANONICAL_AGENT_PARAM_SPACE.items()
+        }
+
+    return {
+        name: ParamBound(
+            min=float(bound["min"]),
+            max=float(bound["max"]),
+            default=float(bound["default"]),
+            type=bound.get("type", "float"),
+        )
+        for name, bound in raw_space.items()
+    }
+
+
 @dataclass
 class CaseConfig:
     # Identity
     case_id: str
     description: str
+    is_cyclic: bool
 
     # Chain mapping (1-based asym_id → chain letter via chr(64 + id))
     pep_asym_id: int         # peptide chain
@@ -123,6 +171,14 @@ def load_case(path: str | Path) -> CaseConfig:
             f"Case JSON '{path}' is missing required fields: {missing}"
         )
 
+    is_cyclic = bool(
+        raw.get("is_cyclic", False)
+        or (
+            isinstance(raw.get("cyclic"), dict)
+            and raw["cyclic"].get("is_cyclic", False)
+        )
+    )
+
     s = raw["scoring"]
     if "clash_cutoff_aa" not in s:
         raise ValueError(
@@ -150,17 +206,15 @@ def load_case(path: str | Path) -> CaseConfig:
         com_filter_factor=_com_ff if _com_ff is not None else 2.0,  # placeholder
         must_contact=[int(x) for x in s.get("must_contact", [])],
         must_not_contact=[int(x) for x in s.get("must_not_contact", [])],
-        min_epi_recall=float(s.get("min_epi_recall", 0.0)),
+        min_epitope_recall=float(
+            s.get("min_epitope_recall", s.get("min_epi_recall", 0.0))
+        ),
     )
 
-    param_space: dict[str, ParamBound] = {}
-    for k, v in raw["param_space"].items():
-        param_space[k] = ParamBound(
-            min=float(v["min"]),
-            max=float(v["max"]),
-            default=float(v["default"]),
-            type=v.get("type", "float"),
-        )
+    topology_d0_default = raw.get("rg") if is_cyclic else 5.0
+    if topology_d0_default is None:
+        topology_d0_default = 5.0
+    param_space = _load_param_space(raw["param_space"], float(topology_d0_default))
 
     def _resolve(p: str | None) -> str | None:
         """Resolve a path relative to case_dir if it is not absolute."""
@@ -193,6 +247,7 @@ def load_case(path: str | Path) -> CaseConfig:
     case = CaseConfig(
         case_id=raw["case_id"],
         description=raw.get("description", ""),
+        is_cyclic=is_cyclic,
         pep_asym_id=int(raw["pep_asym_id"]),
         epi_asym_ids=(
             [int(x) for x in raw["epi_asym_ids"]]

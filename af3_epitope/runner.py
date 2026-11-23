@@ -32,13 +32,18 @@ from pathlib import Path
 # Allow running as script from repo root
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from af3_epitope.params import ForceParams, VANILLA
+from af3_epitope.params import ForceParams, VANILLA, NORMAL_MODES, validate_normal_mode
 from cases.schema import CaseConfig, load_case
 
 
 def _asym_to_chain(asym_id: int) -> str:
     """Convert 1-based asym_id to chain letter (1→A, 2→B, ...)."""
     return chr(64 + asym_id)
+
+
+def _case_default_d0(case: CaseConfig) -> float:
+    """Return the benchmark default while allowing explicit params to override it."""
+    return float(case.rg) if case.is_cyclic and case.rg is not None else 5.0
 
 
 def run_guided_af3(
@@ -49,6 +54,7 @@ def run_guided_af3(
     num_diffusion_steps: int = 200,
     num_diffusion_samples: int = 5,
     gpu: int = 1,
+    normal_mode: str = "pca",
 ) -> tuple[Path, int]:
     """Run AF3 with epitope guidance for a given set of seeds.
 
@@ -65,11 +71,15 @@ def run_guided_af3(
         (output_dir, returncode)
     """
     params.validate()
+    validate_normal_mode(normal_mode)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Build seed JSON from base complex JSON
-    af3_json_path = Path(case.af3_json)
+    if input_dir := os.environ.get('AF3_INPUT_DIR'):
+        af3_json_path = Path(input_dir) / f'{case.case_id}.json'
+    else:
+        af3_json_path = Path(os.environ.get('AF3_INPUT_JSON', case.af3_json))
     if not af3_json_path.exists():
         raise FileNotFoundError(f"af3_json not found: {af3_json_path}")
     d = json.loads(af3_json_path.read_text())
@@ -83,33 +93,40 @@ def run_guided_af3(
     # Format: "asym_id:resid,asym_id:resid,..."
     epi_res = ",".join(f"{r[0]}:{r[1]}" for r in case.epitope_residues)
     env = os.environ.copy()
-    env.update(params.to_env_dict(rg=case.rg))
+    env.pop('LD_LIBRARY_PATH', None)
+    # Match the benchmark defaults while keeping explicit agent proposals free:
+    # cyclic peptides use their measured Rg; linear peptides use 5 A.
+    default_d0 = _case_default_d0(case)
+    env.update(params.to_env_dict(default_d0=default_d0, normal_mode=normal_mode))
     env.update({
         "AF3_EPITOPE_RESIDUES":   epi_res,
         "AF3_EPITOPE_PEP_CHAIN":  str(case.pep_asym_id),
         "AF3_EPITOPE_EPI_CHAIN":  ",".join(str(x) for x in case.epi_asym_ids),
+        "AF3_EPITOPE_REC_CHAINS": ",".join(str(x) for x in case.rec_chains),
         "CUDA_VISIBLE_DEVICES":   str(gpu),
     })
 
-    cmd = (
-        f"conda run -n {case.af3_env} --no-capture-output "
-        f"python {case.af3_path} "
-        f"--json_path={tmp.name} "
-        f"--output_dir={output_dir} "
-        f"--run_data_pipeline=False "
-        f"--run_inference=True "
-        f"--num_diffusion_steps={num_diffusion_steps} "
-        f"--num_diffusion_samples={num_diffusion_samples}"
-    )
+    af3_env = os.environ.get("AF3_ENV", case.af3_env)
+    af3_path = os.environ.get("AF3_PATH", case.af3_path)
+    cmd = [
+        "conda", "run", "-n", af3_env, "--no-capture-output",
+        "python", str(af3_path), f"--json_path={tmp.name}",
+        f"--output_dir={output_dir}", "--run_data_pipeline=False",
+        "--run_inference=True", f"--num_diffusion_steps={num_diffusion_steps}",
+        f"--num_diffusion_samples={num_diffusion_samples}",
+    ]
     print(
         f"[run_guided_af3] eta={params.eta} d_approach={params.d_approach} "
         f"whs={params.whs} rclash={params.rclash} wclash={params.wclash} "
         f"clash_tmin={params.clash_tmin} steps={num_diffusion_steps} "
-        f"samples={num_diffusion_samples} n_seeds={len(seeds)} rg={case.rg}"
+        f"samples={num_diffusion_samples} n_seeds={len(seeds)} "
+        f"normal_mode={normal_mode} rg={case.rg}"
     )
 
-    result = subprocess.run(cmd, shell=True, env=env)
-    os.unlink(tmp.name)
+    try:
+        result = subprocess.run(cmd, env=env)
+    finally:
+        os.unlink(tmp.name)
 
     if result.returncode != 0:
         print(f"[run_guided_af3] WARNING: AF3 exited with code {result.returncode}")
@@ -211,7 +228,8 @@ def init_case(
         epi_by_chain.setdefault(ch, set()).add(resid)
     epi_sasa = _compute_epi_sasa(cif, rec_chain_ids, epi_by_chain)
 
-    print(f"[init_case] Rg = {rg:.2f} Å  →  d0 = {rg/2:.2f} Å")
+    default_d0 = rg if case.is_cyclic else 5.0
+    print(f"[init_case] Rg = {rg:.2f} A  ->  default d0 = {default_d0:.2f} A")
     print(
         f"[init_case] mean epitope SASA = {epi_sasa:.1f} Å²  "
         f"({'pocket' if epi_sasa < 40 else 'surface'} binder)"
@@ -245,6 +263,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--seeds", default="1",
                    help="Comma-separated seed list, e.g. '1,2,3' (default: 1)")
     p.add_argument("--steps", type=int, default=200, help="num_diffusion_steps (default: 200)")
+    p.add_argument("--samples", type=int, default=5,
+                   help="num_diffusion_samples per seed (default: 5)")
     p.add_argument("--gpu", type=int, default=1, help="CUDA device index (default: 1)")
     p.add_argument("--vanilla", action="store_true",
                    help="Run vanilla AF3 with no guidance forces")
@@ -262,7 +282,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tmin",       type=float, default=1.0,
                    help="noise level below which epitope pull force turns OFF (bias_tmin, default 1.0)")
     p.add_argument("--d0",         type=float, default=None,
-                   help="Dead zone radius (Å); omit to auto-set from case.rg/2")
+                   help="Dead zone radius (A); omit for cyclic=Rg, linear=5 A")
+    p.add_argument(
+        "--normal-mode",
+        choices=NORMAL_MODES,
+        default="pca",
+        help="Run-level force-normal definition (default: pca)",
+    )
     return p
 
 
@@ -316,7 +342,9 @@ if __name__ == "__main__":
         case, params, seeds,
         output_dir=Path(args.output_dir),
         num_diffusion_steps=args.steps,
+        num_diffusion_samples=args.samples,
         gpu=args.gpu,
+        normal_mode=args.normal_mode,
     )
     print(f"[done] output_dir={out_dir}  returncode={rc}")
     sys.exit(rc)

@@ -151,7 +151,7 @@ def compute_com_dist(
 def compute_rg(cif_path: str, pep_chain: str) -> float:
     """Radius of gyration (Å) of peptide heavy atoms.
 
-    Used to set d0 = rg/2 for the COM-well dead zone.
+    Used as the cyclic-peptide default for the COM-well dead zone.
     Also reported as a diagnostic metric alongside com_dist.
     """
     residues = _parse_residue_atoms(cif_path, (pep_chain,))
@@ -244,18 +244,17 @@ def compute_sar_contacts(
     return contacts
 
 
-def compute_pocket_coverage(
+def compute_epitope_recall(
     cif_path: str,
     pep_chain: str,
     rec_chains: tuple[str, ...],
     epi_residues: list[list],
     contact_cutoff: float = 4.0,
 ) -> float:
-    """Fraction of predicted interface receptor residues that overlap with the input pocket.
+    """Fraction of input epitope residues contacted by the predicted peptide.
 
-    numerator:   receptor residues within contact_cutoff Å of any peptide heavy atom
-                 that are also in epi_residues (matching chain + resid)
-    denominator: all receptor residues within contact_cutoff Å of any peptide heavy atom
+    numerator:   input epitope residues within contact_cutoff A of the peptide
+    denominator: all input epitope residues
 
     Returns 0.0 if no receptor residues are within cutoff of the peptide.
     """
@@ -289,6 +288,11 @@ def compute_pocket_coverage(
     return round(overlap / len(epi_set), 4)
 
 
+# Backward-compatible import for external analysis code. New outputs and agent
+# state use ``epitope_recall`` exclusively.
+compute_pocket_coverage = compute_epitope_recall
+
+
 def compute_approach_geometry(
     cif_path: str,
     pep_chain: str,
@@ -296,31 +300,22 @@ def compute_approach_geometry(
     epi_residues: list[list],
     local_radius: float = 12.0,
 ) -> dict[str, float]:
-    """Compute approach angle and signed depth using local receptor density for n_hat.
+    """Compute PCA guidance geometry plus legacy local-density diagnostics.
 
-    n_hat is estimated via local receptor atom density around the epitope,
-    inspired by MaSIF's surface patch approach:
-        - Collect all receptor heavy atoms within local_radius Å of epi_COM.
-        - Their density centroid = local "protein interior" direction.
-        - n_hat = normalize(epi_COM - local_density_center)
-          → points away from dense protein interior toward solvent.
-        - Fallback to PCA of epitope CA atoms if < 5 local atoms found.
-        - Sign always fixed: dot(n_hat, epi_COM - global_rec_COM) > 0.
-
-    Metrics:
-      approach_angle_deg: angle (0–180°) between (pep_COM - epi_COM) and n_hat.
-          <90°: peptide on solvent side.  >90°: peptide on interior side.
-
-      signed_depth_ang: projection of (pep_COM - epi_COM) onto n_hat (Å).
-          Positive = solvent side.  Negative = buried behind epitope plane.
-
-    Returns:
-        {'approach_angle_deg': float, 'signed_depth_ang': float}
-        Both NaN on parsing failure.
+    The primary PCA normal exactly mirrors AF3 ``comwell_hs_grad``: PCA over
+    all epitope heavy atoms, oriented by ``epi_COM - receptor_COM``. The local
+    density normal is retained only for comparison in evaluation CSV files.
     """
+    nan = float("nan")
     nan_result = {
-        "approach_angle_deg": float("nan"),
-        "signed_depth_ang":   float("nan"),
+        "approach_angle_deg": nan,
+        "signed_depth_ang": nan,
+        "approach_angle_local_deg": nan,
+        "signed_depth_local_ang": nan,
+        "approach_angle_pca_deg": nan,
+        "signed_depth_pca_ang": nan,
+        "pca_local_normal_angle_deg": nan,
+        "pca_local_side_disagreement": False,
     }
 
     epi_by_chain: dict[str, set[int]] = {}
@@ -330,7 +325,6 @@ def compute_approach_geometry(
 
     all_chains = set(rec_chains) | {pep_chain} | set(epi_by_chain.keys())
     residues  = _parse_residue_atoms(cif_path, all_chains)
-    ca_coords = _parse_ca_atoms(cif_path, all_chains)
 
     # Peptide COM
     pep_atoms = [xyz for (ch, _), xyzs in residues.items()
@@ -355,49 +349,67 @@ def compute_approach_geometry(
     rec_arr = np.array(rec_atoms)
     rec_com = rec_arr.mean(axis=0)   # global, for sign disambiguation only
 
-    # ── n_hat: local receptor density ────────────────────────────────────────
+    def oriented_normal(n_raw: np.ndarray) -> np.ndarray | None:
+        if np.dot(n_raw, epi_com - rec_com) < 0:
+            n_raw = -n_raw
+        n_norm = np.linalg.norm(n_raw)
+        if n_norm < 1e-6:
+            return None
+        return n_raw / n_norm
+
+    def geometry(n_raw: np.ndarray) -> tuple[float, float]:
+        n_hat = oriented_normal(n_raw)
+        v_approach = pep_com - epi_com
+        v_norm = np.linalg.norm(v_approach)
+        if n_hat is None or v_norm < 1e-6:
+            return nan, nan
+        cos_theta = float(np.clip(np.dot(v_approach / v_norm, n_hat), -1.0, 1.0))
+        return (
+            round(float(np.degrees(np.arccos(cos_theta))), 1),
+            round(float(np.dot(v_approach, n_hat)), 2),
+        )
+
+    # Match AF3 guidance: PCA over all epitope heavy atoms.
+    epi_arr = np.asarray(epi_atoms)
+    centered = epi_arr - epi_arr.mean(axis=0)
+    covariance = (centered.T @ centered) / len(epi_arr)
+    _, eigenvectors = np.linalg.eigh(covariance)
+    pca_angle, pca_depth = geometry(eigenvectors[:, 0])
+
+    # Legacy local-density normal, retained as a diagnostic comparison.
     dists = np.linalg.norm(rec_arr - epi_com, axis=1)
     local_mask = dists < local_radius
-
     if local_mask.sum() >= 5:
         local_center = rec_arr[local_mask].mean(axis=0)
-        n_raw = epi_com - local_center
+        local_raw = epi_com - local_center
     else:
-        # Fallback: PCA of epitope CA atoms
-        epi_ca = np.array([
-            ca_coords[(ch, r)]
-            for ch, rset in epi_by_chain.items()
-            for r in rset if (ch, r) in ca_coords
-        ])
-        if len(epi_ca) >= 3:
-            centered = epi_ca - epi_ca.mean(axis=0)
-            _, _, Vt = np.linalg.svd(centered, full_matrices=False)
-            n_raw = Vt[-1]
-        else:
-            n_raw = epi_com - rec_com
-
-    # Sign: n_hat must point away from protein interior toward solvent
-    if np.dot(n_raw, epi_com - rec_com) < 0:
-        n_raw = -n_raw
-
-    n_norm = np.linalg.norm(n_raw)
-    if n_norm < 1e-6:
-        return nan_result
-    n_hat = n_raw / n_norm
-
-    # ── Approach angle and signed depth ──────────────────────────────────────
-    v_approach = pep_com - epi_com
-    v_norm = np.linalg.norm(v_approach)
-    if v_norm < 1e-6:
-        return nan_result
-
-    cos_theta = float(np.clip(np.dot(v_approach / v_norm, n_hat), -1.0, 1.0))
-    approach_angle_deg = float(np.degrees(np.arccos(cos_theta)))
-    signed_depth_ang   = float(np.dot(v_approach, n_hat))
+        local_raw = epi_com - rec_com
+    local_angle, local_depth = geometry(local_raw)
+    pca_normal = oriented_normal(eigenvectors[:, 0])
+    local_normal = oriented_normal(local_raw)
+    if pca_normal is None or local_normal is None:
+        normal_angle = nan
+        side_disagreement = False
+    else:
+        normal_angle = round(float(np.degrees(np.arccos(np.clip(
+            np.dot(pca_normal, local_normal), -1.0, 1.0
+        )))), 1)
+        side_disagreement = bool(
+            pca_depth * local_depth < 0
+            if not np.isnan(pca_depth) and not np.isnan(local_depth)
+            else False
+        )
 
     return {
-        "approach_angle_deg": round(approach_angle_deg, 1),
-        "signed_depth_ang":   round(signed_depth_ang, 2),
+        # Preserve the original agent diagnostic: 12 A local receptor density.
+        "approach_angle_deg": local_angle,
+        "signed_depth_ang": local_depth,
+        "approach_angle_local_deg": local_angle,
+        "signed_depth_local_ang": local_depth,
+        "approach_angle_pca_deg": pca_angle,
+        "signed_depth_pca_ang": pca_depth,
+        "pca_local_normal_angle_deg": normal_angle,
+        "pca_local_side_disagreement": side_disagreement,
     }
 
 
@@ -417,7 +429,12 @@ def read_af3_conf(
         {'pae_min_pep_rec': float, 'pep_rec_iptm': float}  (NaN on failure)
     """
     out = {"pae_min_pep_rec": float("nan"), "pep_rec_iptm": float("nan")}
-    p = Path(sample_dir) / "summary_confidences.json"
+    sample_dir = Path(sample_dir)
+    p = sample_dir / "summary_confidences.json"
+    if not p.exists():
+        matches = sorted(sample_dir.glob("*_summary_confidences.json"))
+        if matches:
+            p = matches[0]
     if not p.exists():
         return out
     try:
@@ -458,7 +475,12 @@ def read_sar_weighted_pae(
     Lower is better (better predicted interface for functionally important residues).
     Returns NaN if confidences.json is missing or no weighted residues are found.
     """
-    p = Path(sample_dir) / "confidences.json"
+    sample_dir = Path(sample_dir)
+    p = sample_dir / "confidences.json"
+    if not p.exists():
+        matches = sorted(sample_dir.glob("*_confidences.json"))
+        if matches:
+            p = matches[0]
     if not p.exists():
         return float("nan")
     try:
