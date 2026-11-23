@@ -1,0 +1,70 @@
+{
+  "dialect": "alphafold3",
+  "version": 4,
+  "name": "7uxk_B",
+  "sequences": [
+    {
+      "protein": {
+        "id": "A",
+        "sequence": "GMENFQKVEKIGEGTYGVVYKARNKLTGEVVALKKIRLDTETEGVPSTAIREISLLKELNHPNIVKLLDVIHTENKLYLVFEFLHQDLKKFMDASALTGIPLPLIKSYLFQLLQGLAFCHSHRVLHRDLKPQNLLINTEGAIKLADFGLARAFGVPVRTYTHEVVTLWYRAPEILLGCKYYSTAVDIWSLGCIFAEMVTRRALFPGDSEIDQLFRIFRTLGTPDEVVWPGVTSMPDYKPSFPKWARQDFSKVVPPLDEDGRSLLSQMLHYDPNKRISAKAALAHPFFQDVTKPVPHLRL",
+        "modifications": [],
+        "unpairedMsa": "",
+        "pairedMsa": "",
+        "templates": []
+      }
+    },
+    {
+      "protein": {
+        "id": "B",
+        "sequence": "XFECLDAFFSC",
+        "modifications": [
+          {
+            "ptmType": "ACE",
+            "ptmPosition": 1
+          }
+        ],
+        "unpairedMsa": "",
+        "pairedMsa": "",
+        "templates": []
+      }
+    },
+    {
+      "ligand": {
+        "id": "C",
+        "ccdCodes": [
+          "WHL"
+        ]
+      }
+    }
+  ],
+  "modelSeeds": [
+    1
+  ],
+  "bondedAtomPairs": [
+    [
+      [
+        "B",
+        4,
+        "SG"
+      ],
+      [
+        "C",
+        1,
+        "CH"
+      ]
+    ],
+    [
+      [
+        "B",
+        11,
+        "SG"
+      ],
+      [
+        "C",
+        1,
+        "CK"
+      ]
+    ]
+  ],
+  "userCCD": null
+}

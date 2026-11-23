@@ -78,6 +78,29 @@ settings per round, seeds, samples per setting and prior evidence profile.
 Prediction outputs use AF3's mmCIF format. The agent also writes its round
 history and candidate scores in the run directory.
 
+## Quick start
+
+The [7UXK example](examples/7uxk_B) provides a case file and a self-contained
+AF3 input for testing the workflow. It uses empty MSAs and templates to keep
+the example small. It is intended for a smoke test of the inference path.
+
+With the environment variables from the installation section set, run:
+
+```sh
+python -m af3_epitope.runner --case examples/7uxk_B/case.json \
+  --output_dir runs/example-guided --gpu 0 --seeds 1 --samples 1 --steps 12
+python -m af3_epitope.runner --case examples/7uxk_B/case.json --vanilla \
+  --output_dir runs/example-vanilla --gpu 0 --seeds 1 --samples 1 --steps 12
+```
+
+To try two rounds of adaptive exploration, configure an LLM provider and run:
+
+```sh
+python -m agent.orchestrator --case examples/7uxk_B/case.json \
+  --runs-dir runs/example-agent --gpu 0 --rounds 2 --skip-baseline \
+  --agent-seeds 1 --agent-samples 1 --n-optimization 1 --n-exploration 0
+```
+
 ## Cyclic peptide connections
 
 The [cyclic bond manifest](data/af3_cyclic_bonded_atom_pairs.csv) lists the
