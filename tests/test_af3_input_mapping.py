@@ -73,14 +73,19 @@ def test_invalid_chain_fields_produce_case_validation_error(tmp_path, field, val
         load_case(path)
 
 
-def test_cold_start_and_prediction_use_the_same_directory_override(tmp_path, monkeypatch):
+@pytest.mark.parametrize("directory_override", [False, True])
+def test_cold_start_and_prediction_use_the_same_input(tmp_path, monkeypatch, directory_override):
     case = load_case(EXAMPLE)
     data = json.loads((EXAMPLE / "input.json").read_text())
     sequence = "Y" * 299
     data["sequences"][0]["protein"]["sequence"] = sequence
-    (tmp_path / f"{case.case_id}.json").write_text(json.dumps(data))
-    monkeypatch.setenv("AF3_INPUT_DIR", str(tmp_path))
-    monkeypatch.setenv("AF3_INPUT_JSON", str(EXAMPLE / "input.json"))
+    input_path = tmp_path / f"{case.case_id}.json"
+    input_path.write_text(json.dumps(data))
+    if directory_override:
+        monkeypatch.setenv("AF3_INPUT_DIR", str(tmp_path))
+    else:
+        monkeypatch.delenv("AF3_INPUT_DIR", raising=False)
+        case = replace(case, af3_json=str(input_path))
     assert sequence in build_cold_start_context(case)
 
     seen = []

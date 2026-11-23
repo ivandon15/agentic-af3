@@ -69,7 +69,7 @@ def test_runner_passes_space_path_as_one_argument_and_cleans_tempfile(tmp_path, 
     case=SimpleNamespace(case_id="case",af3_json=str(input_path),epitope_residues=[[1,1]],pep_asym_id=2,
                          epi_asym_ids=[1],rec_chains=[1],is_cyclic=False,rg=None,
                          af3_env="af3",af3_path="/path with space/run.py")
-    for key in ("AF3_INPUT_DIR","AF3_INPUT_JSON","AF3_ENV","AF3_PATH"):
+    for key in ("AF3_INPUT_DIR","AF3_ENV","AF3_PATH"):
         monkeypatch.delenv(key,raising=False)
     output=tmp_path/"proposal with spaces"
     temporary=[]

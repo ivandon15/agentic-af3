@@ -150,7 +150,7 @@ def read_af3_input(case: CaseConfig) -> tuple[Path, dict]:
     if input_dir := os.environ.get("AF3_INPUT_DIR"):
         path = Path(input_dir) / f"{case.case_id}.json"
     else:
-        path = Path(os.environ.get("AF3_INPUT_JSON", case.af3_json))
+        path = Path(case.af3_json)
     if not path.is_file():
         raise FileNotFoundError(f"af3_json not found: {path}")
     return path, json.loads(path.read_text())

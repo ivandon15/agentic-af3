@@ -67,11 +67,12 @@ This is an excerpt of the case file. List every receptor chain in
 that AF3 protein sequence]`. The Agent CLI checks the mapping before calling
 the LLM, and the standalone runner checks it before starting AF3.
 
-`af3_json` resolves relative to `case.json`. To override it, set
-`AF3_INPUT_JSON` to a specific file or `AF3_INPUT_DIR` to a directory of
-`<case_id>.json` files. The directory takes precedence if both are set.
-The Agent and AF3 use the same resolved input. The environment variables
-above also override the case-local AF3 executable and Conda settings.
+Set `af3_json` in `case.json` to choose the input for a single case.
+Relative paths resolve from the directory containing `case.json`.
+For batch runs, `AF3_INPUT_DIR` can select a directory of `<case_id>.json`
+files instead. The Agent and AF3 use the same resolved input.
+The environment variables above also override the case-local AF3 executable
+and Conda settings.
 
 ## Generate structures
 
