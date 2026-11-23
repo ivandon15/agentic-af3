@@ -97,3 +97,65 @@ def test_cold_start_and_prediction_use_the_same_input(tmp_path, monkeypatch, dir
     monkeypatch.setattr(runner.subprocess, "run", fake_af3)
     runner.run_guided_af3(case, ForceParams(), [1], tmp_path / "output")
     assert seen == [sequence]
+
+
+def test_preparation_reads_the_af3_top_ranked_model_and_persists_values(tmp_path, monkeypatch):
+    from scoring import metrics
+
+    case = replace(load_case(EXAMPLE), rg=None, epi_sasa=None)
+    case_path = tmp_path / "case.json"
+    case_path.write_text(json.dumps({"other": "unchanged"}))
+    selected = []
+
+    def fake_vanilla(case, output_dir, **kwargs):
+        assert kwargs["seeds"] == (1, 2)
+        assert kwargs["num_diffusion_samples"] == 2
+        fold = output_dir / "fold"
+        sample = fold / "seed-1_sample-0"
+        sample.mkdir(parents=True)
+        (sample / "fold_seed-1_sample-0_model.cif").write_text("sample")
+        (fold / "fold_model.cif").write_text("top")
+        (fold / "fold_ranking_scores.csv").write_text("seed,sample,ranking_score\n2,0,0.94\n")
+        return output_dir, 0
+
+    def compute_rg(path, peptide_chain):
+        assert peptide_chain == "B"
+        selected.append(Path(path).read_text())
+        return 4.5678
+
+    def compute_sasa(path, receptor_chains, site):
+        assert receptor_chains == {"A"}
+        assert site
+        selected.append(Path(path).read_text())
+        return 42.123
+
+    monkeypatch.setattr(runner, "run_vanilla_complex", fake_vanilla)
+    monkeypatch.setattr(metrics, "compute_rg", compute_rg)
+    monkeypatch.setattr(runner, "_compute_epi_sasa", compute_sasa)
+    updated = runner.init_case(case, tmp_path / "prep", case_json_path=case_path,
+                               seeds=(1, 2), num_diffusion_samples=2)
+    assert selected == ["top", "top"]
+    assert updated.rg == 4.5678 and updated.epi_sasa == 42.123
+    assert json.loads(case_path.read_text()) == {"other": "unchanged", "rg": 4.5678, "epi_sasa": 42.12}
+
+
+@pytest.mark.parametrize(("exit_code", "error"), [
+    (1, "initialization failed with exit code 1"),
+    (0, "Expected one AF3 ranking table, found 0"),
+])
+def test_incomplete_preparation_does_not_reuse_stale_results_or_rewrite_case(
+    tmp_path, monkeypatch, exit_code, error
+):
+    prep = tmp_path / "prep"
+    old = prep / "old"
+    old.mkdir(parents=True)
+    (old / "stale_ranking_scores.csv").touch()
+    (old / "stale_model.cif").write_text("stale")
+    case_path = tmp_path / "case.json"
+    case_path.write_text("{}")
+
+    monkeypatch.setattr(runner, "run_vanilla_complex",
+                        lambda case, output_dir, **kwargs: (output_dir, exit_code))
+    with pytest.raises(RuntimeError, match=error):
+        runner.init_case(load_case(EXAMPLE), prep, case_json_path=case_path)
+    assert case_path.read_text() == "{}"

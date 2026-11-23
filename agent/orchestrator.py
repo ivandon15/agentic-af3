@@ -501,6 +501,11 @@ if __name__ == "__main__":
         case = load_case(args.case)
         input_path, af3_input = read_af3_input(case)
         validate_af3_chain_mapping(case, af3_input, input_path)
+        if (case.rg is None or case.epi_sasa is None) and not args.dry_run:
+            raise ValueError(
+                "Missing rg or epi_sasa. Run python -m af3_epitope.runner "
+                "--prepare-only --case <case.json> --output_dir <preparation-dir> first."
+            )
     except (ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
 

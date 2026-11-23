@@ -74,6 +74,22 @@ files instead. The Agent and AF3 use the same resolved input.
 The environment variables above also override the case-local AF3 executable
 and Conda settings.
 
+### Initialize reference features with the runner
+
+Create your `case.json` and prepared AF3 input first. For a new case, leave
+`rg` and `epi_sasa` unset and run:
+
+```sh
+python -m af3_epitope.runner --prepare-only --case /path/to/case.json \
+  --output_dir runs/case-preparation --gpu 0 --seeds 1 --samples 1
+```
+
+The runner starts a vanilla AF3 job and uses its highest-ranked complex to
+calculate peptide radius of gyration (`rg`) and mean supplied-site SASA
+(`epi_sasa`) on the isolated receptor. It writes both values to the case file
+and exits. A case with both values already present skips prediction.
+Use the same case file for fixed guidance or Agent search below.
+
 ## Generate structures
 
 Run one set of guidance settings:
@@ -86,10 +102,9 @@ python -m af3_epitope.runner --case /path/to/case.json \
 
 The command uses the runner defaults. Use `--help` for the flags that set an
 explicit protocol. Pass `--vanilla` and a separate output directory to run the
-same input without guidance. If the case lacks precomputed reference features,
-the runner first generates an unguided structure to estimate them. The
-standalone runner writes the estimates into the supplied case file.
-Prepare these values before running the Agent CLI. It reads them from the case file.
+same input without guidance. The standalone runner can also initialize a
+new case before prediction. Use the preparation command above to generate the
+reference features separately and control its sampling budget.
 
 For adaptive exploration, set `AGENT_MODEL` and the credentials for a supported
 provider in your environment. See [agent/llm_client.py](agent/llm_client.py)

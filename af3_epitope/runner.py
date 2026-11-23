@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
-import glob
 import json
 import os
 import subprocess
@@ -135,18 +134,15 @@ def run_vanilla_complex(
     output_dir: Path,
     gpu: int = 1,
     num_diffusion_steps: int = 200,
+    *,
+    seeds: tuple[int, ...] = (1, 2, 3),
+    num_diffusion_samples: int = 5,
 ) -> tuple[Path, int]:
-    """Run vanilla AF3 on the complex JSON to obtain a structure for Rg + SASA computation.
-
-    Uses VANILLA params (no guidance forces), single seed.
-
-    Returns:
-        (output_dir, returncode)
-    """
+    """Run unguided AF3 on the complex to prepare the reference features."""
     return run_guided_af3(
-        case, VANILLA, seeds=[1,2,3],
-        output_dir=output_dir,
+        case, VANILLA, seeds=list(seeds), output_dir=output_dir,
         num_diffusion_steps=num_diffusion_steps,
+        num_diffusion_samples=num_diffusion_samples,
         gpu=gpu,
     )
 
@@ -174,7 +170,9 @@ def _compute_epi_sasa(cif_path: str, rec_chain_ids: set[str],
         for res in chain:
             if res.id[1] in epi_residues_by_chain[chain.id]:
                 vals.append(res.sasa)
-    return float(np.mean(vals)) if vals else 0.0
+    if len(vals) != sum(len(residues) for residues in epi_residues_by_chain.values()):
+        raise ValueError(f"Vanilla AF3 reference is missing supplied-site residues: {cif_path}")
+    return float(np.mean(vals))
 
 
 def init_case(
@@ -182,47 +180,47 @@ def init_case(
     init_output_dir: Path,
     gpu: int = 1,
     case_json_path: Path | None = None,
+    *,
+    seeds: tuple[int, ...] = (1, 2, 3),
+    num_diffusion_steps: int = 200,
+    num_diffusion_samples: int = 5,
 ) -> CaseConfig:
-    """Run vanilla complex prediction, compute Rg + epitope SASA, return updated CaseConfig.
-
-    Replaces the old monomer-based init. Runs vanilla AF3 on the full complex
-    (af3_json), then:
-      - Rg: computed from the peptide chain in the output structure
-      - epi_sasa: mean SASA of epitope residues on the isolated receptor
-
-    Both values are written back to case_json_path if provided.
-
-    Args:
-        case_json_path: explicit path to case.json to write rg/epi_sasa back to.
-    """
+    """Write peptide Rg and receptor-site SASA from the highest-ranked vanilla AF3 model."""
     from scoring.metrics import compute_rg
 
     init_output_dir = Path(init_output_dir)
+    init_output_dir.mkdir(parents=True, exist_ok=True)
+    # Each attempt gets a fresh directory so a failed run cannot reuse stale output.
+    attempt = Path(tempfile.mkdtemp(prefix="init-", dir=init_output_dir))
+    out_dir, rc = run_vanilla_complex(
+        case, attempt, gpu=gpu, seeds=seeds,
+        num_diffusion_steps=num_diffusion_steps,
+        num_diffusion_samples=num_diffusion_samples,
+    )
+    if rc != 0:
+        raise RuntimeError(f"Vanilla AF3 initialization failed with exit code {rc}: {out_dir}")
 
-    # Skip AF3 run if output already exists
-    existing = sorted(glob.glob(str(init_output_dir / "**/model.cif"), recursive=True))
-    if existing:
-        print(f"[init_case] Found {len(existing)} existing model.cif in {init_output_dir}, skipping AF3 run")
-    else:
-        run_vanilla_complex(case, init_output_dir, gpu=gpu)
-        existing = sorted(glob.glob(str(init_output_dir / "**/model.cif"), recursive=True))
+    # AF3 v3.0.3 writes its highest-ranked model next to the ranking table,
+    # outside the individual seed/sample directories.
+    rankings = list(out_dir.rglob("*_ranking_scores.csv"))
+    if len(rankings) != 1:
+        raise RuntimeError(f"Expected one AF3 ranking table, found {len(rankings)} in {out_dir}")
+    ranking = rankings[0]
+    cif = ranking.with_name(f"{ranking.name.removesuffix('_ranking_scores.csv')}_model.cif")
+    if not cif.is_file() or not cif.stat().st_size:
+        raise RuntimeError(f"AF3 initialization did not produce a Top-1 model: {cif}")
 
-    if not existing:
-        print(f"[init_case] WARNING: no model.cif found in {init_output_dir}; keeping rg=None")
-        return case
-
-    cif = existing[0]
     pep_chain = chr(64 + case.pep_asym_id)
     rec_chain_ids = {chr(64 + i) for i in case.rec_chains}
 
-    rg = compute_rg(cif, pep_chain)
+    rg = compute_rg(str(cif), pep_chain)
 
     # Build epitope lookup: chain letter → set of resids
     epi_by_chain: dict[str, set[int]] = {}
     for asym_id, resid in case.epitope_residues:
         ch = chr(64 + asym_id)
         epi_by_chain.setdefault(ch, set()).add(resid)
-    epi_sasa = _compute_epi_sasa(cif, rec_chain_ids, epi_by_chain)
+    epi_sasa = _compute_epi_sasa(str(cif), rec_chain_ids, epi_by_chain)
 
     default_d0 = rg if case.is_cyclic else 5.0
     print(f"[init_case] Rg = {rg:.2f} A  ->  default d0 = {default_d0:.2f} A")
@@ -233,17 +231,21 @@ def init_case(
 
     updated = dataclasses.replace(case, rg=rg, epi_sasa=epi_sasa)
 
-    # Write both values back to case.json if path is provided
     if case_json_path is not None:
         p = Path(case_json_path)
-        if p.exists():
-            raw = json.loads(p.read_text())
-            raw["rg"] = round(rg, 4)
-            raw["epi_sasa"] = round(epi_sasa, 2)
-            p.write_text(json.dumps(raw, indent=2, ensure_ascii=False))
-            print(f"[init_case] Wrote rg={rg:.4f}, epi_sasa={epi_sasa:.2f} → {p}")
-        else:
-            print(f"[init_case] case_json_path not found: {p}, skipping write-back")
+        raw = json.loads(p.read_text())
+        raw.update(rg=round(rg, 4), epi_sasa=round(epi_sasa, 2))
+        handle = tempfile.NamedTemporaryFile(dir=p.parent, mode="w", encoding="utf-8", delete=False)
+        temp_case_path = Path(handle.name)
+        try:
+            with handle:
+                json.dump(raw, handle, indent=2, ensure_ascii=False)
+                handle.write("\n")
+            temp_case_path.chmod(p.stat().st_mode & 0o777)
+            temp_case_path.replace(p)
+        finally:
+            temp_case_path.unlink(missing_ok=True)
+        print(f"[init_case] Wrote rg={rg:.4f}, epi_sasa={epi_sasa:.2f} → {p}")
 
     return updated
 
@@ -262,8 +264,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--samples", type=int, default=5,
                    help="num_diffusion_samples per seed (default: 5)")
     p.add_argument("--gpu", type=int, default=1, help="CUDA device index (default: 1)")
-    p.add_argument("--vanilla", action="store_true",
-                   help="Run vanilla AF3 with no guidance forces")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--vanilla", action="store_true",
+                      help="Run vanilla AF3 with no guidance forces")
+    mode.add_argument("--prepare-only", action="store_true",
+                      help="Fill missing Rg and site SASA in case.json, then exit")
     p.add_argument("--pocket", action="store_true",
                    help="Pocket-binder mode: whs=0, d_approach=0, margin=-5 "
                         "(auto-enabled when case.epi_sasa < 40 Å²)")
@@ -295,24 +300,34 @@ if __name__ == "__main__":
     try:
         case = load_case(args.case)
         input_path, af3_input = read_af3_input(case)
-        validate_af3_chain_mapping(case, af3_input, input_path, require_site=not args.vanilla and args.eta != 0)
+        require_site = args.prepare_only or (not args.vanilla and args.eta != 0)
+        validate_af3_chain_mapping(case, af3_input, input_path, require_site=require_site)
         seeds = [int(s.strip()) for s in args.seeds.split(",")]
     except (ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
 
-    # Auto-run vanilla complex init if rg or epi_sasa not yet computed
     output_dir = Path(args.output_dir)
-    vanilla_dir = output_dir / "vanilla"
-    case_json_path = Path(args.case) / "case.json" if Path(args.case).is_dir() else Path(args.case)
-    if case.rg is None or case.epi_sasa is None:
-        print(f"[runner] rg or epi_sasa missing → running vanilla complex init first")
-        case = init_case(case, init_output_dir=vanilla_dir, gpu=args.gpu,
-                         case_json_path=case_json_path)
-    else:
-        print(
-            f"[runner] rg={case.rg:.2f} Å, epi_sasa={case.epi_sasa:.1f} Å² already computed, "
-            f"skipping init run"
-        )
+    case_path = Path(args.case)
+    case_json_path = case_path / "case.json" if case_path.is_dir() else case_path
+    if (case.rg is None or case.epi_sasa is None) and case.epitope_residues:
+        print("[runner] Rg or SASA missing. Preparing the case with vanilla AF3.")
+        init_settings = {}
+        if args.prepare_only:
+            init_settings = {
+                "seeds": tuple(seeds),
+                "num_diffusion_steps": args.steps,
+                "num_diffusion_samples": args.samples,
+            }
+        try:
+            case = init_case(case, output_dir / "vanilla", gpu=args.gpu,
+                             case_json_path=case_json_path, **init_settings)
+        except (OSError, RuntimeError, ValueError) as exc:
+            parser.exit(1, f"[runner] Case preparation failed: {exc}\n")
+    elif case.rg is not None and case.epi_sasa is not None:
+        print(f"[runner] Reusing case values: Rg={case.rg:.2f} Å, SASA={case.epi_sasa:.1f} Å².")
+
+    if args.prepare_only:
+        sys.exit(0)
 
     if args.vanilla:
         params = VANILLA
