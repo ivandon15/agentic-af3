@@ -39,7 +39,7 @@ from agent.llm_client import make_client, default_model, TokenUsage
 from agent.meta_reviewer import EVIDENCE_PROFILES, propose_tasks, update_experience
 from agent.state import CandidateRecord, OptState
 from agent.sub_agent import run_task, _normalize_params
-from cases.schema import CaseConfig, load_case
+from cases.schema import CaseConfig, load_case, read_af3_input, validate_af3_chain_mapping
 from af3_epitope.params import VANILLA, NORMAL_MODES, validate_normal_mode
 
 
@@ -497,7 +497,12 @@ if __name__ == "__main__":
     if args.n_optimization + args.n_exploration < 1:
         parser.error("at least one optimization or exploration task is required")
 
-    case = load_case(args.case)
+    try:
+        case = load_case(args.case)
+        input_path, af3_input = read_af3_input(case)
+        validate_af3_chain_mapping(case, af3_input, input_path)
+    except (ValueError, FileNotFoundError) as exc:
+        parser.error(str(exc))
 
     if args.runs_dir:
         runs_dir = Path(args.runs_dir)

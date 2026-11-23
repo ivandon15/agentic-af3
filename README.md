@@ -42,11 +42,36 @@ Supply a `case.json` using the schema in [cases/schema.py](cases/schema.py)
 and an AF3 input JSON prepared with the upstream AF3 data pipeline. These
 commands run in inference-only mode. The case specifies chain roles, the
 supplied receptor site, scoring settings and the permitted guidance ranges.
-Chain indices follow the prepared AF3 input order and start at one. Use residue
-numbers from the prepared input for the supplied site. Set the case's
-`af3_json` to the prepared JSON, or override it for one case with
-`AF3_INPUT_JSON`. The case-local AF3 executable and Conda settings can be
-overridden by the environment variables above.
+Use consecutive uppercase AF3 chain IDs (`A`, `B`, `C`, …) in the same
+order in `input.json`. If an entity has an array of IDs, expand that array
+in place when counting chains. In `case.json`, `1` is `A`, `2` is `B`,
+and so on. Use the prepared AF3 IDs and residue positions after any renaming
+or sequence edits.
+
+For a receptor on chain `A` and a peptide on chain `B`, edit these fields
+in a copy of the [example case](examples/7uxk_B/case.json):
+
+```json
+{
+  "rec_chains": [1],
+  "pep_asym_id": 2,
+  "epi_asym_ids": [1],
+  "epitope_residues": [[1, 12], [1, 17]],
+  "af3_json": "input.json"
+}
+```
+
+This is an excerpt of the case file. List every receptor chain in
+`rec_chains`, and the receptor chains containing the supplied site in
+`epi_asym_ids`. Each site entry is `[chain index, one-based position in
+that AF3 protein sequence]`. The Agent CLI checks the mapping before calling
+the LLM, and the standalone runner checks it before starting AF3.
+
+`af3_json` resolves relative to `case.json`. To override it, set
+`AF3_INPUT_JSON` to a specific file or `AF3_INPUT_DIR` to a directory of
+`<case_id>.json` files. The directory takes precedence if both are set.
+The Agent and AF3 use the same resolved input. The environment variables
+above also override the case-local AF3 executable and Conda settings.
 
 ## Generate structures
 
@@ -63,6 +88,7 @@ explicit protocol. Pass `--vanilla` and a separate output directory to run the
 same input without guidance. If the case lacks precomputed reference features,
 the runner first generates an unguided structure to estimate them. The
 standalone runner writes the estimates into the supplied case file.
+Prepare these values before running the Agent CLI. It reads them from the case file.
 
 For adaptive exploration, set `AGENT_MODEL` and the credentials for a supported
 provider in your environment. See [agent/llm_client.py](agent/llm_client.py)

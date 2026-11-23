@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 from agent.llm_client import make_client, default_model, TokenUsage
 from agent.experiment_context import build_experiment_context
 from agent.state import CandidateRecord, OptState
-from cases.schema import CaseConfig
+from cases.schema import CaseConfig, read_af3_input
 from af3_epitope.params import ForceParams, validate_normal_mode
 
 # ---------------------------------------------------------------------------
@@ -196,8 +196,7 @@ def _geometry_context_line(summary: dict, params: dict, *, is_pocket: bool) -> s
 
 def build_cold_start_context(case: CaseConfig) -> str:
     """Describe the unevaluated input complex without implying a failed run."""
-    input_path = Path(case.af3_json)
-    data = json.loads(input_path.read_text())
+    _, data = read_af3_input(case)
     peptide_chain = chr(64 + case.pep_asym_id)
     receptor_chains = {chr(64 + asym_id) for asym_id in case.rec_chains}
 

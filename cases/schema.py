@@ -7,8 +7,10 @@ ValueError with a clear message on failure.
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from string import ascii_uppercase
 
 
 @dataclass
@@ -142,6 +144,80 @@ class CaseConfig:
     uaa_fraction: float = 0.0
 
 
+
+def read_af3_input(case: CaseConfig) -> tuple[Path, dict]:
+    """Read the same effective AF3 input for the controller and the predictor."""
+    if input_dir := os.environ.get("AF3_INPUT_DIR"):
+        path = Path(input_dir) / f"{case.case_id}.json"
+    else:
+        path = Path(os.environ.get("AF3_INPUT_JSON", case.af3_json))
+    if not path.is_file():
+        raise FileNotFoundError(f"af3_json not found: {path}")
+    return path, json.loads(path.read_text())
+
+
+def validate_af3_chain_mapping(
+    case: CaseConfig, af3_input: dict, source: Path, *, require_site: bool = True
+) -> None:
+    """Check the chain IDs used by both the AF3 patch and the scoring code."""
+    context = f"Case {case.case_id!r}, AF3 input {source}"
+
+    sequences = af3_input.get("sequences") if isinstance(af3_input, dict) else None
+    if not isinstance(sequences, list) or not sequences:
+        raise ValueError(f"{context}: sequences must list the AF3 input chains")
+
+    chains: dict[str, tuple[str, dict]] = {}
+    for entry in sequences:
+        if not isinstance(entry, dict) or len(entry) != 1:
+            raise ValueError(f"{context}: each sequences entry must define one entity")
+        (kind, entity), = entry.items()
+        ids = entity.get("id") if isinstance(entity, dict) else None
+        if isinstance(ids, str):
+            ids = [ids]
+        if not isinstance(ids, list) or not ids:
+            raise ValueError(f"{context}: each entity needs a chain ID or a list of IDs")
+        for chain_id in ids:
+            index = len(chains)
+            expected = ascii_uppercase[index:index + 1]
+            if not expected or chain_id != expected:
+                raise ValueError(
+                    f"{context}: use consecutive AF3 chain IDs A, B, C, … in input order "
+                    f"(position {index + 1}: expected {expected or 'at most 26 chains'}, got {chain_id!r})"
+                )
+            chains[chain_id] = (kind, entity)
+
+    def protein_length(index: int, field: str) -> int:
+        if not 1 <= index <= len(chains):
+            raise ValueError(f"{context}: {field} chain index {index} is outside 1–{len(chains)}")
+        chain_id = ascii_uppercase[index - 1]
+        kind, entity = chains[chain_id]
+        sequence = entity.get("sequence")
+        if kind != "protein" or not isinstance(sequence, str) or not sequence:
+            raise ValueError(f"{context}: {field} chain {chain_id} must be a protein with a sequence")
+        return len(sequence)
+
+    if not case.rec_chains or len(set(case.rec_chains)) != len(case.rec_chains):
+        raise ValueError(f"{context}: rec_chains must list distinct receptor chains")
+    if case.pep_asym_id in case.rec_chains:
+        raise ValueError(f"{context}: pep_asym_id must be separate from rec_chains")
+
+    protein_length(case.pep_asym_id, "pep_asym_id")
+    receptor_lengths = {index: protein_length(index, "rec_chains") for index in case.rec_chains}
+    site_chains = set(case.epi_asym_ids)
+    if not site_chains <= receptor_lengths.keys():
+        raise ValueError(f"{context}: epi_asym_ids must be a subset of rec_chains")
+    if require_site and not case.epitope_residues:
+        raise ValueError(f"{context}: epitope_residues must list at least one receptor site residue")
+    for index, residue in case.epitope_residues:
+        if index not in site_chains:
+            raise ValueError(f"{context}: epitope_residues chain index {index} is not in epi_asym_ids")
+        if not 1 <= residue <= receptor_lengths[index]:
+            raise ValueError(
+                f"{context}: residue {residue} is outside AF3 chain "
+                f"{ascii_uppercase[index - 1]} (1–{receptor_lengths[index]})"
+            )
+
+
 def load_case(path: str | Path) -> CaseConfig:
     """Load and validate a case directory or JSON file.
 
@@ -166,6 +242,8 @@ def load_case(path: str | Path) -> CaseConfig:
         "af3_json", "af3_path", "af3_env",
     ]
     missing = [k for k in required if k not in raw]
+    if "epi_asym_ids" not in raw and "epi_asym_id" not in raw:
+        missing.append("epi_asym_ids")
     if missing:
         raise ValueError(
             f"Case JSON '{path}' is missing required fields: {missing}"
@@ -244,24 +322,38 @@ def load_case(path: str | Path) -> CaseConfig:
             if isinstance(loaded_info, dict):
                 experiment_info.update(loaded_info)
 
+    def read_index(value: int | str, field: str) -> int:
+        if type(value) in (int, str):
+            try:
+                return int(value)
+            except ValueError:
+                pass
+        raise ValueError(f"Case JSON '{path}': {field} must use integers, got {value!r}")
+
+    site_ids = raw.get("epi_asym_ids", [raw.get("epi_asym_id")])
+    receptor_ids = raw["rec_chains"]
+    site_residues = raw["epitope_residues"]
+    if not all(isinstance(entries, list) for entries in (site_ids, receptor_ids, site_residues)):
+        raise ValueError(f"Case JSON '{path}': rec_chains, epi_asym_ids and epitope_residues must be lists")
+    epitope = []
+    for residue in site_residues:
+        if isinstance(residue, list) and len(residue) == 2:
+            chain, position = residue
+        elif not isinstance(residue, list) and site_ids:
+            # Legacy case files store a flat residue list on the first site chain.
+            chain, position = site_ids[0], residue
+        else:
+            raise ValueError(f"Case JSON '{path}': each epitope_residues entry must be [chain, residue]")
+        epitope.append([read_index(chain, "epitope_residues"), read_index(position, "epitope_residues")])
+
     case = CaseConfig(
         case_id=raw["case_id"],
         description=raw.get("description", ""),
         is_cyclic=is_cyclic,
-        pep_asym_id=int(raw["pep_asym_id"]),
-        epi_asym_ids=(
-            [int(x) for x in raw["epi_asym_ids"]]
-            if "epi_asym_ids" in raw
-            else [int(raw["epi_asym_id"])]  # backward compat
-        ),
-        rec_chains=[int(x) for x in raw["rec_chains"]],
-        epitope_residues=(
-            [[int(r[0]), int(r[1])] for r in raw["epitope_residues"]]
-            if raw["epitope_residues"] and isinstance(raw["epitope_residues"][0], (list, tuple))
-            # backward compat: flat list — assume first epi chain
-            else [[int(raw.get("epi_asym_id", raw.get("epi_asym_ids", [1])[0])), int(r)]
-                  for r in raw["epitope_residues"]]
-        ),
+        pep_asym_id=read_index(raw["pep_asym_id"], "pep_asym_id"),
+        epi_asym_ids=[read_index(x, "epi_asym_ids") for x in site_ids],
+        rec_chains=[read_index(x, "rec_chains") for x in receptor_ids],
+        epitope_residues=epitope,
         sar_weights={str(k): float(v) for k, v in raw["sar_weights"].items()},
         sar_table=raw.get("sar_table", []),
         sar_notes=raw.get("sar_notes", ""),

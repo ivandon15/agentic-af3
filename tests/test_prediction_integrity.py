@@ -59,8 +59,14 @@ def test_persistent_failure_raises_even_when_exit_code_is_zero(tmp_path, monkeyp
 
 def test_runner_passes_space_path_as_one_argument_and_cleans_tempfile(tmp_path, monkeypatch):
     input_path=tmp_path/"input.json"
-    input_path.write_text(json.dumps({"name":"case"}))
-    case=SimpleNamespace(af3_json=str(input_path),epitope_residues=[[1,1]],pep_asym_id=2,
+    input_path.write_text(json.dumps({
+        "name": "case",
+        "sequences": [
+            {"protein": {"id": "A", "sequence": "AA"}},
+            {"protein": {"id": "B", "sequence": "GG"}},
+        ],
+    }))
+    case=SimpleNamespace(case_id="case",af3_json=str(input_path),epitope_residues=[[1,1]],pep_asym_id=2,
                          epi_asym_ids=[1],rec_chains=[1],is_cyclic=False,rg=None,
                          af3_env="af3",af3_path="/path with space/run.py")
     for key in ("AF3_INPUT_DIR","AF3_INPUT_JSON","AF3_ENV","AF3_PATH"):

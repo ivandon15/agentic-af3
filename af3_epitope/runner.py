@@ -34,7 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from af3_epitope.params import ForceParams, VANILLA, NORMAL_MODES, validate_normal_mode
-from cases.schema import CaseConfig, load_case
+from cases.schema import CaseConfig, load_case, read_af3_input, validate_af3_chain_mapping
 
 
 def _asym_to_chain(asym_id: int) -> str:
@@ -73,17 +73,12 @@ def run_guided_af3(
     """
     params.validate()
     validate_normal_mode(normal_mode)
+    af3_json_path, d = read_af3_input(case)
+    validate_af3_chain_mapping(case, d, af3_json_path, require_site=params.eta != 0)
+
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Build seed JSON from base complex JSON
-    if input_dir := os.environ.get('AF3_INPUT_DIR'):
-        af3_json_path = Path(input_dir) / f'{case.case_id}.json'
-    else:
-        af3_json_path = Path(os.environ.get('AF3_INPUT_JSON', case.af3_json))
-    if not af3_json_path.exists():
-        raise FileNotFoundError(f"af3_json not found: {af3_json_path}")
-    d = json.loads(af3_json_path.read_text())
     d["modelSeeds"] = seeds
 
     tmp = tempfile.NamedTemporaryFile(suffix=".json", delete=False, mode="w")
@@ -294,10 +289,16 @@ def _build_parser() -> argparse.ArgumentParser:
 
 
 if __name__ == "__main__":
-    args = _build_parser().parse_args()
+    parser = _build_parser()
+    args = parser.parse_args()
 
-    case = load_case(args.case)
-    seeds = [int(s.strip()) for s in args.seeds.split(",")]
+    try:
+        case = load_case(args.case)
+        input_path, af3_input = read_af3_input(case)
+        validate_af3_chain_mapping(case, af3_input, input_path, require_site=not args.vanilla and args.eta != 0)
+        seeds = [int(s.strip()) for s in args.seeds.split(",")]
+    except (ValueError, FileNotFoundError) as exc:
+        parser.error(str(exc))
 
     # Auto-run vanilla complex init if rg or epi_sasa not yet computed
     output_dir = Path(args.output_dir)
