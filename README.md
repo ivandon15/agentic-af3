@@ -77,3 +77,10 @@ The adaptive example uses the CLI defaults. The CLI exposes the number of
 settings per round, seeds, samples per setting and prior evidence profile.
 Prediction outputs use AF3's mmCIF format. The agent also writes its round
 history and candidate scores in the run directory.
+
+## Cyclic peptide connections
+
+The [cyclic bond manifest](data/af3_cyclic_bonded_atom_pairs.csv) lists the
+curated linker notation and the AF3 `bondedAtomPairs` JSON for each cyclic case.
+Chain and residue identifiers in `bondedAtomPairs` refer to the prepared AF3
+input. Residue indices are one-based.

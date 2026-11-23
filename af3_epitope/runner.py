@@ -4,17 +4,18 @@ af3_epitope/runner.py — Run AF3 with comwell_hs epitope guidance.
 Library usage:
     from af3_epitope.runner import run_guided_af3
     out_dir, rc = run_guided_af3(case, params, seeds=[1,2,3],
-                                  output_dir=Path("/tmp/run"), steps=200, gpu=1)
+                                  output_dir=Path("/tmp/run"),
+                                  num_diffusion_steps=200, gpu=1)
 
 CLI usage (manual parameter testing):
     python -m af3_epitope.runner \\
-        --case cases/7yv1.json \\
+        --case /path/to/case.json \\
         --eta 20 --d_approach 10 --whs 10 --margin 0 \\
         --rclash 2.5 --wclash 50 --clash_tmin 20 \\
         --steps 200 --seeds 1,2,3 --output_dir /tmp/test --gpu 1
 
     # Vanilla AF3 (no guidance):
-    python -m af3_epitope.runner --case cases/7yv1.json --vanilla \\
+    python -m af3_epitope.runner --case /path/to/case.json --vanilla \\
         --steps 200 --seeds 1 --output_dir /tmp/vanilla --gpu 1
 """
 from __future__ import annotations

@@ -8,18 +8,18 @@ Key difference from structllm v1:
   - Multi-GPU parallel execution via ThreadPoolExecutor
 
 Usage:
-    python agent/orchestrator.py \\
-        --case cases/7wmc/case.json \\
+    python -m agent.orchestrator \\
+        --case /path/to/case.json \\
         --rounds 8 \\
-        --seeds 20 \\
+        --agent-seeds 2 \\
         --gpu 0 1 2 \\
-        --runs-dir runs/7wmc_gepa_v1
+        --runs-dir runs/example
 
     # Skip baseline (already run):
-    python agent/orchestrator.py --case cases/7wmc --rounds 5 --gpu 0 --skip-baseline
+    python -m agent.orchestrator --case /path/to/case.json --rounds 5 --gpu 0 --skip-baseline
 
     # Dry-run (LLM only, no AF3):
-    python agent/orchestrator.py --case cases/7wmc --rounds 2 --gpu 0 --dry-run
+    python -m agent.orchestrator --case /path/to/case.json --rounds 2 --gpu 0 --dry-run
 """
 from __future__ import annotations
 

@@ -2,11 +2,11 @@
 cases/build.py — Parse prompt.md → case.json (no LLM required).
 
 Usage:
-    python -m cases.build cases/7yv1          # reads cases/7yv1/prompt.md
-    python -m cases.build cases/7yv1/prompt.md
+    python -m cases.build /path/to/case          # reads /path/to/case/prompt.md
+    python -m cases.build /path/to/case/prompt.md
 
 Output:
-    Writes cases/<case_id>/case.json (overwrites if exists).
+    Writes case.json alongside prompt.md (overwrites if exists).
 
 prompt.md format (sections marked with ## HEADER):
     ## DESCRIPTION      free text
