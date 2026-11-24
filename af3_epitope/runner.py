@@ -46,6 +46,24 @@ def _case_default_d0(case: CaseConfig) -> float:
     return float(case.rg) if case.is_cyclic and case.rg is not None else 5.0
 
 
+def table_s3_parameters(case: CaseConfig) -> tuple[str, ForceParams]:
+    """Resolve the fixed protocol from Supplementary Table S3."""
+    if case.epi_sasa is None or (case.is_cyclic and case.rg is None):
+        raise ValueError("Table S3 requires prepared site SASA and cyclic-peptide Rg")
+    low_sasa = case.epi_sasa < 40.0
+    topology = "cyclic" if case.is_cyclic else "linear"
+    branch = f"{topology}_{'low_sasa' if low_sasa else 'exposed'}"
+    buried_cyclic = case.is_cyclic and low_sasa
+    return branch, ForceParams(
+        eta=25.0 if case.is_cyclic else 20.0,
+        d0=case.rg if case.is_cyclic else 5.0,
+        d_approach=0.0 if buried_cyclic else (15.0 if case.is_cyclic else 10.0),
+        whs=0.0 if buried_cyclic else 10.0,
+        margin=-5.0 if low_sasa else 0.0,
+        tmin=3.0, rclash=2.5, wclash=50.0 if case.is_cyclic else 80.0, clash_tmin=40.0,
+    )
+
+
 def run_guided_af3(
     case: CaseConfig,
     params: ForceParams,
@@ -269,9 +287,11 @@ def _build_parser() -> argparse.ArgumentParser:
                       help="Run vanilla AF3 with no guidance forces")
     mode.add_argument("--prepare-only", action="store_true",
                       help="Fill missing Rg and site SASA in case.json, then exit")
+    mode.add_argument("--protocol", choices=["table-s3"],
+                      help="Use the fixed paper protocol and sampling budget")
     p.add_argument("--pocket", action="store_true",
                    help="Pocket-binder mode: whs=0, d_approach=0, margin=-5 "
-                        "(auto-enabled when case.epi_sasa < 40 Å²)")
+                        "(applies when case.epi_sasa < 40 Å²)")
     # Force parameters
     p.add_argument("--eta",        type=float, default=20.0)
     p.add_argument("--d_approach", type=float, default=10.0)
@@ -296,11 +316,13 @@ def _build_parser() -> argparse.ArgumentParser:
 if __name__ == "__main__":
     parser = _build_parser()
     args = parser.parse_args()
+    if args.protocol:
+        args.seeds, args.samples, args.steps, args.normal_mode = "1,2", 5, 200, "pca"
 
     try:
         case = load_case(args.case)
         input_path, af3_input = read_af3_input(case)
-        require_site = args.prepare_only or (not args.vanilla and args.eta != 0)
+        require_site = args.prepare_only or bool(args.protocol) or (not args.vanilla and args.eta != 0)
         validate_af3_chain_mapping(case, af3_input, input_path, require_site=require_site)
         seeds = [int(s.strip()) for s in args.seeds.split(",")]
     except (ValueError, FileNotFoundError) as exc:
@@ -312,7 +334,7 @@ if __name__ == "__main__":
     if (case.rg is None or case.epi_sasa is None) and case.epitope_residues:
         print("[runner] Rg or SASA missing. Preparing the case with vanilla AF3.")
         init_settings = {}
-        if args.prepare_only:
+        if args.prepare_only or args.protocol:
             init_settings = {
                 "seeds": tuple(seeds),
                 "num_diffusion_steps": args.steps,
@@ -329,7 +351,17 @@ if __name__ == "__main__":
     if args.prepare_only:
         sys.exit(0)
 
-    if args.vanilla:
+    if args.protocol:
+        branch, params = table_s3_parameters(case)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        (output_dir / "fixed_protocol.json").write_text(json.dumps({
+            "protocol": args.protocol, "branch": branch,
+            "settings": dataclasses.asdict(params), "seeds": seeds,
+            "samples_per_seed": args.samples, "diffusion_steps": args.steps,
+            "normal_mode": args.normal_mode,
+        }, indent=2) + "\n")
+        print(f"[runner] Applying Table S3 branch: {branch}")
+    elif args.vanilla:
         params = VANILLA
     else:
         # pocket mode: only when --pocket flag is set AND epi_sasa < 40

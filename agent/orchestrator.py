@@ -42,6 +42,8 @@ from agent.sub_agent import run_task, _normalize_params
 from cases.schema import CaseConfig, load_case, read_af3_input, validate_af3_chain_mapping
 from af3_epitope.params import VANILLA, NORMAL_MODES, validate_normal_mode
 
+from af3_epitope.runner import init_case
+
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -486,12 +488,51 @@ if __name__ == "__main__":
                         help="Skip round-0 baseline evaluation")
     parser.add_argument("--resume",         action="store_true",
                         help="Resume from existing state.json in runs-dir")
+    parser.add_argument("--structures-per-round", type=int,
+                        help="Total structures per round, split evenly across seeds and proposals")
+    parser.add_argument("--run-config", type=Path,
+                        help="JSON file with paper sampling settings")
+    parser.add_argument("--strict-af3", action="store_true",
+                        help="Fail the round if any predicted sample is missing")
+    config_parser = argparse.ArgumentParser(add_help=False)
+    config_parser.add_argument("--run-config", type=Path)
+    config_args, _ = config_parser.parse_known_args()
+    if config_args.run_config:
+        try:
+            config = json.loads(config_args.run_config.read_text())
+            int_keys = {"rounds", "agent_seeds", "agent_samples", "n_optimization", "n_exploration", "steps"}
+            bool_keys = {"skip_baseline", "strict_af3"}
+            if not isinstance(config, dict) or (
+                set(config) - int_keys - bool_keys - {"normal_mode", "evidence_profile"}
+            ):
+                raise ValueError("Unknown key or invalid JSON object in run config")
+            if any(type(config[k]) is not int for k in int_keys & config.keys()):
+                raise ValueError("Sampling settings in run config must be integers")
+            if any(type(config[k]) is not bool for k in bool_keys & config.keys()):
+                raise ValueError("skip_baseline and strict_af3 must be booleans")
+            if config.get("normal_mode", "pca") not in NORMAL_MODES:
+                raise ValueError("Invalid normal_mode in run config")
+            if config.get("evidence_profile", "ground_truth") not in EVIDENCE_PROFILES:
+                raise ValueError("Invalid evidence_profile in run config")
+            parser.set_defaults(**config)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     args = parser.parse_args()
+    if args.strict_af3:
+        os.environ["AGENT_STRICT_AF3"] = "1"
 
     if args.rounds < 1:
         parser.error("--rounds must be at least 1")
     if args.agent_seeds < 1 or args.agent_samples < 1:
         parser.error("--agent-seeds and --agent-samples must be at least 1")
+    if args.structures_per_round is not None:
+        settings, remainder = divmod(args.structures_per_round, args.agent_seeds * args.agent_samples)
+        if settings < 1 or remainder:
+            parser.error("--structures-per-round must be a positive multiple of seeds × samples per setting")
+        if args.explore_first_percent:
+            parser.error("--structures-per-round requires a constant task split")
+        args.n_optimization = (settings + 1) // 2
+        args.n_exploration = settings // 2
     if args.n_optimization < 0 or args.n_exploration < 0:
         parser.error("--n-optimization and --n-exploration must be non-negative")
     if args.n_optimization + args.n_exploration < 1:
@@ -501,11 +542,6 @@ if __name__ == "__main__":
         case = load_case(args.case)
         input_path, af3_input = read_af3_input(case)
         validate_af3_chain_mapping(case, af3_input, input_path)
-        if (case.rg is None or case.epi_sasa is None) and not args.dry_run:
-            raise ValueError(
-                "Missing rg or epi_sasa. Run python -m af3_epitope.runner "
-                "--prepare-only --case <case.json> --output_dir <preparation-dir> first."
-            )
     except (ValueError, FileNotFoundError) as exc:
         parser.error(str(exc))
 
@@ -513,6 +549,17 @@ if __name__ == "__main__":
         runs_dir = Path(args.runs_dir)
     else:
         runs_dir = ROOT / "runs" / case.case_id
+
+    if not args.dry_run and (case.rg is None or case.epi_sasa is None):
+        case_path = Path(args.case)
+        if case_path.is_dir():
+            case_path = case_path / "case.json"
+        try:
+            init_case(case, runs_dir / "preparation", gpu=args.gpu[0], case_json_path=case_path,
+                      seeds=(1, 2), num_diffusion_samples=5)
+            case = load_case(case_path)
+        except (OSError, RuntimeError, ValueError) as exc:
+            parser.exit(1, f"Case preparation failed: {exc}\n")
 
     agent_seeds   = _make_seeds(args.agent_seeds)
     vanilla_seeds = _make_seeds(args.vanilla_seeds)

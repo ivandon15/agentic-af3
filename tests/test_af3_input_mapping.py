@@ -159,3 +159,83 @@ def test_incomplete_preparation_does_not_reuse_stale_results_or_rewrite_case(
     with pytest.raises(RuntimeError, match=error):
         runner.init_case(load_case(EXAMPLE), prep, case_json_path=case_path)
     assert case_path.read_text() == "{}"
+
+
+@pytest.mark.parametrize(("cyclic", "sasa", "expected"), [
+    (False, 40, (20, 5, 10, 10, 0, 80)),
+    (False, 39.99, (20, 5, 10, 10, -5, 80)),
+    (True, 40, (25, 6, 15, 10, 0, 50)),
+    (True, 39.99, (25, 6, 0, 0, -5, 50)),
+])
+def test_table_s3_branches(cyclic, sasa, expected):
+    case = replace(load_case(EXAMPLE), is_cyclic=cyclic, rg=6.0, epi_sasa=sasa)
+    branch, params = runner.table_s3_parameters(case)
+    assert branch.endswith("exposed" if sasa == 40 else "low_sasa")
+    assert (params.eta, params.d0, params.d_approach, params.whs, params.margin, params.wclash) == expected
+    assert (params.tmin, params.rclash, params.clash_tmin) == (3, 2.5, 40)
+
+
+@pytest.mark.parametrize(("flags", "task_mix"), [
+    (["--rounds", "2", "--structures-per-round", "16"], (4, 4)),
+    (["--run-config", "examples/paper/hard107-deepseek.json", "--rounds", "2"], (2, 6)),
+])
+def test_agent_cli_uses_round_budget_and_paper_config(tmp_path, monkeypatch, flags, task_mix):
+    import runpy
+    import sys
+
+    from agent import meta_reviewer
+
+    example = load_case(EXAMPLE)
+    calls = []
+
+    def propose(**kwargs):
+        counts = (kwargs["n_optimization"], kwargs["n_exploration"])
+        calls.append((kwargs["round_num"], counts, tuple(kwargs["seeds"]), kwargs["samples_per_seed"]))
+        return [
+            {"type": kind, "tag": f"{kind}_{i}"}
+            for kind, count in zip(("optimization", "exploration"), counts, strict=True)
+            for i in range(count)
+        ]
+
+    monkeypatch.delenv("AF3_INPUT_DIR", raising=False)
+    monkeypatch.setenv("AGENT_STRICT_AF3", "0")
+    monkeypatch.setattr(meta_reviewer, "propose_tasks", propose)
+    monkeypatch.setattr(sys, "argv", ["orchestrator", "--case", str(EXAMPLE / "case.json"),
+                     "--runs-dir", str(tmp_path), "--dry-run", *flags])
+    # Run the CLI without submitting LLM calls or AF3 jobs.
+    monkeypatch.delitem(sys.modules, "agent.orchestrator", raising=False)
+    runpy.run_module("agent.orchestrator", run_name="__main__")
+    assert calls == [(1, task_mix, (1, 2), 1), (2, task_mix, (1, 2), 1)]
+
+
+def test_agent_cli_prepares_missing_reference_features_before_proposing(tmp_path, monkeypatch):
+    import runpy
+    import sys
+
+    from agent import meta_reviewer
+
+    case_path = tmp_path / "case.json"
+    raw = json.loads((EXAMPLE / "case.json").read_text())
+    raw.pop("rg")
+    raw.pop("epi_sasa")
+    raw["af3_json"] = str(EXAMPLE / "input.json")
+    case_path.write_text(json.dumps(raw))
+
+    def prepare(case, output_dir, *, case_json_path, **kwargs):
+        assert case.rg is None and case.epi_sasa is None
+        assert case_json_path == case_path
+        case_json_path.write_text(json.dumps(dict(raw, rg=6.0, epi_sasa=42.0)))
+
+    def propose(**kwargs):
+        assert kwargs["case"].rg == 6.0
+        assert kwargs["case"].epi_sasa == 42.0
+        raise RuntimeError("test reached the first LLM stage")
+
+    monkeypatch.delenv("AF3_INPUT_DIR", raising=False)
+    monkeypatch.setattr(runner, "init_case", prepare)
+    monkeypatch.setattr(meta_reviewer, "propose_tasks", propose)
+    monkeypatch.setattr(sys, "argv", ["orchestrator", "--case", str(case_path),
+                     "--runs-dir", str(tmp_path / "run"), "--skip-baseline"])
+    monkeypatch.delitem(sys.modules, "agent.orchestrator", raising=False)
+    with pytest.raises(RuntimeError, match="test reached the first LLM stage"):
+        runpy.run_module("agent.orchestrator", run_name="__main__")

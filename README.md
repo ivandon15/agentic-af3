@@ -90,35 +90,45 @@ calculate peptide radius of gyration (`rg`) and mean supplied-site SASA
 and exits. A case with both values already present skips prediction.
 Use the same case file for fixed guidance or Agent search below.
 
-## Generate structures
+## Run a case
 
-Run one set of guidance settings:
+Start from the [example case](examples/7uxk_B/case.json) and update the AF3
+input path, chain roles, topology and supplied site for your case. Clear
+`rg` and `epi_sasa` when preparing a different input or site. Both workflows
+compute and save missing reference features before prediction.
 
-```sh
-python -m af3_epitope.runner --case /path/to/case.json \
-  --output_dir /path/to/guided-output --gpu 0 --seeds 1,2 \
-  --samples 5 --steps 200
-```
-
-The command uses the runner defaults. Use `--help` for the flags that set an
-explicit protocol. Pass `--vanilla` and a separate output directory to run the
-same input without guidance. The standalone runner can also initialize a
-new case before prediction. Use the preparation command above to generate the
-reference features separately and control its sampling budget.
-
-For adaptive exploration, set `AGENT_MODEL` and the credentials for a supported
-provider in your environment. See [agent/llm_client.py](agent/llm_client.py)
-for provider settings. Use a separate run directory for each case:
+### Fixed guidance
 
 ```sh
-python -m agent.orchestrator --case /path/to/case.json \
-  --runs-dir /path/to/agent-run --gpu 0 --rounds 5
+python -m af3_epitope.runner --protocol table-s3 \
+  --case /path/to/case.json --output_dir runs/fixed --gpu 0
 ```
 
-The adaptive example uses the CLI defaults. The CLI exposes the number of
-settings per round, seeds, samples per setting and prior evidence profile.
-Prediction outputs use AF3's mmCIF format. The agent also writes its round
-history and candidate scores in the run directory.
+The runner selects the Supplementary Table S3 branch using peptide topology
+and supplied-site SASA. It uses seeds 1–2, five samples per seed and 200
+diffusion steps, and records the selection in `fixed_protocol.json`.
+This mode uses only AF3 and the supplied site. AF3 model access is required.
+For a manual single-setting run, see `python -m af3_epitope.runner --help`.
+
+### Agent-guided exploration
+
+Configure your LLM credentials and `AGENT_MODEL` according to the
+[provider settings](agent/llm_client.py). For an OpenAI-compatible endpoint
+set `OPENAI_BASE_URL` and `OPENAI_API_KEY`. The pocket is specified by
+`epitope_residues` in the same case file.
+
+```sh
+python -m agent.orchestrator --case /path/to/case.json --runs-dir runs/agent \
+  --gpu 0 --rounds 5 --structures-per-round 16 --skip-baseline --strict-af3
+```
+
+The example budget produces 16 structures per round from eight proposed
+settings on two seeds. A custom round budget must be divisible by
+`--agent-seeds` times `--agent-samples`. This flag splits settings evenly
+between optimization and exploration, assigning any extra setting to
+optimization. For controller-specific task splits, use the
+[paper run configurations](examples/paper). Candidate scores and round
+history are written to the run directory.
 
 ## Quick start
 
