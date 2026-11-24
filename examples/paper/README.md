@@ -10,19 +10,17 @@ and `OPENAI_REASONING_EFFORT=high`. Qwen requests `medium` reasoning effort.
 
 | Config | Settings per round | Workflow |
 | --- | --- | --- |
-| [hard107-deepseek.json](hard107-deepseek.json) | 2 optimization + 6 exploration | Hard107 DeepSeek |
+| [shared-search.json](shared-search.json) | 2 optimization + 6 exploration | Hard107 DeepSeek and Natural64 |
 | [hard107-gpt-qwen.json](hard107-gpt-qwen.json) | 4 optimization + 4 exploration | Hard107 GPT or Qwen |
-| [natural64.json](natural64.json) | 2 optimization + 6 exploration | Natural64 |
 
 Each configuration runs five rounds on two seeds with one sample per
 setting and seed. The 200 steps are the default for a setting. The agent may
-propose a different number within the case bounds. The Natural64 file uses
-the shared objective profile recorded for the archived GPT and Qwen runs.
-The transferred site is specified in the case file. The release examples
+propose a different number within the case bounds. GT and NB use the same prompt modules.
+Change the supplied pocket in `case.json` for the prior condition. The release examples
 enable strict AF3 output checks.
 
 ```sh
-python -m agent.orchestrator --run-config examples/paper/hard107-deepseek.json \
+python -m agent.orchestrator --run-config examples/paper/shared-search.json \
   --case /path/to/case.json --runs-dir runs/hard107-deepseek --gpu 0
 ```
 

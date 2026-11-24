@@ -17,7 +17,7 @@ Two hard filters applied before ranking:
 Note: COM distance is reported as a diagnostic metric but is NOT a filter.
 `epitope_recall` is the fraction of input epitope residues contacted; higher is better.
 Use `crit_score` only when the authoritative profile enables it.
-For surface epitopes (epi_sasa ≥ 40 Å²): approach_angle < 45° is the target orientation.
+For surface epitopes (epi_sasa ≥ 40 Å²), use 45° as a heuristic reference for approach geometry, not a hard filter or a criterion for structural correctness.
 
 ---
 
@@ -83,7 +83,7 @@ Propose mutations that:
 - High clash can reflect radius, timing, cap saturation, rigid-body cancellation, or
   an attraction-induced pose. Do not assume raising `wclash` must strengthen repulsion.
 - For pocket-like cases (epi_sasa < 40 Å²), low d_approach and whs are an initial prior, not a constraint; compare them with alternatives using observed metrics
-- For surface binders (epi_sasa ≥ 40 Å²): approach_angle > 45° indicates suboptimal orientation
+- For surface binders (epi_sasa ≥ 40 Å²), interpret approach_angle > 45° as a possible off-axis approach, together with the other geometric observations
 - For high-UAA peptides (uaa_fraction > 0.5): iptm/pae are weak; use crit_score only when enabled
 
 ---

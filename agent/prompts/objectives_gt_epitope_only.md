@@ -1,6 +1,6 @@
-# Authoritative objective profile: GT epitope only
+# Authoritative objective profile
 
-This case has a ground-truth epitope but no peptide SAR weights. Use exactly these objectives:
+Use the supplied binding-site prior and exactly these three search objectives:
 
 ```text
 rank_score      = 0.5 * pep_rec_iptm + 0.5 * pae_score

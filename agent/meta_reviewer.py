@@ -50,10 +50,9 @@ COLD_START_SYSTEM = _load_prompt("meta_reviewer_cold_start.md")
 COLD_PROPOSE_SYSTEM = _load_prompt("meta_reviewer_cold_propose.md")
 GT_OBJECTIVES = _load_prompt("objectives_gt_epitope_only.md")
 SAR_GT_OBJECTIVES = _load_prompt("objectives_sar_gt_epitope.md")
-NB_OBJECTIVES = _load_prompt("objectives_natural_binder.md")
 PARAMETER_PHYSICS = _load_prompt("parameter_physics.md")
 
-EVIDENCE_PROFILES = ("ground_truth", "natural_binder")
+EVIDENCE_PROFILES = ("ground_truth",)
 
 
 _NORMAL_MODE_CONTRACTS = {
@@ -85,11 +84,7 @@ def _system_prompt(
             f"evidence_profile must be one of {EVIDENCE_PROFILES}; "
             f"got {evidence_profile!r}"
         )
-    objective_profile = (
-        NB_OBJECTIVES
-        if evidence_profile == "natural_binder"
-        else (SAR_GT_OBJECTIVES if use_crit_score else GT_OBJECTIVES)
-    )
+    objective_profile = SAR_GT_OBJECTIVES if use_crit_score else GT_OBJECTIVES
     return (
         objective_profile
         + "\n\n---\n\n"

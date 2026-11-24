@@ -9,7 +9,6 @@ from agent.meta_reviewer import (
     COLD_START_SYSTEM,
     DIAGNOSE_SYSTEM,
     EVIDENCE_PROFILES,
-    NB_OBJECTIVES,
     PROPOSE_SYSTEM,
     propose_tasks,
     _geometry_context_line,
@@ -180,17 +179,14 @@ def test_all_agent_prompts_receive_authoritative_parameter_contract():
         assert base in prompt
 
 
-def test_evidence_profiles_keep_gt_default_and_route_nb_prompt():
-    assert EVIDENCE_PROFILES == ("ground_truth", "natural_binder")
-    gt_prompt = _system_prompt(PROPOSE_SYSTEM, use_crit_score=False)
-    nb_prompt = _system_prompt(
-        PROPOSE_SYSTEM, use_crit_score=False, evidence_profile="natural_binder"
-    )
-    assert "This case has a ground-truth epitope" in gt_prompt
-    assert "transferred from the interface of a" in nb_prompt
-    assert "ground-truth target-peptide" in nb_prompt
-    assert "This case has a ground-truth epitope" not in nb_prompt
-    assert gt_prompt != nb_prompt
+def test_search_prompt_treats_the_supplied_site_as_a_shared_prior():
+    assert EVIDENCE_PROFILES == ("ground_truth",)
+    prompt = _system_prompt(PROPOSE_SYSTEM, use_crit_score=False)
+    assert "Use the supplied binding-site prior" in prompt
+    assert "This case has a ground-truth epitope" not in prompt
+    assert "`max(eta + whs, 1)`" in prompt
+    assert "45° as a heuristic reference" in prompt
+    assert "45° as a heuristic reference" in DIAGNOSE_SYSTEM
 
 
 def test_geometry_context_uses_pca_force_and_only_expands_local_on_disagreement():

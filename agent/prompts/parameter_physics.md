@@ -47,7 +47,7 @@ force_halfspace = -whs * violation * n_force
   activates the wall farther toward the solvent side. `margin=0` blocks crossing
   the epitope plane; negative values permit burial down to that negative depth.
 - COM-well and half-space are added, then their combined raw norm is capped at
-  `eta + whs` and damped by `1 / (1 + noise_level)^2`. A large raw violation can
+  `max(eta + whs, 1)` and damped by `1 / (1 + noise_level)^2`. A large raw violation can
   therefore make parameter response saturate.
 
 ```text

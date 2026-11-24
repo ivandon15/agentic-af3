@@ -177,7 +177,7 @@ def test_table_s3_branches(cyclic, sasa, expected):
 
 @pytest.mark.parametrize(("flags", "task_mix"), [
     (["--rounds", "2", "--structures-per-round", "16"], (4, 4)),
-    (["--run-config", "examples/paper/hard107-deepseek.json", "--rounds", "2"], (2, 6)),
+    (["--run-config", "examples/paper/shared-search.json", "--rounds", "2"], (2, 6)),
 ])
 def test_agent_cli_uses_round_budget_and_paper_config(tmp_path, monkeypatch, flags, task_mix):
     import runpy

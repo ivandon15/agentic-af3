@@ -16,7 +16,7 @@ Two hard filters (applied before ranking):
 
 Note: COM distance is reported as a diagnostic metric but is NOT a filter.
 `epitope_recall` measures what fraction of the input epitope residues are contacted by the peptide.
-For surface epitopes (epi_sasa ≥ 40 Å²): approach_angle < 45° is the target orientation.
+For surface epitopes (epi_sasa ≥ 40 Å²), use 45° as a heuristic reference for approach geometry, not a hard filter or a criterion for structural correctness.
 For pocket binders (epi_sasa < 40 Å²): approach_angle and signed_depth are not shown.
 
 ---
@@ -60,7 +60,7 @@ Choose from these patterns (or reason from data if none fits):
 - epitope_recall low -> too few input epitope residues are contacted
 - clash_frac high -> test structural over-pull, clash timing/radius, possible cap
   saturation, and rigid-body force cancellation as competing explanations
-- For surface binders: approach_angle > 45° → peptide approaching from wrong direction
+- For surface binders, approach_angle > 45° suggests an off-axis approach that should be interpreted together with the other geometric observations
 
 ### 4. Force Component Lever
 The 9 ForceParams are grouped into 3 physical components:
