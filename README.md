@@ -71,6 +71,8 @@ Set `af3_json` in `case.json` to choose the input for a single case.
 Relative paths resolve from the directory containing `case.json`.
 For batch runs, `AF3_INPUT_DIR` can select a directory of `<case_id>.json`
 files instead. The Agent and AF3 use the same resolved input.
+External MSA, template mmCIF and user CCD paths inside the AF3 input
+resolve relative to that AF3 JSON file.
 The environment variables above also override the case-local AF3 executable
 and Conda settings.
 

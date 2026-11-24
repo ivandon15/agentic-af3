@@ -239,3 +239,58 @@ def test_agent_cli_prepares_missing_reference_features_before_proposing(tmp_path
     monkeypatch.delitem(sys.modules, "agent.orchestrator", raising=False)
     with pytest.raises(RuntimeError, match="test reached the first LLM stage"):
         runpy.run_module("agent.orchestrator", run_name="__main__")
+
+
+def test_relative_external_resources_follow_original_af3_input_directory(tmp_path, monkeypatch):
+    input_dir = tmp_path / "prepared inputs"
+    resources = input_dir / "support"
+    resources.mkdir(parents=True)
+    filenames = ("one.a3m", "paired.a3m", "template.cif", "rna.a3m", "components.cif")
+    for filename in filenames:
+        (resources / filename).write_text("test resource")
+    data = {
+        "sequences": [
+            {"protein": {"id": "A", "sequence": "AA", "unpairedMsaPath": "support/one.a3m",
+                         "pairedMsaPath": "support/paired.a3m",
+                         "templates": [{"mmcifPath": "support/template.cif"}]}},
+            {"protein": {"id": "B", "sequence": "GG", "unpairedMsa": ""}},
+            {"rna": {"id": "C", "sequence": "AU", "unpairedMsaPath": "support/rna.a3m"}},
+            {"protein": {"id": "D", "sequence": "QQ", "pairedMsaPath": "gs://bucket/paired.a3m",
+                         "unpairedMsaPath": str(resources / "one.a3m")}},
+        ],
+        "userCCDPath": "support/components.cif",
+    }
+    example = load_case(EXAMPLE)
+    input_path = input_dir / f"{example.case_id}.json"
+    input_path.write_text(json.dumps(data))
+    case = replace(example, epitope_residues=[[1, 1]])
+    monkeypatch.setenv("AF3_INPUT_DIR", str(input_dir))
+
+    def fake_af3(cmd, **kwargs):
+        temp = Path(next(arg.split("=", 1)[1] for arg in cmd if arg.startswith("--json_path=")))
+        payload = json.loads(temp.read_text())
+        a, b, c, d = payload["sequences"]
+        assert a["protein"]["unpairedMsaPath"] == str(resources / "one.a3m")
+        assert a["protein"]["pairedMsaPath"] == str(resources / "paired.a3m")
+        assert a["protein"]["templates"][0]["mmcifPath"] == str(resources / "template.cif")
+        assert b["protein"]["unpairedMsa"] == ""
+        assert c["rna"]["unpairedMsaPath"] == str(resources / "rna.a3m")
+        assert d["protein"]["pairedMsaPath"] == "gs://bucket/paired.a3m"
+        assert d["protein"]["unpairedMsaPath"] == str(resources / "one.a3m")
+        assert payload["userCCDPath"] == str(resources / "components.cif")
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(runner.subprocess, "run", fake_af3)
+    runner.run_guided_af3(case, ForceParams(), [1], tmp_path / "out")
+    assert json.loads(input_path.read_text()) == data
+
+
+def test_missing_relative_resource_fails_before_af3(tmp_path, monkeypatch):
+    from cases.schema import read_af3_input
+
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps({"sequences": [{"protein": {"unpairedMsaPath": "missing.a3m"}}]}))
+    monkeypatch.delenv("AF3_INPUT_DIR", raising=False)
+    case = replace(load_case(EXAMPLE), af3_json=str(path))
+    with pytest.raises(FileNotFoundError, match=r"sequences\[0\]\.protein\.unpairedMsaPath.*missing\.a3m"):
+        read_af3_input(case)

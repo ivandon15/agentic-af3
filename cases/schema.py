@@ -153,7 +153,48 @@ def read_af3_input(case: CaseConfig) -> tuple[Path, dict]:
         path = Path(case.af3_json)
     if not path.is_file():
         raise FileNotFoundError(f"af3_json not found: {path}")
-    return path, json.loads(path.read_text())
+    data = json.loads(path.read_text())
+    if isinstance(data, dict):
+        _resolve_af3_reference_paths(data, path)
+    return path, data
+
+
+def _resolve_af3_reference_paths(data: dict, source: Path) -> None:
+    """Anchor external AF3 resources before the runner writes a temporary JSON."""
+    def resolve(mapping: dict, field: str, label: str) -> None:
+        value = mapping.get(field)
+        if value is None or value == "":
+            return
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{source}: {label} must be a nonempty file path")
+        path = Path(value)
+        if path.is_absolute() or "://" in value:
+            return
+        resolved = (source.parent / path).resolve()
+        if not resolved.is_file():
+            raise FileNotFoundError(f"{source}: {label} points to a missing file: {resolved}")
+        mapping[field] = str(resolved)
+
+    resolve(data, "userCCDPath", "userCCDPath")
+    sequences = data.get("sequences")
+    if not isinstance(sequences, list):
+        return
+    for index, entry in enumerate(sequences):
+        if not isinstance(entry, dict):
+            continue
+        for kind in ("protein", "rna"):
+            entity = entry.get(kind)
+            if not isinstance(entity, dict):
+                continue
+            label = f"sequences[{index}].{kind}"
+            resolve(entity, "unpairedMsaPath", f"{label}.unpairedMsaPath")
+            if kind == "protein":
+                resolve(entity, "pairedMsaPath", f"{label}.pairedMsaPath")
+                templates = entity.get("templates")
+                if isinstance(templates, list):
+                    for j, template in enumerate(templates):
+                        if isinstance(template, dict):
+                            resolve(template, "mmcifPath", f"{label}.templates[{j}].mmcifPath")
 
 
 def validate_af3_chain_mapping(
