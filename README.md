@@ -129,8 +129,9 @@ between optimization and exploration, assigning any extra setting to
 optimization. For controller-specific task splits, use the
 [paper run configurations](examples/paper). GT and NB use the same
 prompt modules. Supply the native-contact pocket for GT or the transferred
-pocket for NB in `case.json`. Candidate scores and round
-history are written to the run directory.
+pocket for NB in `case.json`. The code also includes optional instructions
+explored for structure–activity relationship (SAR) data.
+Candidate scores and round history are written to the run directory.
 
 ## Quick start
 
