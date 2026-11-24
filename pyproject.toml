@@ -6,6 +6,7 @@ dependencies = [
     "anthropic>=0.40",
     "openai>=1.50",
     "numpy>=1.26",
+    "scipy>=1.11",
     "pandas>=2.1",
     "gemmi>=0.6",
     "biopython>=1.83",
@@ -20,7 +21,7 @@ build-backend = "setuptools.build_meta"
 py-modules = ["config"]
 
 [tool.setuptools.packages.find]
-include = ["af3_epitope", "agent", "cases", "scoring"]
+include = ["af3_epitope", "agent", "agent_baseline", "analysis", "cases", "scoring"]
 namespaces = false
 
 [tool.setuptools.package-data]

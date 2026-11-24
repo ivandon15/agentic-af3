@@ -161,8 +161,7 @@ explored for structure–activity relationship (SAR) data.
 - **Agent scores:** Start with `roundNN/<setting>/eval.csv` for per-structure
   scores. Read `result.json` in the same folder for parameters and summary
   metrics. `state.json` holds the search history and Pareto front.
-  Its `best_idx` refers to an online candidate score. The paper's Top-k and
-  Oracle scores come from separate evaluation.
+  Its `best_idx` refers to the online candidate score.
 - **Run status:** Check `orchestrator.log` for completed rounds and errors.
   The Agent writes `final_report.md` if the final LLM summary succeeds.
 
@@ -177,6 +176,23 @@ is accepted. For older checkpoints without these records, start a fresh run.
 `--rounds` is the total target, including rounds already complete. For
 example, resuming with `--rounds 5` after two completed rounds runs rounds 3–5.
 If there is no checkpoint, start a fresh run.
+
+## Benchmark methods
+
+The NSGA-III comparator uses the same case input, guidance decision space
+and online structural scores as the agent. Run it from a prepared case:
+
+```sh
+python -m agent_baseline --algorithm nsga3 --case /path/to/case.json \
+  --runs-dir runs/nsga3 --rounds 5 --population 8 --agent-seeds 2 \
+  --agent-samples 1 --steps 200 --search-seed 0 --gpu 0
+```
+
+For DockQ-like scoring against experimental coordinates, use
+[compute_peptide_metrics](analysis/metrics.py) and provide the receptor and
+peptide chain IDs in both files. Separate multiple receptor chain IDs with
+colons, such as `A:C`. Use the same prepared experimental reference and chain
+mapping as the cohort being evaluated.
 
 ## Quick start
 

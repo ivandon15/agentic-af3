@@ -352,10 +352,10 @@ index 94e850e..138ef54 100644
    return {'atom_positions': positions_out, 'mask': final_dense_atom_mask}
 diff --git a/src/alphafold3/model/epitope_bias.py b/src/alphafold3/model/epitope_bias.py
 new file mode 100644
-index 0000000..c0ca5b2
+index 0000000..f6051e3
 --- /dev/null
 +++ b/src/alphafold3/model/epitope_bias.py
-@@ -0,0 +1,543 @@
+@@ -0,0 +1,535 @@
 +# SPDX-License-Identifier: Apache-2.0
 +"""Epitope-attraction biasing potential for guided AF3 diffusion sampling.
 +
@@ -460,26 +460,20 @@ index 0000000..c0ca5b2
 +    noise_level: jnp.ndarray,
 +    bias_tmin: float,
 +) -> jnp.ndarray:
-+    """COM-well attraction, scaled EXACTLY like AF3-ReD so it can't explode.
++    """Centroid attraction with noise-dependent damping.
 +
-+    HARD-WON LESSON (after 3 blowups): the returned value is ADDED INTO `grad`
-+    (the score), which is then multiplied by `step_scale * d_t` in the sampler.
-+    Early in sampling `step_scale*d_t ~= -200`, so ANY O(1) force there becomes a
-+    ~hundreds-of-Angstrom step -> explosion. AF3-ReD survives because its
-+    bias_grad divides by `(sigma+noise)^2` (~4e-5 early), making the NET early
-+    scaling ~0.008 and concentrating the force in the LOW-noise window. We copy
-+    that exactly.
++    The score contribution is multiplied by step_scale * d_t in the sampler.
++    Damping by (1 + noise_level)^2 limits its effect at high noise.
++    The force points along the peptide-to-site centroid axis.
++    Its magnitude increases outside the flat well and is capped at eta.
++    The sampler applies the damped force uniformly to the peptide.
++    This guidance term translates the peptide without changing its geometry.
 +
-+    Force = COM-well direction (peptide COM -> epitope COM), magnitude capped at
-+    eta, then divided by (1 + noise_level)^2. Applied as a uniform translation
-+    over peptide atoms (no internal geometry distortion). Net effect after the
-+    sampler's *step_scale*d_t: small everywhere, largest in the mid/low-noise
-+    window (step ~50-120) where the trajectory shows the pocket is still fluid.
++    See the sign convention below for the direction of the score contribution.
 +    """
 +    pep_com = masked_com(positions, pep_mask)          # (3,)
 +    epi_com = masked_com(positions, epi_mask)          # (3,)
-+    # SIGN CONVENTION (the bug that caused 4 "push-away" runs): the returned
-+    # force is added into `grad`, then the sampler does
++    # The returned force is added to `grad`. The sampler update is
 +    #   positions_out = positions_noisy + step_scale * d_t * grad
 +    # where d_t = noise_level - t_hat is ALWAYS NEGATIVE. So to MOVE the peptide
 +    # TOWARD the epitope, `grad` must point AWAY from it (the negative d_t flips
@@ -490,7 +484,7 @@ index 0000000..c0ca5b2
 +    well = jnp.minimum(jnp.maximum(dist - d0, 0.0) / jnp.maximum(d0, 1.0), 1.0)
 +    mag = eta * well                                    # O(eta), bounded
 +    trans = mag * direction
-+    # AF3-ReD-style damping: cancels the sampler's early *step_scale*d_t blowup.
++    # Noise-dependent damping limits the displacement at high noise.
 +    damp = 1.0 / (1.0 + noise_level) ** 2
 +    force = trans[None, None, :] * pep_mask[..., None].astype(positions.dtype)
 +    return force * damp * (noise_level > bias_tmin)
@@ -562,7 +556,7 @@ index 0000000..c0ca5b2
 +    not fire if the COM slips through a gap without atomic overlap, but Force 2
 +    still fires because it operates at the COM level.
 +
-+    n_hat = normalize(epi_com - rec_com): outward normal at the epitope patch.
++    n_hat: supplied-site PCA normal oriented along epi_com - rec_com.
 +    s     = dot(pep_com - epi_com, n_hat): signed distance along outward normal.
 +            s > 0  -> peptide COM is on the solvent side
 +            s < 0  -> peptide COM has slid into the receptor interior
@@ -666,13 +660,11 @@ index 0000000..c0ca5b2
 +    """RIGID-body force: shell attraction + anti-clash, both applied as a single
 +    uniform translation over all peptide atoms (NO per-atom force).
 +
-+    BUG FIXED (2026-06-08): a per-atom clash gradient shreds the peptide (CA-CA
-+    distances blew to 15-23Å) because it has no internal-geometry restraint. So we
-+    take grad(V) but AVERAGE it over peptide atoms -> one net translation vector,
-+    applied uniformly. This moves the peptide as a rigid body: shell pulls its COM
-+    toward the epitope, the clash term pushes the whole peptide out when atoms
-+    overlap the receptor, and the peptide's internal shape is preserved (the
-+    network's denoiser handles the conformation).
++    Averaging the gradient over peptide atoms yields one translation vector.
++    The shell term attracts the peptide towards the supplied site.
++    The clash term drives the peptide away from overlapping receptor atoms.
++    A uniform translation preserves the peptide's internal geometry within
++    this guidance step. The denoising network updates internal conformation.
 +
 +    Sign: +grad so the sampler's `+ step_scale*d_t*grad` (d_t<0) descends V."""
 +    def V(x):
