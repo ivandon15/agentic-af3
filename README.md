@@ -114,10 +114,23 @@ For a manual single-setting run, see `python -m af3_epitope.runner --help`.
 
 ### Agent-guided exploration
 
-Configure your LLM credentials and `AGENT_MODEL` according to the
-[provider settings](agent/llm_client.py). For an OpenAI-compatible endpoint
-set `OPENAI_BASE_URL` and `OPENAI_API_KEY`. The pocket is specified by
-`epitope_residues` in the same case file.
+The pocket is specified by `epitope_residues` in the case file. For an
+OpenAI-compatible provider, configure the LLM in your shell:
+
+```sh
+export OPENAI_BASE_URL="https://api.openai.com/v1"  # or your provider's API base URL
+export OPENAI_API_KEY="your-api-key"
+export AGENT_MODEL="your-model-id"
+```
+
+For Anthropic, use `ANTHROPIC_API_KEY` and `AGENT_MODEL`. Set
+`ANTHROPIC_BASE_URL` only for a custom endpoint and leave `OPENAI_BASE_URL`
+unset. If you use an environment file (the checkout's `.env` by default,
+or a path set in `AGENT_ENV_FILE`), set the provider and model there. That
+file takes precedence over exported LLM settings. See the
+[provider settings](agent/llm_client.py) for API-specific options.
+
+Run the search:
 
 ```sh
 python -m agent.orchestrator --case /path/to/case.json --runs-dir runs/agent \
@@ -133,7 +146,27 @@ optimization. For controller-specific task splits, use the
 prompt modules. Supply the native-contact pocket for GT or the transferred
 pocket for NB in `case.json`. The code also includes optional instructions
 explored for structure–activity relationship (SAR) data.
-Candidate scores and round history are written to the run directory.
+#### Find the results
+
+- **Structures:** AF3 writes `*_model.cif` files. In Agent mode, look inside
+  `roundNN/<setting>/` for each round's AF3 outputs. In fixed mode, look
+  under `--output_dir` and use `fixed_protocol.json` to check the parameters.
+- **Agent scores:** Start with `roundNN/<setting>/eval.csv` for per-structure
+  scores. Read `result.json` in the same folder for parameters and summary
+  metrics. `state.json` holds the search history and Pareto front.
+  Its `best_idx` refers to an online candidate score. The paper's Top-k and
+  Oracle scores come from separate evaluation.
+- **Run status:** Check `orchestrator.log` for completed rounds and errors.
+  The Agent writes `final_report.md` if the final LLM summary succeeds.
+
+#### Resume an Agent run
+
+If `state.json` exists, rerun the original command with `--resume`. Use the
+same `--runs-dir`, case, AF3 input, LLM model and search settings. The Agent
+starts after the last checkpointed round. It can repeat an interrupted round.
+`--rounds` is the total target, including rounds already complete. For
+example, resuming with `--rounds 5` after two completed rounds runs rounds 3–5.
+If there is no checkpoint, start a fresh run.
 
 ## Quick start
 
