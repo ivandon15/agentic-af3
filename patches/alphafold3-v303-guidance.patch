@@ -1,8 +1,14 @@
 diff --git a/run_alphafold.py b/run_alphafold.py
-index 4f78b1d..cf702c9 100644
+index 4f78b1d..b5206b6 100644
 --- a/run_alphafold.py
 +++ b/run_alphafold.py
-@@ -34,6 +34,7 @@ import dataclasses
+@@ -1,4 +1,5 @@
+ # Copyright 2024 DeepMind Technologies Limited
++# Modified by the Agentic-gAF3 project. See THIRD_PARTY_NOTICES.md in its repository.
+ #
+ # AlphaFold 3 source code is licensed under the Apache License, Version 2.0
+ # (the "License"); you may not use this file except in compliance with the
+@@ -34,6 +35,7 @@ import dataclasses
  import datetime
  import functools
  import io
@@ -10,7 +16,7 @@ index 4f78b1d..cf702c9 100644
  import os
  import shutil
  import string
-@@ -64,8 +65,38 @@ import numpy as np
+@@ -64,8 +66,38 @@ import numpy as np
  import tokamax
  
  _HOME_DIR = epath.Path('~').expanduser()
@@ -51,7 +57,7 @@ index 4f78b1d..cf702c9 100644
  
  # Input and output paths.
  _JSON_PATH = epath.DEFINE_path(
-@@ -367,6 +398,12 @@ _NUM_DIFFUSION_SAMPLES = flags.DEFINE_integer(
+@@ -367,6 +399,12 @@ _NUM_DIFFUSION_SAMPLES = flags.DEFINE_integer(
      'Number of diffusion samples to generate.',
      lower_bound=1,
  )
@@ -64,7 +70,7 @@ index 4f78b1d..cf702c9 100644
  _NUM_SEEDS = flags.DEFINE_integer(
      'num_seeds',
      None,
-@@ -418,6 +455,7 @@ def make_model_config(
+@@ -418,6 +456,7 @@ def make_model_config(
      *,
      flash_attention_implementation: tokamax.DotProductAttentionImplementation = 'triton',
      num_diffusion_samples: int = 5,
@@ -72,7 +78,7 @@ index 4f78b1d..cf702c9 100644
      num_recycles: int = 10,
      return_embeddings: bool = False,
      return_distogram: bool = False,
-@@ -428,6 +466,7 @@ def make_model_config(
+@@ -428,6 +467,7 @@ def make_model_config(
        flash_attention_implementation
    )
    config.heads.diffusion.eval.num_samples = num_diffusion_samples
@@ -80,7 +86,7 @@ index 4f78b1d..cf702c9 100644
    config.num_recycles = num_recycles
    config.return_embeddings = return_embeddings
    config.return_distogram = return_distogram
-@@ -1027,6 +1066,7 @@ def main(_):
+@@ -1027,6 +1067,7 @@ def main(_):
                  _FLASH_ATTENTION_IMPLEMENTATION.value,
              ),
              num_diffusion_samples=_NUM_DIFFUSION_SAMPLES.value,
@@ -89,10 +95,16 @@ index 4f78b1d..cf702c9 100644
              return_embeddings=_SAVE_EMBEDDINGS.value,
              return_distogram=_SAVE_DISTOGRAM.value,
 diff --git a/src/alphafold3/common/folding_input.py b/src/alphafold3/common/folding_input.py
-index 5ac92bf..27e447f 100644
+index 5ac92bf..0af9a27 100644
 --- a/src/alphafold3/common/folding_input.py
 +++ b/src/alphafold3/common/folding_input.py
-@@ -331,9 +331,18 @@ class ProteinChain:
+@@ -1,4 +1,5 @@
+ # Copyright 2024 DeepMind Technologies Limited
++# Modified by the Agentic-gAF3 project. See THIRD_PARTY_NOTICES.md in its repository.
+ #
+ # AlphaFold 3 source code is licensed under the Apache License, Version 2.0
+ # (the "License"); you may not use this file except in compliance with the
+@@ -331,9 +332,18 @@ class ProteinChain:
              'pairedMsa',
              'pairedMsaPath',
              'templates',
@@ -112,10 +124,16 @@ index 5ac92bf..27e447f 100644
      ptms = [
          (mod['ptmType'], mod['ptmPosition'])
 diff --git a/src/alphafold3/model/features.py b/src/alphafold3/model/features.py
-index e83b1aa..1077904 100644
+index e83b1aa..c827156 100644
 --- a/src/alphafold3/model/features.py
 +++ b/src/alphafold3/model/features.py
-@@ -1527,7 +1527,11 @@ def _get_reference_positions_from_ccd_cif(
+@@ -1,4 +1,5 @@
+ # Copyright 2024 DeepMind Technologies Limited
++# Modified by the Agentic-gAF3 project. See THIRD_PARTY_NOTICES.md in its repository.
+ #
+ # AlphaFold 3 source code is licensed under the Apache License, Version 2.0
+ # (the "License"); you may not use this file except in compliance with the
+@@ -1527,7 +1528,11 @@ def _get_reference_positions_from_ccd_cif(
          for date in ccd_cif['_chem_comp.pdbx_modified_date']
      ]
      max_modified_date = max(modified_dates)
@@ -129,10 +147,16 @@ index e83b1aa..1077904 100644
        atom_y = ccd_cif['_chem_comp_atom.model_Cartn_y']
        atom_z = ccd_cif['_chem_comp_atom.model_Cartn_z']
 diff --git a/src/alphafold3/model/network/diffusion_head.py b/src/alphafold3/model/network/diffusion_head.py
-index 94e850e..47752b6 100644
+index 94e850e..138ef54 100644
 --- a/src/alphafold3/model/network/diffusion_head.py
 +++ b/src/alphafold3/model/network/diffusion_head.py
-@@ -20,8 +20,10 @@
+@@ -1,4 +1,5 @@
+ # Copyright 2024 DeepMind Technologies Limited
++# Modified by the Agentic-gAF3 project. See THIRD_PARTY_NOTICES.md in its repository.
+ #
+ # AlphaFold 3 source code is licensed under the Apache License, Version 2.0
+ # (the "License"); you may not use this file except in compliance with the
+@@ -20,8 +21,10 @@
  """Diffusion Head."""
  
  from collections.abc import Callable
@@ -143,7 +167,7 @@ index 94e850e..47752b6 100644
  from alphafold3.model import feat_batch
  from alphafold3.model import model_config
  from alphafold3.model.components import haiku_modules as hm
-@@ -33,6 +35,7 @@ from alphafold3.model.network import noise_level_embeddings
+@@ -33,6 +36,7 @@ from alphafold3.model.network import noise_level_embeddings
  import haiku as hk
  import jax
  import jax.numpy as jnp
@@ -151,7 +175,7 @@ index 94e850e..47752b6 100644
  
  
  # Carefully measured by averaging multimer training set.
-@@ -330,6 +333,121 @@ def sample(
+@@ -330,6 +334,121 @@ def sample(
  
    mask = batch.predicted_structure_info.atom_mask
  
@@ -273,7 +297,7 @@ index 94e850e..47752b6 100644
    def apply_denoising_step(carry, noise_level):
      key, positions, noise_level_prev = carry
      key, key_noise, key_aug = jax.random.split(key, 3)
-@@ -350,10 +468,21 @@ def sample(
+@@ -350,10 +469,21 @@ def sample(
  
      positions_denoised = denoising_step(positions_noisy, t_hat)
      grad = (positions_noisy - positions_denoised) / t_hat
@@ -295,7 +319,7 @@ index 94e850e..47752b6 100644
      return (key, positions_out, noise_level), positions_out
  
    num_samples = config.num_samples
-@@ -373,9 +502,29 @@ def sample(
+@@ -373,9 +503,29 @@ def sample(
    apply_denoising_step = hk.vmap(
        apply_denoising_step, in_axes=(0, None), split_rng=(not hk.running_init())
    )
@@ -328,10 +352,11 @@ index 94e850e..47752b6 100644
    return {'atom_positions': positions_out, 'mask': final_dense_atom_mask}
 diff --git a/src/alphafold3/model/epitope_bias.py b/src/alphafold3/model/epitope_bias.py
 new file mode 100644
-index 0000000..5a8dd64
+index 0000000..c0ca5b2
 --- /dev/null
 +++ b/src/alphafold3/model/epitope_bias.py
-@@ -0,0 +1,542 @@
+@@ -0,0 +1,543 @@
++# SPDX-License-Identifier: Apache-2.0
 +"""Epitope-attraction biasing potential for guided AF3 diffusion sampling.
 +
 +Analogous to AF3-ReD's repulsive `bias.py`, but the force ATTRACTS the peptide

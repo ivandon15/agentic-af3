@@ -207,3 +207,9 @@ The [cyclic bond manifest](data/af3_cyclic_bonded_atom_pairs.csv) lists the
 curated linker notation and the AF3 `bondedAtomPairs` JSON for each cyclic case.
 Chain and residue identifiers in `bondedAtomPairs` refer to the prepared AF3
 input. Residue indices are one-based.
+
+## License
+
+Agentic-gAF3 code is licensed under [Apache-2.0](LICENSE). See
+[Third-party notices](THIRD_PARTY_NOTICES.md) for the AlphaFold 3 attribution,
+patch changes and model parameter terms.
