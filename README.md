@@ -36,6 +36,13 @@ export AF3_ENV=alphafold3
 export AF3_MODEL_DIR=/path/to/af3-model-parameters
 ```
 
+Check that the AF3 environment used by the runner imports the patched
+diffusion module:
+
+```sh
+conda run -n "$AF3_ENV" python -c 'from alphafold3.model.network import diffusion_head as d; assert callable(d.epitope_bias.spec_from_env); print("AF3 guidance hook loaded from", d.__file__)'
+```
+
 ## Prepare a case
 
 Supply a `case.json` using the schema in [cases/schema.py](cases/schema.py)
@@ -164,6 +171,9 @@ explored for structure–activity relationship (SAR) data.
 If `state.json` exists, rerun the original command with `--resume`. Use the
 same `--runs-dir`, case, AF3 input, LLM model and search settings. The Agent
 starts after the last checkpointed round. It can repeat an interrupted round.
+Resume checks the case ID, pocket, chain mapping, prepared AF3 JSON and local
+external input files. A pocket with the same residues in a different order
+is accepted. For older checkpoints without these records, start a fresh run.
 `--rounds` is the total target, including rounds already complete. For
 example, resuming with `--rounds 5` after two completed rounds runs rounds 3–5.
 If there is no checkpoint, start a fresh run.

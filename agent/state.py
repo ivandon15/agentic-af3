@@ -147,6 +147,7 @@ class OptState:
 
     def __init__(self, case_id: str, use_crit_score: bool = True):
         self.case_id = case_id
+        self.run_input: dict | None = None
         self.use_crit_score = use_crit_score
         self.candidates: list[CandidateRecord] = []
         self.pareto_front: set[int] = set()   # indices into self.candidates
@@ -359,6 +360,7 @@ class OptState:
         path.parent.mkdir(parents=True, exist_ok=True)
         data = {
             "case_id": self.case_id,
+            "run_input": self.run_input,
             "use_crit_score": self.use_crit_score,
             "candidates": [c.to_dict() for c in self.candidates],
             "pareto_front": sorted(self.pareto_front),
@@ -375,6 +377,7 @@ class OptState:
             case_id=data["case_id"],
             use_crit_score=data.get("use_crit_score", True),
         )
+        state.run_input = data.get("run_input")
         state.candidates = [CandidateRecord.from_dict(d) for d in data["candidates"]]
         state.pareto_front = set(data["pareto_front"])
         state.experience = data.get("experience", "")

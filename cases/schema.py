@@ -6,6 +6,7 @@ ValueError with a clear message on failure.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from dataclasses import dataclass, field
@@ -175,7 +176,12 @@ def _resolve_af3_reference_paths(data: dict, source: Path) -> None:
             raise FileNotFoundError(f"{source}: {label} points to a missing file: {resolved}")
         mapping[field] = str(resolved)
 
-    resolve(data, "userCCDPath", "userCCDPath")
+    for mapping, field, label in _af3_reference_fields(data):
+        resolve(mapping, field, label)
+
+
+def _af3_reference_fields(data: dict):
+    yield data, "userCCDPath", "userCCDPath"
     sequences = data.get("sequences")
     if not isinstance(sequences, list):
         return
@@ -187,14 +193,25 @@ def _resolve_af3_reference_paths(data: dict, source: Path) -> None:
             if not isinstance(entity, dict):
                 continue
             label = f"sequences[{index}].{kind}"
-            resolve(entity, "unpairedMsaPath", f"{label}.unpairedMsaPath")
+            yield entity, "unpairedMsaPath", f"{label}.unpairedMsaPath"
             if kind == "protein":
-                resolve(entity, "pairedMsaPath", f"{label}.pairedMsaPath")
+                yield entity, "pairedMsaPath", f"{label}.pairedMsaPath"
                 templates = entity.get("templates")
                 if isinstance(templates, list):
                     for j, template in enumerate(templates):
                         if isinstance(template, dict):
-                            resolve(template, "mmcifPath", f"{label}.templates[{j}].mmcifPath")
+                            yield template, "mmcifPath", f"{label}.templates[{j}].mmcifPath"
+
+
+def af3_input_sha256(data: dict) -> str:
+    """Fingerprint the prepared JSON and its local external resources."""
+    digest = hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode())
+    paths = {mapping[field] for mapping, field, _ in _af3_reference_fields(data)
+             if mapping.get(field) and "://" not in mapping[field]}
+    for path in sorted(paths):
+        with Path(path).open("rb") as resource:
+            digest.update(hashlib.file_digest(resource, "sha256").digest())
+    return digest.hexdigest()
 
 
 def validate_af3_chain_mapping(

@@ -39,7 +39,9 @@ from agent.llm_client import make_client, default_model, TokenUsage
 from agent.meta_reviewer import EVIDENCE_PROFILES, propose_tasks, update_experience
 from agent.state import CandidateRecord, OptState
 from agent.sub_agent import run_task, _normalize_params
-from cases.schema import CaseConfig, load_case, read_af3_input, validate_af3_chain_mapping
+from cases.schema import (
+    CaseConfig, af3_input_sha256, load_case, read_af3_input, validate_af3_chain_mapping,
+)
 from af3_epitope.params import VANILLA, NORMAL_MODES, validate_normal_mode
 
 from af3_epitope.runner import init_case
@@ -199,6 +201,29 @@ def generate_final_report(state: OptState, case: CaseConfig,
 # Main loop
 # ---------------------------------------------------------------------------
 
+def _run_input(case: CaseConfig, af3_input: dict) -> dict:
+    return {
+        "pocket": [list(pair) for pair in sorted({tuple(pair) for pair in case.epitope_residues})],
+        "receptor_chains": sorted(case.rec_chains),
+        "site_chains": sorted(set(case.epi_asym_ids)),
+        "peptide_chain": case.pep_asym_id,
+        "af3_sha256": af3_input_sha256(af3_input),
+    }
+
+
+def _validate_resume_input(state_path: Path, case_id: str, run_input: dict) -> None:
+    checkpoint = json.loads(state_path.read_text())
+    if checkpoint.get("case_id") != case_id:
+        raise ValueError("Resume case_id differs from the checkpoint. Use a new run directory.")
+    previous = checkpoint.get("run_input")
+    if not isinstance(previous, dict):
+        raise ValueError("This older checkpoint has no input fingerprint. Start a new run to verify inputs.")
+    if previous.get("af3_sha256") != run_input["af3_sha256"]:
+        raise ValueError("AF3 input differs from the checkpoint. Use a new run directory.")
+    if previous != run_input:
+        raise ValueError("Pocket or chain mapping differs from the checkpoint. Use a new run directory.")
+
+
 def run(
     case: CaseConfig,
     n_rounds: int,
@@ -217,6 +242,7 @@ def run(
     explore_first_percent: float = 0.0,
     normal_mode: str = "pca",
     evidence_profile: str = "ground_truth",
+    run_input: dict | None = None,
 ) -> OptState:
     runs_dir.mkdir(parents=True, exist_ok=True)
     validate_normal_mode(normal_mode)
@@ -260,6 +286,7 @@ def run(
         start_round = (max(c.round_num for c in state.candidates) + 1) if state.candidates else 1
     else:
         state = OptState(case_id=case.case_id, use_crit_score=use_crit_score)
+        state.run_input = run_input
         start_round = 1
 
         # Round 0: baseline — stored for reference but NOT added to Pareto front
@@ -550,6 +577,14 @@ if __name__ == "__main__":
     else:
         runs_dir = ROOT / "runs" / case.case_id
 
+    try:
+        run_input = _run_input(case, af3_input)
+        state_path = runs_dir / "state.json"
+        if args.resume and state_path.is_file():
+            _validate_resume_input(state_path, case.case_id, run_input)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+
     if not args.dry_run and (case.rg is None or case.epi_sasa is None):
         case_path = Path(args.case)
         if case_path.is_dir():
@@ -583,6 +618,7 @@ if __name__ == "__main__":
         explore_first_percent=args.explore_first_percent,
         normal_mode=args.normal_mode,
         evidence_profile=args.evidence_profile,
+        run_input=run_input,
     )
 
     print(f"\nDone. Final state:\n{final_state.round_table()}")

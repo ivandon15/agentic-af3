@@ -294,3 +294,56 @@ def test_missing_relative_resource_fails_before_af3(tmp_path, monkeypatch):
     case = replace(load_case(EXAMPLE), af3_json=str(path))
     with pytest.raises(FileNotFoundError, match=r"sequences\[0\]\.protein\.unpairedMsaPath.*missing\.a3m"):
         read_af3_input(case)
+
+
+def test_checkpoint_keeps_input_fingerprint_and_accepts_reordered_pocket(tmp_path):
+    from agent.orchestrator import _run_input, _validate_resume_input
+    from agent.state import OptState
+
+    case = load_case(EXAMPLE)
+    data = json.loads((EXAMPLE / "input.json").read_text())
+    path = tmp_path / "state.json"
+    checkpoint = OptState(case.case_id)
+    checkpoint.run_input = _run_input(case, data)
+    checkpoint.save(path)
+
+    copy = replace(case, epitope_residues=list(reversed(case.epitope_residues)))
+    reordered_json = dict(reversed(list(data.items())))
+    same_input = _run_input(copy, reordered_json)
+    assert OptState.load(path).run_input == same_input
+    _validate_resume_input(path, case.case_id, same_input)
+
+
+@pytest.mark.parametrize(("change", "message"), [
+    ("case_id", "Resume case_id differs"),
+    ("pocket", "Pocket or chain mapping differs"),
+    ("af3_json", "AF3 input differs"),
+    ("external_msa", "AF3 input differs"),
+    ("legacy", "older checkpoint has no input fingerprint"),
+])
+def test_resume_rejects_changed_or_unverifiable_input(tmp_path, change, message):
+    from agent.orchestrator import _run_input, _validate_resume_input
+    from agent.state import OptState
+
+    case = load_case(EXAMPLE)
+    data = json.loads((EXAMPLE / "input.json").read_text())
+    resource = tmp_path / "receptor.a3m"
+    resource.write_text("original MSA")
+    data["sequences"][0]["protein"]["unpairedMsaPath"] = str(resource)
+    state = OptState(case.case_id)
+    if change != "legacy":
+        state.run_input = _run_input(case, data)
+    checkpoint = tmp_path / "state.json"
+    state.save(checkpoint)
+
+    if change == "case_id":
+        case = replace(case, case_id="another-case")
+    elif change == "pocket":
+        case = replace(case, epitope_residues=case.epitope_residues[:-1])
+    elif change == "af3_json":
+        data["sequences"][0]["protein"]["sequence"] = "A" * 299
+    elif change == "external_msa":
+        resource.write_text("different MSA at the same path")
+
+    with pytest.raises(ValueError, match=message):
+        _validate_resume_input(checkpoint, case.case_id, _run_input(case, data))
